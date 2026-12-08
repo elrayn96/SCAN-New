@@ -1,4 +1,10 @@
-# SCAN - New
+<p align="center">
+  <img src="assets/branding/logo.png"
+       alt="SCAN - New"
+       width="128">
+</p>
+
+<h1 align="center">SCAN - New</h1>
 
 **Digitalização e gestão de documentos PDF para Android.**
 
