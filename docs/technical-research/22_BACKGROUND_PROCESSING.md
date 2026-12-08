@@ -1,0 +1,5 @@
+# Concorrência e tarefas
+
+Coroutines para lifecycle, cancelamento estruturado e I/O. Executors/threads e C++ threads são candidatos onde API ou kernel computacional justificarem; proibir pools independentes de tarefas pesadas sem orçamento comum. WorkManager conserva agendamento persistente, JobScheduler é alternativa directa, FGS é opção visível para trabalho elegível iniciado pelo utilizador e sujeito às versões do Android. Progresso real por páginas ou bytes validados, indeterminado enquanto descobrir total. Pausa e cancelamento propagam ao worker nativo via token cooperativo e libertação de buffers.
+
+Fila com prioridade UI/câmara, exportação solicitada, OCR manual, OCR automático, indexação e limpeza. Uma operação pesada de cada vez no perfil 2 GB; reduzir frequência e concorrência sob onTrimMemory, pouca RAM, calor e bateria. WorkManager executa jobs por IDs persistidos, com leases, retries idempotentes e sessões em staging. Pausar entre páginas e ceder recursos para preview. UI pode navegar, monitorizar e cancelar por estado observável. [Fontes](39_SOURCES.md#android).

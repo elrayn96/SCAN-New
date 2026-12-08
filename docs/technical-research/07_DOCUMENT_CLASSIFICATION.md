@@ -1,0 +1,5 @@
+# Classificação e qualidade
+
+Combinar razão, escala relativa, cor, densidade de linhas e posição de caixas de texto; OCR preliminar opcional e reutilização das caixas e score de detecção. MRZ sugere passaporte, formato estreito com linhas densas sugere recibo, dois planos e lombada sugerem livro. Cartões de identificação, condução e visita podem ter geometrias próximas. Preferir documento geral quando a evidência for fraca e registar override do utilizador no rascunho. Comparar heurísticas, classificador linear/árvore sobre descritores e modelo INT8. Validar 9 classes, matriz de confusão, macro-F1, confiança, abstinência e correcções, com documentos moçambicanos sintéticos e modelos de múltiplas origens no conjunto de teste.
+
+Em preview medir gradientes ou variância normalizada do Laplaciano, histogramas de luma, movimento, saturação local e estabilidade. Limiares dependem da resolução, escala de texto e sensor. Após captura medir nitidez por mosaico, reflexo e sombras regionais, contraste, ruído e orientação por EXIF e pistas de texto. A decisão de qualidade deve permitir captura manual. Separar recall de defeitos de taxa de rejeição de documentos legíveis.

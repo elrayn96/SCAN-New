@@ -1,0 +1,5 @@
+# Metodologia
+
+Usar documentação e código de origem para capacidade, versão e licença. Usar ensaios próprios para medições, sempre com artefacto, dispositivo e corpus identificáveis. Datas e fontes constam de [39](39_SOURCES.md). Os documentos usam estimativas para orçamentos, hipóteses para capacidade ainda aberta e propostas para decisões de arquitectura. Os CSV de tecnologias usam pontuações de planeamento. Confiança alta aplica-se ao comportamento documentado no escopo da fonte, média à arquitectura condicionada a POCs e baixa à transferência de resultados de host para Android ou ao desempenho sem medição.
+
+Comparar versões fixadas em builds mínimos isolados, com formatos idênticos e o mesmo corpus. Excluir candidaturas com licença incompatível, download inicial obrigatório, minSdk incompatível ou perda de capacidade essencial. Marcar como condicionais as candidaturas sem evidência suficiente. Usar [30](30_BENCHMARK_METHODOLOGY.md) para protocolo e [31](31_BENCHMARK_RESULTS.md) para dados, incluindo amostras. O briefing recebido é a baseline de requisitos.

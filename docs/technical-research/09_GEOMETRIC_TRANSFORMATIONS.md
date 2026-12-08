@@ -1,0 +1,5 @@
+# Transformações geométricas
+
+Comparar Android Matrix/Canvas para preview, homografia própria com DLT normalizado + interpolação inversa e OpenCV warpPerspective como referência. Translação, espelhamento, rotação arbitrária e crop compõem uma transformação única aplicada sobre a fonte. Para projecto de livro usar malha de dewarp conjunta quando tecnicamente possível. Bilinear para preview, comparar bicúbica e filtragem antialias em redução final. Correcções sucessivas devem actualizar a receita e evitar reamostrar o resultado intermédio.
+
+Conservar matriz coordenadas sensor → buffer → imagem orientada → viewport e a inversa. Guardar cantos normalizados no plano fonte e deslizar margens como rectas limitadas pela convexidade. Enquadrar quatro cantos e quatro margens, lente local, pan/zoom, previsão e detecção novamente com versionamento para descartar resultados obsoletos. Rejeitar matriz singular ou inversões de winding; recortar limites consistentemente. Testar grid e pontos de referência, reprojecção, EXIF 1–8, precisão em bordas, latência e PSS.

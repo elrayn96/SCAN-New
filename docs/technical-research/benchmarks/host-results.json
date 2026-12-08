@@ -1,0 +1,155 @@
+{
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "sqlite": "3.53.1",
+  "pymupdf": "1.26.6",
+  "numpy": "2.3.5",
+  "corpus": "sintético",
+  "runs": 7,
+  "tesseract": "tesseract 5.5.0",
+  "poc03_geometry": {
+    "median_ms": 13.908,
+    "min_ms": 12.981,
+    "max_ms": 15.521,
+    "samples_ms": [
+      13.908,
+      13.102,
+      15.521,
+      12.981,
+      15.041,
+      14.969,
+      13.726
+    ],
+    "details": {
+      "output_pixels": 800000
+    }
+  },
+  "poc04_filters": {
+    "median_ms": 18.384,
+    "min_ms": 15.926,
+    "max_ms": 26.41,
+    "samples_ms": [
+      26.41,
+      18.608,
+      17.15,
+      16.173,
+      15.926,
+      18.384,
+      21.855
+    ],
+    "details": {
+      "pixels": 1920000,
+      "operation": "global threshold + verification"
+    }
+  },
+  "poc05_ocr_single_english_line": {
+    "median_ms": 168.304,
+    "min_ms": 145.673,
+    "max_ms": 261.303,
+    "samples_ms": [
+      168.304,
+      161.919,
+      171.405,
+      163.365,
+      145.673,
+      206.073,
+      261.303
+    ],
+    "details": {
+      "expected": "SCAN NEW synthetic document 12345",
+      "actual": "SCAN NEW synthetic document 12345",
+      "exact_match": true
+    }
+  },
+  "poc07_pdf_10": {
+    "median_ms": 4.321,
+    "min_ms": 3.021,
+    "max_ms": 9.079,
+    "samples_ms": [
+      9.079,
+      5.041,
+      5.028,
+      3.506,
+      4.321,
+      3.021,
+      3.57
+    ],
+    "details": {
+      "pages": 10,
+      "bytes": 5594
+    }
+  },
+  "poc08_pdf_500": {
+    "median_ms": 114.234,
+    "min_ms": 96.259,
+    "max_ms": 138.952,
+    "samples_ms": [
+      96.511,
+      115.095,
+      113.18,
+      96.259,
+      122.494,
+      138.952,
+      114.234
+    ],
+    "details": {
+      "pages": 500,
+      "bytes": 238684
+    }
+  },
+  "poc09_crypto": {
+    "median_ms": 5.846,
+    "min_ms": 4.972,
+    "max_ms": 10.048,
+    "samples_ms": [
+      4.972,
+      10.048,
+      5.821,
+      5.846,
+      7.825,
+      6.024,
+      5.165
+    ],
+    "details": {
+      "plaintext_bytes": 4194304,
+      "tamper_rejected": true
+    }
+  },
+  "poc11_fts": {
+    "median_ms": 52.483,
+    "min_ms": 41.402,
+    "max_ms": 80.395,
+    "samples_ms": [
+      41.402,
+      80.395,
+      52.483,
+      78.764,
+      58.974,
+      45.016,
+      44.231
+    ],
+    "details": {
+      "inserted_and_matched": 10000,
+      "journal": "wal"
+    }
+  },
+  "poc15_redaction": {
+    "median_ms": 30.7,
+    "min_ms": 26.335,
+    "max_ms": 60.086,
+    "samples_ms": [
+      26.335,
+      28.852,
+      32.419,
+      29.25,
+      33.491,
+      30.7,
+      60.086
+    ],
+    "details": {
+      "native_text_extractors": 2,
+      "sanitized_cases": 1,
+      "bytes": 721
+    }
+  }
+}

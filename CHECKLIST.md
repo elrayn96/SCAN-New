@@ -17,10 +17,10 @@ Os IDs F01–F22 e os textos abaixo são preservados da matriz A.2. São invent�
 | P003 | LICENSE | Concluído — rascunho jurídico |
 | P004 | NOTICE | Concluído |
 | P005 | ROADMAP.md | Concluído |
-| P006 | CHECKLIST.md | Em preparação |
-| P007 | AGENTS.md | Pendente |
-| P008 | CHANGELOG.md | Pendente |
-| P009 | Importar investigações A.1, A.2 e B | Pendente |
+| P006 | CHECKLIST.md | Concluído |
+| P007 | AGENTS.md | Concluído |
+| P008 | CHANGELOG.md | Concluído |
+| P009 | Importar investigações A.1, A.2 e B | Concluído |
 | P010 | Configurar Android SDK, Gradle Wrapper, Kotlin, NDK, CMake e JNI | Pendente |
 | P011 | Compilar APK mínimo e documentar configuração Windows/Linux | Pendente |
 | P012 | Definir contratos modulares e persistência incremental | Pendente |
@@ -39,6 +39,13 @@ Os IDs F01–F22 e os textos abaixo são preservados da matriz A.2. São invent�
 | P025 | Preparar release manual, verificar assinatura, package e SHA-256 | Pendente |
 | P026 | Publicar somente mediante autorização expressa | Pendente |
 | P027 | Registar testes de instalação, actualização e recuperação | Pendente |
+| P028 | Criar estrutura inicial de directórios do repositório | Concluído |
+| P029 | Verificar integridade das investigações através de SHA-256 | Concluído |
+| P030 | Identificar duplicações e preservar versões revistas das investigações | Concluído |
+| P031 | Preservar arquivos ZIP originais fora do repositório | Concluído |
+| P032 | Auditar, corrigir e validar referências internas das investigações | Concluído |
+| P033 | Incorporar logótipo oficial no repositório | Pendente |
+| P034 | Documentar identidade visual inicial | Pendente |
 
 ## Requisitos funcionais — matriz A.2
 
@@ -617,6 +624,8 @@ Todos os estados D/I/T/V começam sem registo de validação neste checklist. Co
 
 Após cada módulo, actualizar os estados, registar testes e decisões e rever o ROADMAP.md e CHANGELOG.md. Não remover IDs; adicionar novos IDs estáveis para requisitos adicionais.
 
-Fonte funcional: `docs/research/FUNCTIONAL_COVERAGE.csv` do pacote Phase 00-A.2 (449 entradas).
+Fonte funcional: `docs/research/phase-00-a2/revised-a1/FUNCTIONAL_COVERAGE.csv` do pacote Phase 00-A.2 (449 entradas).
+
+Matriz original: `docs/research/phase-00-a1/FUNCTIONAL_COVERAGE.csv` do pacote Phase 00-A.1.
 
 Copyright © 2026 Armando Alberto Massingue. All rights reserved.

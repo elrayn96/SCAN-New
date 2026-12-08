@@ -1,0 +1,1067 @@
+requirement_id,brief_line,section,requirement,solution_documents,verification,status
+B-01-001,3,Contexto,Contexto,00_TECHNICAL_RESEARCH_OVERVIEW.md,revisão documental,mapeado
+B-01-002,5,Contexto,"A SCAN - New será uma aplicação Android avançada de digitalização, processamento, edição, leitura, organização e gestão de documentos.",00_TECHNICAL_RESEARCH_OVERVIEW.md,revisão documental,mapeado
+B-01-003,7,Contexto,"Existe uma investigação paralela denominada Phase 00-A, dedicada exclusivamente à análise de aplicações concorrentes, UI/UX, padrões de interacção e fluxos de utilização.",00_TECHNICAL_RESEARCH_OVERVIEW.md,revisão documental,mapeado
+B-01-004,9,Contexto,"A presente investigação, Phase 00-B, deverá concentrar-se na viabilidade técnica, tecnologias, algoritmos, arquitectura, segurança, desempenho, armazenamento e estratégias de implementação.",00_TECHNICAL_RESEARCH_OVERVIEW.md,revisão documental,mapeado
+B-01-005,11,Contexto,As duas investigações serão posteriormente consolidadas.,00_TECHNICAL_RESEARCH_OVERVIEW.md,revisão documental,mapeado
+B-01-006,13,Contexto,Não modificar os resultados da Phase 00-A nem interferir com os seus ficheiros.,00_TECHNICAL_RESEARCH_OVERVIEW.md,revisão documental,mapeado
+B-02-001,15,Requisitos fundamentais,Requisitos fundamentais,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-002,17,Requisitos fundamentais,Considerar os seguintes requisitos obrigatórios:,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-003,19,Requisitos fundamentais,Aplicação Android nativa.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-004,20,Requisitos fundamentais,"Android 8.0, API 26, como versão mínima.",00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-005,21,Requisitos fundamentais,"Compatibilidade com Android 16 e versões posteriores, quando possível.",00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-006,22,Requisitos fundamentais,Funcionamento em dispositivos com apenas 2 GB de RAM.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-007,23,Requisitos fundamentais,Kotlin como linguagem principal.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-008,24,Requisitos fundamentais,"C++ para operações críticas, quando tecnicamente justificado.",00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-009,25,Requisitos fundamentais,Arquitectura offline-first.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-010,26,Requisitos fundamentais,Funcionamento offline desde a primeira instalação.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-011,27,Requisitos fundamentais,Sem necessidade de conta para utilizar funcionalidades principais.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-012,28,Requisitos fundamentais,APK universal inicialmente.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-013,29,Requisitos fundamentais,Objectivo preferencial de tamanho do APK: até 10 MB.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-014,30,Requisitos fundamentais,Objectivo máximo pretendido para o APK público: 20 MB.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-015,31,Requisitos fundamentais,Elevada precisão na digitalização.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-016,32,Requisitos fundamentais,Baixa latência.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-017,33,Requisitos fundamentais,"Consumo reduzido de RAM, CPU, armazenamento e bateria.",00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-018,34,Requisitos fundamentais,Interface responsiva.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-019,35,Requisitos fundamentais,Firebase para funcionalidades online complementares.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-020,36,Requisitos fundamentais,Distribuição através de GitHub Releases.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-021,37,Requisitos fundamentais,Código-fonte privado.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-022,38,Requisitos fundamentais,APK público e gratuito.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-023,39,Requisitos fundamentais,Possibilidade de introduzir publicidade futuramente.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-024,40,Requisitos fundamentais,Ausência de dependências desnecessárias.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-025,42,Requisitos fundamentais,A prioridade inicial do desenvolvimento será implementar todas as funcionalidades aprovadas.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-026,44,Requisitos fundamentais,Não eliminar funcionalidades apenas porque uma implementação preliminar ultrapassa o objectivo de tamanho.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-02-027,46,Requisitos fundamentais,"A optimização intensiva ocorrerá depois da integração funcional, sem impedir que sejam tomadas boas decisões arquitecturais desde o início.",00_TECHNICAL_RESEARCH_OVERVIEW.md; 02_REQUIREMENTS_TRACEABILITY.md; 27_APK_SIZE_OPTIMIZATION.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-03-001,48,Objectivo da investigação,Objectivo da investigação,01_RESEARCH_METHODOLOGY.md; 32_TECHNOLOGY_COMPARISON.md; 33_ARCHITECTURE_ALTERNATIVES.md,revisão documental,mapeado
+B-03-002,50,Objectivo da investigação,Determinar a melhor estratégia técnica para implementar cada funcionalidade da SCAN - New.,01_RESEARCH_METHODOLOGY.md; 32_TECHNOLOGY_COMPARISON.md; 33_ARCHITECTURE_ALTERNATIVES.md,revisão documental,mapeado
+B-03-003,52,Objectivo da investigação,"Para cada problema, investigar pelo menos três abordagens, sempre que existam alternativas viáveis:",01_RESEARCH_METHODOLOGY.md; 32_TECHNOLOGY_COMPARISON.md; 33_ARCHITECTURE_ALTERNATIVES.md,revisão documental,mapeado
+B-03-004,54,Objectivo da investigação,Utilização de APIs nativas do Android.,01_RESEARCH_METHODOLOGY.md; 32_TECHNOLOGY_COMPARISON.md; 33_ARCHITECTURE_ALTERNATIVES.md,revisão documental,mapeado
+B-03-005,55,Objectivo da investigação,Utilização de bibliotecas externas.,01_RESEARCH_METHODOLOGY.md; 32_TECHNOLOGY_COMPARISON.md; 33_ARCHITECTURE_ALTERNATIVES.md,revisão documental,mapeado
+B-03-006,56,Objectivo da investigação,Implementação própria ou combinação de componentes especializados.,01_RESEARCH_METHODOLOGY.md; 32_TECHNOLOGY_COMPARISON.md; 33_ARCHITECTURE_ALTERNATIVES.md,revisão documental,mapeado
+B-03-007,58,Objectivo da investigação,Não assumir que uma biblioteca popular constitui automaticamente a melhor solução.,01_RESEARCH_METHODOLOGY.md; 32_TECHNOLOGY_COMPARISON.md; 33_ARCHITECTURE_ALTERNATIVES.md,revisão documental,mapeado
+B-03-008,60,Objectivo da investigação,"Investigar também se determinadas bibliotecas podem ser parcialmente utilizadas, compiladas com funcionalidades reduzidas ou substituídas por algoritmos mais simples.",01_RESEARCH_METHODOLOGY.md; 32_TECHNOLOGY_COMPARISON.md; 33_ARCHITECTURE_ALTERNATIVES.md,revisão documental,mapeado
+B-03-009,62,Objectivo da investigação,"Avaliar o custo total de desenvolvimento, manutenção, distribuição e execução.",01_RESEARCH_METHODOLOGY.md; 32_TECHNOLOGY_COMPARISON.md; 33_ARCHITECTURE_ALTERNATIVES.md,revisão documental,mapeado
+B-04-001,64,Metodologia de investigação,Metodologia de investigação,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-002,66,Metodologia de investigação,Utilizar:,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-003,68,Metodologia de investigação,Documentação oficial do Android.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-004,69,Metodologia de investigação,Documentação oficial das bibliotecas.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-005,70,Metodologia de investigação,Repositórios GitHub.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-006,71,Metodologia de investigação,Código-fonte disponível.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-007,72,Metodologia de investigação,Artigos científicos.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-008,73,Metodologia de investigação,Publicações técnicas.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-009,74,Metodologia de investigação,Benchmarks reproduzíveis.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-010,75,Metodologia de investigação,Issues e discussões técnicas.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-011,76,Metodologia de investigação,Relatórios de desempenho.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-012,77,Metodologia de investigação,Licenças de software.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-013,78,Metodologia de investigação,"Testes experimentais, quando o ambiente permitir.",01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-014,80,Metodologia de investigação,"Para cada conclusão, indicar:",01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-015,82,Metodologia de investigação,Fonte.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-016,83,Metodologia de investigação,URL.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-017,84,Metodologia de investigação,Versão analisada.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-018,85,Metodologia de investigação,Data de consulta.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-019,86,Metodologia de investigação,Ambiente de teste.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-020,87,Metodologia de investigação,Limitações.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-021,88,Metodologia de investigação,Nível de confiança.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-022,90,Metodologia de investigação,Distinguir claramente:,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-023,92,Metodologia de investigação,Factos documentados.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-024,93,Metodologia de investigação,Resultados medidos.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-025,94,Metodologia de investigação,Estimativas.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-026,95,Metodologia de investigação,Hipóteses.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-027,96,Metodologia de investigação,Recomendações.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-028,97,Metodologia de investigação,Funcionalidades ainda não verificadas.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-029,99,Metodologia de investigação,Não inventar benchmarks.,01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-04-030,101,Metodologia de investigação,"Quando não for possível executar testes, produzir um plano reproduzível para execução posterior num dispositivo Android.",01_RESEARCH_METHODOLOGY.md; 30_BENCHMARK_METHODOLOGY.md; 39_SOURCES.md,revisão documental,mapeado
+B-05-001,103,Compatibilidade e ambiente de desenvolvimento,Compatibilidade e ambiente de desenvolvimento,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-002,105,Compatibilidade e ambiente de desenvolvimento,Investigar:,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-003,107,Compatibilidade e ambiente de desenvolvimento,Android SDK.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-004,108,Compatibilidade e ambiente de desenvolvimento,Android NDK.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-005,109,Compatibilidade e ambiente de desenvolvimento,Kotlin.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-006,110,Compatibilidade e ambiente de desenvolvimento,Java.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-007,111,Compatibilidade e ambiente de desenvolvimento,Gradle.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-008,112,Compatibilidade e ambiente de desenvolvimento,Android Gradle Plugin.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-009,113,Compatibilidade e ambiente de desenvolvimento,CMake.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-010,114,Compatibilidade e ambiente de desenvolvimento,JNI.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-011,115,Compatibilidade e ambiente de desenvolvimento,Compatibilidade entre versões.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-012,116,Compatibilidade e ambiente de desenvolvimento,Configuração de builds de desenvolvimento e produção.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-013,117,Compatibilidade e ambiente de desenvolvimento,Compilação ARM32.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-014,118,Compatibilidade e ambiente de desenvolvimento,Compilação ARM64.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-015,119,Compatibilidade e ambiente de desenvolvimento,Builds x86 e x86-64 para desenvolvimento.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-016,120,Compatibilidade e ambiente de desenvolvimento,APK universal.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-017,121,Compatibilidade e ambiente de desenvolvimento,APKs específicos por arquitectura.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-018,122,Compatibilidade e ambiente de desenvolvimento,Assinatura de APKs.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-019,123,Compatibilidade e ambiente de desenvolvimento,Compatibilidade com páginas de memória de 16 KB.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-020,124,Compatibilidade e ambiente de desenvolvimento,Restrições de execução em segundo plano.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-021,125,Compatibilidade e ambiente de desenvolvimento,Alterações de permissões entre Android 8 e Android 16.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-022,126,Compatibilidade e ambiente de desenvolvimento,Compatibilidade com diferentes fabricantes.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-023,128,Compatibilidade e ambiente de desenvolvimento,"O dispositivo físico inicial de referência será um Samsung Galaxy A06, indicado pelo proprietário como estando a executar Android 16.",03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-024,130,Compatibilidade e ambiente de desenvolvimento,Não assumir as características exactas do dispositivo sem confirmação.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-025,132,Compatibilidade e ambiente de desenvolvimento,Preparar comandos ADB para identificar:,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-026,134,Compatibilidade e ambiente de desenvolvimento,Arquitecturas suportadas.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-027,135,Compatibilidade e ambiente de desenvolvimento,Versão do Android.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-028,136,Compatibilidade e ambiente de desenvolvimento,Memória RAM.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-029,137,Compatibilidade e ambiente de desenvolvimento,Resolução.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-030,138,Compatibilidade e ambiente de desenvolvimento,Densidade do ecrã.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-031,139,Compatibilidade e ambiente de desenvolvimento,Capacidades da câmara.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-032,140,Compatibilidade e ambiente de desenvolvimento,Espaço disponível.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-05-033,141,Compatibilidade e ambiente de desenvolvimento,Características do processador.,03_ANDROID_COMPATIBILITY.md,ADB e build ABI/16 KiB,mapeado; validação detalhada nos capítulos
+B-06-001,143,Arquitectura da interface Android,Arquitectura da interface Android,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-002,145,Arquitectura da interface Android,Comparar:,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-003,147,Arquitectura da interface Android,XML Views.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-004,148,Arquitectura da interface Android,Jetpack Compose.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-005,149,Arquitectura da interface Android,Custom Views.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-006,150,Arquitectura da interface Android,Componentes nativos.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-007,151,Arquitectura da interface Android,Material Components.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-008,152,Arquitectura da interface Android,Implementações híbridas.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-009,154,Arquitectura da interface Android,Investigar:,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-010,156,Arquitectura da interface Android,Impacto no tamanho do APK.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-011,157,Arquitectura da interface Android,Tempo de inicialização.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-012,158,Arquitectura da interface Android,Consumo de RAM.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-013,159,Arquitectura da interface Android,Fluidez.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-014,160,Arquitectura da interface Android,Tempo de renderização.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-015,161,Arquitectura da interface Android,Recomposição ou actualização de componentes.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-016,162,Arquitectura da interface Android,Listas extensas.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-017,163,Arquitectura da interface Android,Grelhas de miniaturas.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-018,164,Arquitectura da interface Android,Navegação inferior flutuante.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-019,165,Arquitectura da interface Android,Menus expansíveis.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-020,166,Arquitectura da interface Android,Bottom sheets.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-021,167,Arquitectura da interface Android,Animações.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-022,168,Arquitectura da interface Android,Gestos.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-023,169,Arquitectura da interface Android,Temas.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-024,170,Arquitectura da interface Android,Alteração dinâmica da cor de destaque.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-025,171,Arquitectura da interface Android,Acessibilidade.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-026,172,Arquitectura da interface Android,Manutenção.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-027,174,Arquitectura da interface Android,"A linguagem visual aprovada é moderna e dinâmica, com navegação flutuante.",04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-028,176,Arquitectura da interface Android,"A interface deverá suportar temas claro, escuro e automático, tipografia nativa e personalização da cor.",04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-06-029,178,Arquitectura da interface Android,Determinar a abordagem mais eficiente para implementar esta identidade sem comprometer o desempenho.,04_UI_TECHNOLOGY_ANALYSIS.md,POC-12 UI e startup,mapeado; validação detalhada nos capítulos
+B-07-001,180,Motor de câmara,Motor de câmara,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-002,182,Motor de câmara,"Comparar CameraX, Camera2 e outras alternativas relevantes.",05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-003,184,Motor de câmara,Investigar:,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-004,186,Motor de câmara,Tempo de abertura da câmara.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-005,187,Motor de câmara,Latência da captura.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-006,188,Motor de câmara,Consumo de memória.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-007,189,Motor de câmara,Processamento de frames em tempo real.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-008,190,Motor de câmara,Controlo de resolução.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-009,191,Motor de câmara,YUV_420_888.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-010,192,Motor de câmara,JPEG.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-011,193,Motor de câmara,Conversões de formatos.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-012,194,Motor de câmara,Autofocus.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-013,195,Motor de câmara,Foco por toque.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-014,196,Motor de câmara,Exposição.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-015,197,Motor de câmara,Zoom.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-016,198,Motor de câmara,Flash.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-017,199,Motor de câmara,Torch.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-018,200,Motor de câmara,Captura automática.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-019,201,Motor de câmara,Captura manual.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-020,202,Motor de câmara,Contagem decrescente.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-021,203,Motor de câmara,Captura por botão de volume.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-022,204,Motor de câmara,Orientação.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-023,205,Motor de câmara,Rotação.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-024,206,Motor de câmara,Metadados.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-025,207,Motor de câmara,Compatibilidade com dispositivos de baixo custo.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-026,209,Motor de câmara,Investigar estratégias para processar frames sem criar cópias desnecessárias.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-027,211,Motor de câmara,Avaliar a possibilidade de analisar frames de baixa resolução para detecção e utilizar imagens de alta resolução apenas na captura final.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-07-028,213,Motor de câmara,Investigar integração eficiente entre Kotlin e C++.,05_CAMERA_ENGINE.md,POC-01,mapeado; validação detalhada nos capítulos
+B-08-001,215,Detecção automática de documentos,Detecção automática de documentos,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-002,217,Detecção automática de documentos,Investigar algoritmos de visão computacional tradicional e modelos de aprendizagem automática.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-003,219,Detecção automática de documentos,Considerar:,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-004,221,Detecção automática de documentos,Canny Edge Detection.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-005,222,Detecção automática de documentos,Sobel.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-006,223,Detecção automática de documentos,Threshold adaptativo.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-007,224,Detecção automática de documentos,Otsu.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-008,225,Detecção automática de documentos,Operações morfológicas.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-009,226,Detecção automática de documentos,Contornos.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-010,227,Detecção automática de documentos,Hough Transform.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-011,228,Detecção automática de documentos,Aproximação de polígonos.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-012,229,Detecção automática de documentos,Detecção de quadriláteros.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-013,230,Detecção automática de documentos,Segmentação.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-014,231,Detecção automática de documentos,Detecção baseada em redes neuronais.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-015,232,Detecção automática de documentos,Modelos quantizados.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-016,233,Detecção automática de documentos,Detecção temporal entre frames.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-017,235,Detecção automática de documentos,Investigar especificamente:,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-018,237,Detecção automática de documentos,Documentos brancos sobre superfícies brancas.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-019,238,Detecção automática de documentos,Fundos complexos.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-020,239,Detecção automática de documentos,Sombras.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-021,240,Detecção automática de documentos,Pouca iluminação.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-022,241,Detecção automática de documentos,Reflexos.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-023,242,Detecção automática de documentos,Documentos inclinados.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-024,243,Detecção automática de documentos,Documentos parcialmente visíveis.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-025,244,Detecção automática de documentos,Documentos amarrotados.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-026,245,Detecção automática de documentos,Livros.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-027,246,Detecção automática de documentos,Recibos.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-028,247,Detecção automática de documentos,Cartões.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-029,248,Detecção automática de documentos,Quadros brancos.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-030,250,Detecção automática de documentos,Determinar como calcular um indicador de confiança da detecção.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-031,252,Detecção automática de documentos,Investigar mecanismos para evitar capturas automáticas repetidas e determinar quando o documento e o dispositivo estão suficientemente estáveis.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-032,254,Detecção automática de documentos,"Comparar OpenCV completo, OpenCV compilado com módulos seleccionados e implementações próprias em C++.",06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-08-033,256,Detecção automática de documentos,Não incluir uma biblioteca de grandes dimensões sem demonstrar a necessidade das suas funcionalidades.,06_DOCUMENT_DETECTION.md,POC-02,mapeado; validação detalhada nos capítulos
+B-09-001,258,Classificação do tipo de documento,Classificação do tipo de documento,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-002,260,Classificação do tipo de documento,Investigar reconhecimento automático dos seguintes tipos:,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-003,262,Classificação do tipo de documento,Documento geral.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-004,263,Classificação do tipo de documento,Bilhete de identidade.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-005,264,Classificação do tipo de documento,Carta de condução.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-006,265,Classificação do tipo de documento,Passaporte.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-007,266,Classificação do tipo de documento,Recibo.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-008,267,Classificação do tipo de documento,Quadro branco.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-009,268,Classificação do tipo de documento,Fotografia.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-010,269,Classificação do tipo de documento,Cartão de visita.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-011,270,Classificação do tipo de documento,Livro.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-012,272,Classificação do tipo de documento,Comparar:,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-013,274,Classificação do tipo de documento,Heurísticas geométricas.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-014,275,Classificação do tipo de documento,Proporções.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-015,276,Classificação do tipo de documento,Análise de cores.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-016,277,Classificação do tipo de documento,Características textuais.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-017,278,Classificação do tipo de documento,OCR preliminar.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-018,279,Classificação do tipo de documento,Classificadores tradicionais.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-019,280,Classificação do tipo de documento,Modelos de aprendizagem automática leves.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-020,281,Classificação do tipo de documento,Estratégias híbridas.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-021,283,Classificação do tipo de documento,A classificação deverá funcionar offline.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-022,285,Classificação do tipo de documento,O utilizador deverá poder corrigir manualmente a classificação.,07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-09-023,287,Classificação do tipo de documento,"Investigar a possibilidade de reutilizar informações obtidas pelo motor de detecção, evitando processamento duplicado.",07_DOCUMENT_CLASSIFICATION.md,POC-02 classificação,mapeado; validação detalhada nos capítulos
+B-10-001,289,Qualidade da captura,Qualidade da captura,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-002,291,Qualidade da captura,Investigar:,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-003,293,Qualidade da captura,Detecção de desfoque.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-004,294,Qualidade da captura,Variância do Laplaciano.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-005,295,Qualidade da captura,Movimento.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-006,296,Qualidade da captura,Nitidez.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-007,297,Qualidade da captura,Exposição excessiva.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-008,298,Qualidade da captura,Subexposição.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-009,299,Qualidade da captura,Reflexos.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-010,300,Qualidade da captura,Sombras.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-011,301,Qualidade da captura,Contraste insuficiente.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-012,302,Qualidade da captura,Ruído.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-013,303,Qualidade da captura,Estabilidade entre frames.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-014,304,Qualidade da captura,Detecção de orientação.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-015,306,Qualidade da captura,Determinar quais verificações podem ocorrer em tempo real e quais deverão ocorrer após a captura.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-10-016,308,Qualidade da captura,Evitar análises que consumam demasiados recursos durante a pré-visualização.,07_DOCUMENT_CLASSIFICATION.md,POC-01/02 qualidade,mapeado; validação detalhada nos capítulos
+B-11-001,310,Recorte e transformação geométrica,Recorte e transformação geométrica,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-002,312,Recorte e transformação geométrica,Investigar:,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-003,314,Recorte e transformação geométrica,Transformações afins.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-004,315,Recorte e transformação geométrica,Homografia.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-005,316,Recorte e transformação geométrica,Correcção de perspectiva.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-006,317,Recorte e transformação geométrica,Interpolação.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-007,318,Recorte e transformação geométrica,Rotação arbitrária.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-008,319,Recorte e transformação geométrica,Espelhamento.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-009,320,Recorte e transformação geométrica,Recorte.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-010,321,Recorte e transformação geométrica,Reamostragem.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-011,322,Recorte e transformação geométrica,Preservação de qualidade.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-012,323,Recorte e transformação geométrica,Transformação de coordenadas.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-013,324,Recorte e transformação geométrica,Mapeamento entre pré-visualização e imagem original.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-014,326,Recorte e transformação geométrica,A aplicação deverá permitir edição através de quatro cantos e quatro margens.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-015,328,Recorte e transformação geométrica,"Deverá suportar ampliação localizada, zoom, movimentação da imagem, detecção novamente, rotação livre e pré-visualização em tempo real.",09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-016,330,Recorte e transformação geométrica,Investigar a utilização de imagens de resolução reduzida durante a edição e aplicação final das transformações sobre a imagem original.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-11-017,332,Recorte e transformação geométrica,Determinar como combinar várias transformações numa única operação para evitar sucessivas perdas de qualidade.,09_GEOMETRIC_TRANSFORMATIONS.md,POC-03,mapeado; validação detalhada nos capítulos
+B-12-001,334,Digitalização de livros,Digitalização de livros,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-002,336,Digitalização de livros,Investigar:,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-003,338,Digitalização de livros,Detecção de livros abertos.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-004,339,Digitalização de livros,Identificação da região central.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-005,340,Digitalização de livros,Separação de duas páginas.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-006,341,Digitalização de livros,Detecção de curvatura.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-007,342,Digitalização de livros,Page dewarping.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-008,343,Digitalização de livros,Correcção geométrica.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-009,344,Digitalização de livros,Modelos de superfícies.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-010,345,Digitalização de livros,Análise de linhas de texto.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-011,346,Digitalização de livros,Redes neuronais especializadas.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-012,347,Digitalização de livros,Algoritmos tradicionais.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-013,348,Digitalização de livros,Processamento de páginas individualmente.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-014,350,Digitalização de livros,"Comparar projectos académicos, bibliotecas e implementações open-source.",10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-015,352,Digitalização de livros,Avaliar:,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-016,354,Digitalização de livros,Precisão.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-017,355,Digitalização de livros,Velocidade.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-018,356,Digitalização de livros,Consumo de memória.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-019,357,Digitalização de livros,Tamanho dos modelos.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-020,358,Digitalização de livros,Funcionamento offline.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-021,359,Digitalização de livros,Licença.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-12-022,361,Digitalização de livros,A remoção automática de dedos deverá ser considerada uma funcionalidade futura.,10_BOOK_SCANNING.md,POC-14,mapeado; validação detalhada nos capítulos
+B-13-001,363,Processamento de imagens e filtros,Processamento de imagens e filtros,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-002,365,Processamento de imagens e filtros,Investigar a implementação dos seguintes filtros:,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-003,367,Processamento de imagens e filtros,Original.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-004,368,Processamento de imagens e filtros,Melhoria automática.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-005,369,Processamento de imagens e filtros,Escala de cinzentos.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-006,370,Processamento de imagens e filtros,Preto e branco.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-007,371,Processamento de imagens e filtros,Cor melhorada.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-008,372,Processamento de imagens e filtros,Remoção de sombras.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-009,373,Processamento de imagens e filtros,Quadro branco.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-010,374,Processamento de imagens e filtros,Fotografia.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-011,376,Processamento de imagens e filtros,Investigar também:,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-012,378,Processamento de imagens e filtros,Brilho.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-013,379,Processamento de imagens e filtros,Contraste.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-014,380,Processamento de imagens e filtros,Saturação.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-015,381,Processamento de imagens e filtros,Nitidez.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-016,382,Processamento de imagens e filtros,Intensidade.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-017,383,Processamento de imagens e filtros,Redução de ruído.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-018,384,Processamento de imagens e filtros,Balanço de brancos.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-019,385,Processamento de imagens e filtros,Normalização de iluminação.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-020,386,Processamento de imagens e filtros,Equalização de histograma.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-021,387,Processamento de imagens e filtros,CLAHE.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-022,388,Processamento de imagens e filtros,Threshold adaptativo.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-023,389,Processamento de imagens e filtros,Sauvola.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-024,390,Processamento de imagens e filtros,Niblack.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-025,391,Processamento de imagens e filtros,Operações morfológicas.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-026,393,Processamento de imagens e filtros,Não assumir quais algoritmos são utilizados pelo Microsoft OneDrive ou por aplicações proprietárias quando não existirem informações públicas.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-027,395,Processamento de imagens e filtros,"Em vez disso, investigar os resultados visuais observáveis e determinar algoritmos capazes de produzir resultados semelhantes.",08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-028,397,Processamento de imagens e filtros,Comparar execução:,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-029,399,Processamento de imagens e filtros,Kotlin.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-030,400,Processamento de imagens e filtros,C++.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-031,401,Processamento de imagens e filtros,SIMD.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-032,402,Processamento de imagens e filtros,ARM NEON.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-033,403,Processamento de imagens e filtros,GPU.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-034,404,Processamento de imagens e filtros,OpenGL ES.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-035,405,Processamento de imagens e filtros,Vulkan.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-036,406,Processamento de imagens e filtros,APIs nativas.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-037,408,Processamento de imagens e filtros,Avaliar se a utilização da GPU compensa os custos de transferência e inicialização.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-13-038,410,Processamento de imagens e filtros,Investigar processamento por blocos e reutilização de buffers.,08_IMAGE_PROCESSING.md,POC-04,mapeado; validação detalhada nos capítulos
+B-14-001,412,Motor OCR,Motor OCR,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-002,414,Motor OCR,Esta é uma das áreas de maior prioridade.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-003,416,Motor OCR,Comparar:,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-004,418,Motor OCR,Tesseract OCR.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-005,419,Motor OCR,Google ML Kit.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-006,420,Motor OCR,PaddleOCR.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-007,421,Motor OCR,ONNX Runtime.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-008,422,Motor OCR,TensorFlow Lite/LiteRT.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-009,423,Motor OCR,Modelos especializados.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-010,424,Motor OCR,Outros motores open-source relevantes.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-011,426,Motor OCR,Investigar separadamente:,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-012,428,Motor OCR,Detecção de regiões de texto.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-013,429,Motor OCR,Reconhecimento de caracteres.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-014,430,Motor OCR,Reconhecimento de palavras.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-015,431,Motor OCR,Reconhecimento de linhas.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-016,432,Motor OCR,Reconhecimento de parágrafos.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-017,433,Motor OCR,Reconhecimento de texto manuscrito.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-018,434,Motor OCR,Reconhecimento de tabelas.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-019,435,Motor OCR,Orientação.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-020,436,Motor OCR,Identificação do idioma.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-021,437,Motor OCR,Confiança dos resultados.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-022,438,Motor OCR,Coordenadas do texto.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-023,439,Motor OCR,Preservação da estrutura.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-024,440,Motor OCR,Correcção manual.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-025,441,Motor OCR,Exportação TXT.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-026,442,Motor OCR,Geração de PDFs pesquisáveis.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-027,444,Motor OCR,Idiomas obrigatórios a investigar:,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-028,446,Motor OCR,Português de Moçambique.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-029,447,Motor OCR,Português de Portugal.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-030,448,Motor OCR,Inglês.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-031,449,Motor OCR,Francês.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-032,450,Motor OCR,Changana.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-033,451,Motor OCR,Alemão.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-034,452,Motor OCR,Mandarim.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-035,453,Motor OCR,Espanhol.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-036,455,Motor OCR,"Distinguir reconhecimento de alfabeto, reconhecimento linguístico e reconhecimento manuscrito.",11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-037,457,Motor OCR,Não considerar Changana suportado apenas porque utiliza caracteres latinos.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-038,459,Motor OCR,Não considerar uma API de reconhecimento de escrita digital baseada em traços de caneta como equivalente ao reconhecimento de manuscritos fotografados.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-039,461,Motor OCR,Investigar:,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-040,463,Motor OCR,Tamanho dos modelos.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-041,464,Motor OCR,Modelos quantizados.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-042,465,Motor OCR,Modelos multilingues.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-043,466,Motor OCR,Modelos partilhados entre idiomas.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-044,467,Motor OCR,Dicionários.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-045,468,Motor OCR,Modelos de linguagem.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-046,469,Motor OCR,Treino personalizado.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-047,470,Motor OCR,Disponibilidade de conjuntos de dados.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-048,471,Motor OCR,Licenças dos modelos.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-049,472,Motor OCR,Precisão por idioma.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-050,474,Motor OCR,Todos os modelos necessários para as funcionalidades offline aprovadas deverão estar disponíveis desde a primeira instalação.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-051,476,Motor OCR,Não propor download obrigatório de modelos como solução definitiva sem identificar o conflito com os requisitos.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-052,478,Motor OCR,"O OCR será automático em dispositivos com pelo menos 4 GB de RAM, considerando também a memória efectivamente disponível.",11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-053,480,Motor OCR,"Em dispositivos inferiores, deverá continuar disponível manualmente.",11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-054,482,Motor OCR,Investigar se é tecnicamente viável cumprir simultaneamente todos os requisitos de OCR e o objectivo de APK de 20 MB.,11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-14-055,484,Motor OCR,"Caso não seja, quantificar o conflito e apresentar alternativas, sem remover requisitos autonomamente.",11_OCR_ENGINE.md,POC-05/06,mapeado; validação detalhada nos capítulos
+B-15-001,486,Motor PDF,Motor PDF,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-002,488,Motor PDF,Comparar:,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-003,490,Motor PDF,Android PdfRenderer.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-004,491,Motor PDF,Android PdfDocument.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-005,492,Motor PDF,PDFium.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-006,493,Motor PDF,MuPDF.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-007,494,Motor PDF,PDFBox.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-008,495,Motor PDF,qpdf.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-009,496,Motor PDF,PoDoFo.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-010,497,Motor PDF,Outras bibliotecas relevantes.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-011,499,Motor PDF,Investigar individualmente:,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-012,501,Motor PDF,Renderização.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-013,502,Motor PDF,Criação.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-014,503,Motor PDF,Edição.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-015,504,Motor PDF,Manipulação de objectos PDF.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-016,505,Motor PDF,Reordenação de páginas.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-017,506,Motor PDF,Junção.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-018,507,Motor PDF,Divisão.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-019,508,Motor PDF,Extracção.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-020,509,Motor PDF,Inserção.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-021,510,Motor PDF,Eliminação.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-022,511,Motor PDF,Rotação.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-023,512,Motor PDF,Páginas em branco.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-024,513,Motor PDF,Diferentes dimensões de páginas.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-025,514,Motor PDF,Texto nativo.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-026,515,Motor PDF,Gráficos vectoriais.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-027,516,Motor PDF,Imagens.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-028,517,Motor PDF,Hiperligações.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-029,518,Motor PDF,Formulários.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-030,519,Motor PDF,Marcadores.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-031,520,Motor PDF,Anotações.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-032,521,Motor PDF,Assinaturas.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-033,522,Motor PDF,Encriptação.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-034,523,Motor PDF,Compressão.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-035,524,Motor PDF,Metadados.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-036,525,Motor PDF,Pesquisa.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-037,526,Motor PDF,Selecção de texto.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-038,528,Motor PDF,Construir uma matriz indicando quais bibliotecas suportam efectivamente cada operação.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-039,530,Motor PDF,Investigar a possibilidade de combinar um motor leve de renderização com um motor separado de edição.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-040,532,Motor PDF,Evitar rasterizar PDFs existentes quando a operação não exigir rasterização.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-041,534,Motor PDF,"Investigar preservação de formulários, hiperligações, marcadores e gráficos vectoriais após edição.",12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-042,536,Motor PDF,Identificar operações que possam invalidar assinaturas digitais existentes.,12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-15-043,538,Motor PDF,"Avaliar as licenças de cada motor, incluindo obrigações de disponibilização do código-fonte, licenças comerciais e compatibilidade com um projecto de código fechado.",12_PDF_ENGINE.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-16-001,540,Modelo interno de documentos,Modelo interno de documentos,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-002,542,Modelo interno de documentos,Investigar a arquitectura de um modelo unificado que permita combinar:,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-003,544,Modelo interno de documentos,Capturas da câmara.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-004,545,Modelo interno de documentos,Imagens importadas.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-005,546,Modelo interno de documentos,Páginas de PDFs.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-006,547,Modelo interno de documentos,Páginas em branco.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-007,548,Modelo interno de documentos,Texto OCR.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-008,549,Modelo interno de documentos,Anotações.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-009,550,Modelo interno de documentos,Assinaturas.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-010,551,Modelo interno de documentos,Marcas de água.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-011,552,Modelo interno de documentos,Paginação.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-012,553,Modelo interno de documentos,Transformações geométricas.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-013,554,Modelo interno de documentos,Filtros.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-014,556,Modelo interno de documentos,Comparar edição destrutiva e não destrutiva.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-015,558,Modelo interno de documentos,"Investigar Command Pattern, histórico de operações, Undo/Redo e snapshots.",13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-016,560,Modelo interno de documentos,O histórico deverá abranger todas as operações realizadas durante a edição.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-017,562,Modelo interno de documentos,Investigar como conservar parâmetros de edição sem duplicar continuamente imagens de alta resolução.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-018,564,Modelo interno de documentos,Determinar o momento seguro para eliminar os originais temporários.,13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-16-019,566,Modelo interno de documentos,"Após guardar definitivamente um documento, não conservar desnecessariamente as imagens originais.",13_DOCUMENT_MODEL.md,"teste de comandos, Undo/Redo e retoma",mapeado; validação detalhada nos capítulos
+B-17-001,568,Tamanho dos documentos,Tamanho dos documentos,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-002,570,Tamanho dos documentos,Investigar mecanismos de optimização de PDFs e imagens:,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-003,572,Tamanho dos documentos,JPEG.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-004,573,Tamanho dos documentos,PNG.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-005,574,Tamanho dos documentos,WebP.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-006,575,Tamanho dos documentos,Flate.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-007,576,Tamanho dos documentos,CCITT Group 4.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-008,577,Tamanho dos documentos,JBIG2.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-009,578,Tamanho dos documentos,JPEG 2000.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-010,579,Tamanho dos documentos,Redução de resolução.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-011,580,Tamanho dos documentos,Subamostragem de cores.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-012,581,Tamanho dos documentos,Deduplicação de imagens.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-013,582,Tamanho dos documentos,Optimização de fontes.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-014,583,Tamanho dos documentos,Remoção de objectos não utilizados.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-015,584,Tamanho dos documentos,Recompressão de streams.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-016,586,Tamanho dos documentos,"Avaliar os riscos de compressão com perdas, especialmente substituição ou alteração de caracteres em documentos.",14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-017,588,Tamanho dos documentos,Não utilizar algoritmos que possam modificar silenciosamente informação documental crítica.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-018,590,Tamanho dos documentos,A interface utilizará o termo Tamanho.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-019,592,Tamanho dos documentos,Níveis:,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-020,594,Tamanho dos documentos,Muito pequeno.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-021,595,Tamanho dos documentos,Pequeno.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-022,596,Tamanho dos documentos,Médio.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-023,597,Tamanho dos documentos,Grande.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-024,598,Tamanho dos documentos,Muito grande.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-025,600,Tamanho dos documentos,Investigar parâmetros técnicos adequados para cada nível.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-026,602,Tamanho dos documentos,Investigar como calcular estimativas de tamanho antes de gerar o PDF.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-027,604,Tamanho dos documentos,"Comparar estimativas baseadas em amostragem, codificação preliminar, análise do conteúdo e reutilização de resultados já processados.",14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-17-028,606,Tamanho dos documentos,Quantificar a margem de erro.,14_FILE_SIZE_OPTIMIZATION.md,POC-08 × presets,mapeado; validação detalhada nos capítulos
+B-18-001,608,Geração de documentos,Geração de documentos,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-002,610,Geração de documentos,Investigar:,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-003,612,Geração de documentos,Escrita incremental.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-004,613,Geração de documentos,Streaming.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-005,614,Geração de documentos,Processamento página a página.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-006,615,Geração de documentos,Reutilização de resultados.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-007,616,Geração de documentos,Geração em segundo plano.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-008,617,Geração de documentos,Cancelamento.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-009,618,Geração de documentos,Pausa.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-010,619,Geração de documentos,Retomada.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-011,620,Geração de documentos,Recuperação após falha.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-012,621,Geração de documentos,Validação do PDF final.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-013,622,Geração de documentos,Escrita atómica.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-014,623,Geração de documentos,Gestão de espaço insuficiente.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-015,625,Geração de documentos,"Investigar formatos A4, A5, Letter e dimensões automáticas.",15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-016,627,Geração de documentos,"Documentos de identificação deverão respeitar dimensões físicas reais, com possibilidade de ajuste quando o formato não for conhecido.",15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-017,629,Geração de documentos,Investigar composição de frente e verso numa folha A4.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-018,631,Geração de documentos,Investigar exportação de imagens individuais e ZIP.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-18-019,633,Geração de documentos,Não eliminar dados essenciais de um rascunho antes de existir uma representação intermédia validada e recuperável.,15_DOCUMENT_GENERATION.md,POC-07/08,mapeado; validação detalhada nos capítulos
+B-19-001,635,"Assinaturas, anotações e censura","Assinaturas, anotações e censura",16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-002,637,"Assinaturas, anotações e censura",Investigar:,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-003,639,"Assinaturas, anotações e censura",Desenho vectorial.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-004,640,"Assinaturas, anotações e censura",Assinaturas manuscritas.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-005,641,"Assinaturas, anotações e censura",Importação de assinaturas.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-006,642,"Assinaturas, anotações e censura",Remoção de fundo.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-007,643,"Assinaturas, anotações e censura",Texto.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-008,644,"Assinaturas, anotações e censura",Realce.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-009,645,"Assinaturas, anotações e censura",Formas geométricas.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-010,646,"Assinaturas, anotações e censura",Opacidade.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-011,647,"Assinaturas, anotações e censura",Espessura.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-012,648,"Assinaturas, anotações e censura",Transformações.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-013,649,"Assinaturas, anotações e censura",Desfoque.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-014,650,"Assinaturas, anotações e censura",Censura permanente.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-015,652,"Assinaturas, anotações e censura",A censura permanente deverá eliminar efectivamente:,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-016,654,"Assinaturas, anotações e censura",Texto nativo.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-017,655,"Assinaturas, anotações e censura",Texto OCR.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-018,656,"Assinaturas, anotações e censura",Informação visual.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-019,657,"Assinaturas, anotações e censura",Objectos subjacentes.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-020,658,"Assinaturas, anotações e censura",Conteúdo recuperável através de edições incrementais anteriores.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-021,660,"Assinaturas, anotações e censura",Investigar como validar que uma região censurada não pode ser recuperada por ferramentas de extracção.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-022,662,"Assinaturas, anotações e censura","Investigar assinaturas criptográficas PDF, CMS, PKCS#7, PAdES e certificados X.509.",16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-023,664,"Assinaturas, anotações e censura",Suportar importação P12/PFX e criação de certificados próprios.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-024,666,"Assinaturas, anotações e censura","Distinguir assinatura visual, assinatura criptográfica, metadados da aplicação e prova de integridade.",16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-19-025,668,"Assinaturas, anotações e censura",Investigar a viabilidade de uma assinatura invisível da aplicação sem distribuir uma chave privada global dentro do APK.,16_ANNOTATIONS_AND_SIGNATURES.md,POC-07/15,mapeado; validação detalhada nos capítulos
+B-20-001,670,Segurança e encriptação,Segurança e encriptação,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-002,672,Segurança e encriptação,Investigar:,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-003,674,Segurança e encriptação,Android Keystore.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-004,675,Segurança e encriptação,Android BiometricPrompt.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-005,676,Segurança e encriptação,Credenciais do dispositivo.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-006,677,Segurança e encriptação,AES-GCM.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-007,678,Segurança e encriptação,RSA.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-008,679,Segurança e encriptação,ECC.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-009,680,Segurança e encriptação,Derivação de chaves.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-010,681,Segurança e encriptação,PBKDF2.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-011,682,Segurança e encriptação,Argon2id.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-012,683,Segurança e encriptação,Gestão de nonces.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-013,684,Segurança e encriptação,Armazenamento seguro.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-014,685,Segurança e encriptação,Encriptação de PDFs.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-015,686,Segurança e encriptação,Encriptação de ficheiros.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-016,687,Segurança e encriptação,Protecção de pastas.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-017,688,Segurança e encriptação,Protecção de documentos.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-018,689,Segurança e encriptação,Protecção contra capturas de ecrã.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-019,690,Segurança e encriptação,Recuperação autorizada.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-020,691,Segurança e encriptação,Rotação de chaves.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-021,693,Segurança e encriptação,"A aplicação deverá permitir recuperação de documentos protegidos pela própria SCAN - New através da autenticação do dispositivo, quando configurada, ou de uma credencial independente de recuperação.",17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-022,695,Segurança e encriptação,Não assumir que PDFs externos encriptados podem ser recuperados sem a respectiva chave ou palavra-passe.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-023,697,Segurança e encriptação,Investigar compatibilidade entre encriptação interoperável de PDFs e mecanismos de recuperação próprios.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-024,699,Segurança e encriptação,"Investigar as consequências da desinstalação, limpeza de dados e perda do dispositivo sobre as chaves.",17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-025,701,Segurança e encriptação,Não implementar bloqueio automático por inactividade.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-026,703,Segurança e encriptação,Produzir um modelo de ameaças.,17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-20-027,705,Segurança e encriptação,"Investigar também ficheiros PDF maliciosos, imagens malformadas, arquivos ZIP perigosos e consumo excessivo de recursos provocado por ficheiros importados.",17_SECURITY_AND_CRYPTOGRAPHY.md,POC-09/15,mapeado; validação detalhada nos capítulos
+B-21-001,707,Armazenamento Android,Armazenamento Android,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-002,709,Armazenamento Android,Investigar diferenças entre Android 8 e Android 16 relativamente a:,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-003,711,Armazenamento Android,Scoped Storage.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-004,712,Armazenamento Android,MediaStore.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-005,713,Armazenamento Android,Storage Access Framework.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-006,714,Armazenamento Android,Directórios públicos.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-007,715,Armazenamento Android,Directórios privados.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-008,716,Armazenamento Android,Permissões.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-009,717,Armazenamento Android,FileProvider.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-010,718,Armazenamento Android,URI permissions.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-011,719,Armazenamento Android,Observação de alterações externas.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-012,720,Armazenamento Android,Acesso a ficheiros PDF.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-013,721,Armazenamento Android,Criação de pastas reais.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-014,722,Armazenamento Android,Movimentação.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-015,723,Armazenamento Android,Renomeação.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-016,724,Armazenamento Android,Eliminação.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-017,725,Armazenamento Android,Partilha.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-018,727,Armazenamento Android,A localização pretendida para documentos públicos é Documents/SCAN - New/.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-019,729,Armazenamento Android,"A aplicação deverá guardar automaticamente documentos, sem apresentar um selector de localização em cada operação.",18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-020,731,Armazenamento Android,Investigar se este comportamento é possível em todas as versões Android suportadas e quais autorizações iniciais serão necessárias.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-021,733,Armazenamento Android,Não solicitar acesso global ao armazenamento sem demonstrar a sua necessidade.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-022,735,Armazenamento Android,Investigar como detectar alterações realizadas por gestores de ficheiros externos.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-023,737,Armazenamento Android,Investigar a preservação de documentos após desinstalação.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-024,739,Armazenamento Android,"Preparar uma estratégia de exportação e recuperação de categorias, favoritos, etiquetas, definições, rascunhos e versões.",18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-21-025,741,Armazenamento Android,Não assumir que é possível interceptar todas as desinstalações.,18_ANDROID_STORAGE.md,ensaio SAF real e reinstalação,mapeado; validação detalhada nos capítulos
+B-22-001,743,Base de dados local,Base de dados local,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-002,745,Base de dados local,Comparar:,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-003,747,Base de dados local,SQLite nativo.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-004,748,Base de dados local,Room.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-005,749,Base de dados local,Outras alternativas leves.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-006,751,Base de dados local,Investigar:,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-007,753,Base de dados local,Tamanho.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-008,754,Base de dados local,Velocidade.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-009,755,Base de dados local,Transacções.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-010,756,Base de dados local,Migrações.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-011,757,Base de dados local,Índices.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-012,758,Base de dados local,WAL.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-013,759,Base de dados local,Concorrência.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-014,760,Base de dados local,Integridade.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-015,761,Base de dados local,Recuperação.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-016,762,Base de dados local,Pesquisa full-text.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-017,763,Base de dados local,FTS4.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-018,764,Base de dados local,FTS5.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-019,765,Base de dados local,Pesquisa multilingue.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-020,766,Base de dados local,Tokenização de mandarim.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-021,767,Base de dados local,Indexação incremental.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-022,769,Base de dados local,Propor um modelo de dados para:,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-023,771,Base de dados local,Documentos.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-024,772,Base de dados local,Pastas.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-025,773,Base de dados local,Páginas.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-026,774,Base de dados local,Rascunhos.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-027,775,Base de dados local,Versões.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-028,776,Base de dados local,Favoritos.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-029,777,Base de dados local,Etiquetas.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-030,778,Base de dados local,Histórico de utilização.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-031,779,Base de dados local,Marcadores.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-032,780,Base de dados local,Texto OCR.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-033,781,Base de dados local,Tarefas.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-034,782,Base de dados local,Definições.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-035,783,Base de dados local,Credenciais de recuperação.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-036,784,Base de dados local,Avaliações pendentes.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-037,785,Base de dados local,Sincronização.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-038,786,Base de dados local,Actualizações.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-039,788,Base de dados local,Não armazenar palavras-passe ou chaves privadas em texto simples.,19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-22-040,790,Base de dados local,"Investigar a separação entre metadados, ficheiros físicos e índices de pesquisa.",19_LOCAL_DATABASE.md,POC-11,mapeado; validação detalhada nos capítulos
+B-23-001,792,Detecção de duplicados,Detecção de duplicados,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-002,794,Detecção de duplicados,Investigar:,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-003,796,Detecção de duplicados,SHA-256.,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-004,797,Detecção de duplicados,Hashes de conteúdo.,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-005,798,Detecção de duplicados,Perceptual Hash.,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-006,799,Detecção de duplicados,Difference Hash.,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-007,800,Detecção de duplicados,Average Hash.,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-008,801,Detecção de duplicados,Comparação estrutural.,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-009,802,Detecção de duplicados,Similaridade de texto OCR.,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-010,803,Detecção de duplicados,Similaridade de páginas.,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-011,804,Detecção de duplicados,Comparação de documentos multipágina.,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-012,806,Detecção de duplicados,Distinguir ficheiros exactamente iguais de documentos visualmente semelhantes.,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-013,808,Detecção de duplicados,Investigar mecanismos de indexação que evitem comparar cada documento com todos os restantes.,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-23-014,810,Detecção de duplicados,Nunca eliminar automaticamente documentos com base numa classificação probabilística.,20_DUPLICATE_DETECTION.md,corpus de duplicados e falso positivo,mapeado; validação detalhada nos capítulos
+B-24-001,812,"Rascunhos, reciclagem e versões","Rascunhos, reciclagem e versões",21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-002,814,"Rascunhos, reciclagem e versões",Investigar mecanismos persistentes de recuperação.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-003,816,"Rascunhos, reciclagem e versões",Regras:,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-004,818,"Rascunhos, reciclagem e versões",Rascunhos descartados: recuperação durante 10 minutos.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-005,819,"Rascunhos, reciclagem e versões",Rascunhos abandonados: 30 dias.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-006,820,"Rascunhos, reciclagem e versões",Reciclagem: 30 dias.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-007,821,"Rascunhos, reciclagem e versões",Versões anteriores: cinco dias.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-008,822,"Rascunhos, reciclagem e versões","Até três versões anteriores por defeito, configurável.",21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-009,823,"Rascunhos, reciclagem e versões",Eliminação definitiva de documento: eliminar versões associadas.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-010,825,"Rascunhos, reciclagem e versões",Investigar:,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-011,827,"Rascunhos, reciclagem e versões",Snapshots.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-012,828,"Rascunhos, reciclagem e versões",Copy-on-write.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-013,829,"Rascunhos, reciclagem e versões",Deduplicação.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-014,830,"Rascunhos, reciclagem e versões",Journaling.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-015,831,"Rascunhos, reciclagem e versões",Escrita atómica.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-016,832,"Rascunhos, reciclagem e versões",Limpeza periódica.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-017,833,"Rascunhos, reciclagem e versões",Recuperação após falha.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-018,834,"Rascunhos, reciclagem e versões",Consistência entre base de dados e armazenamento.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-24-019,836,"Rascunhos, reciclagem e versões",Determinar como aplicar as políticas de expiração quando o Android impedir a execução periódica em segundo plano.,21_DRAFTS_AND_VERSIONING.md,"teste de expiração, crash e limpeza",mapeado; validação detalhada nos capítulos
+B-25-001,838,Concorrência e tarefas persistentes,Concorrência e tarefas persistentes,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-002,840,Concorrência e tarefas persistentes,Comparar:,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-003,842,Concorrência e tarefas persistentes,Kotlin Coroutines.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-004,843,Concorrência e tarefas persistentes,Java Executors.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-005,844,Concorrência e tarefas persistentes,Threads.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-006,845,Concorrência e tarefas persistentes,WorkManager.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-007,846,Concorrência e tarefas persistentes,Foreground Services.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-008,847,Concorrência e tarefas persistentes,JobScheduler.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-009,848,Concorrência e tarefas persistentes,C++ Threads.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-010,850,Concorrência e tarefas persistentes,Investigar:,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-011,852,Concorrência e tarefas persistentes,Filas de tarefas.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-012,853,Concorrência e tarefas persistentes,Prioridades.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-013,854,Concorrência e tarefas persistentes,Cancelamento cooperativo.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-014,855,Concorrência e tarefas persistentes,Pausa.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-015,856,Concorrência e tarefas persistentes,Retomada.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-016,857,Concorrência e tarefas persistentes,Backpressure.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-017,858,Concorrência e tarefas persistentes,Limitação de concorrência.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-018,859,Concorrência e tarefas persistentes,Persistência.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-019,860,Concorrência e tarefas persistentes,Recuperação.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-020,861,Concorrência e tarefas persistentes,Comunicação entre Kotlin e C++.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-021,862,Concorrência e tarefas persistentes,Gestão de memória.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-022,863,Concorrência e tarefas persistentes,Notificações de progresso.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-023,864,Concorrência e tarefas persistentes,Progresso real.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-024,865,Concorrência e tarefas persistentes,Progresso indeterminado.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-025,867,Concorrência e tarefas persistentes,A aplicação deverá permitir continuar outras operações enquanto documentos estão a ser processados.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-026,869,Concorrência e tarefas persistentes,Investigar como impedir que várias tarefas pesadas provoquem falta de memória num dispositivo de 2 GB.,22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-25-027,871,Concorrência e tarefas persistentes,"Considerar limites adaptativos conforme RAM disponível, temperatura, carga do processador e estado da bateria.",22_BACKGROUND_PROCESSING.md,POC-08 e teste concorrente,mapeado; validação detalhada nos capítulos
+B-26-001,873,Download paralelo e actualizações,Download paralelo e actualizações,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-002,875,Download paralelo e actualizações,Investigar o desenvolvimento de um gestor próprio de actualizações através de GitHub Releases.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-003,877,Download paralelo e actualizações,"O proprietário possui um projecto académico de download concorrente baseado em threads, HTTP Range, mutexes, semáforos, condições e reconstrução de segmentos.",23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-004,879,Download paralelo e actualizações,"Caso o código-fonte desse projecto esteja disponível, analisá-lo e identificar conceitos reutilizáveis.",23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-005,881,Download paralelo e actualizações,Não afirmar que o projecto foi analisado se os respectivos ficheiros não estiverem acessíveis.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-006,883,Download paralelo e actualizações,Comparar:,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-007,885,Download paralelo e actualizações,Kotlin Coroutines.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-008,886,Download paralelo e actualizações,HttpURLConnection.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-009,887,Download paralelo e actualizações,OkHttp.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-010,888,Download paralelo e actualizações,Cronet.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-011,889,Download paralelo e actualizações,libcurl.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-012,890,Download paralelo e actualizações,DownloadManager.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-013,891,Download paralelo e actualizações,Implementações próprias.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-014,893,Download paralelo e actualizações,Investigar:,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-015,895,Download paralelo e actualizações,HTTP Range.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-016,896,Download paralelo e actualizações,Respostas 206.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-017,897,Download paralelo e actualizações,Content-Range.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-018,898,Download paralelo e actualizações,ETag.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-019,899,Download paralelo e actualizações,Last-Modified.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-020,900,Download paralelo e actualizações,If-Range.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-021,901,Download paralelo e actualizações,Redireccionamentos.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-022,902,Download paralelo e actualizações,URLs temporários.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-023,903,Download paralelo e actualizações,Número adaptativo de segmentos.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-024,904,Download paralelo e actualizações,Escrita concorrente em posições distintas.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-025,905,Download paralelo e actualizações,Persistência de segmentos.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-026,906,Download paralelo e actualizações,Retomada.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-027,907,Download paralelo e actualizações,Reconstrução.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-028,908,Download paralelo e actualizações,Validação SHA-256.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-029,909,Download paralelo e actualizações,Assinatura do APK.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-030,910,Download paralelo e actualizações,Identificador do pacote.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-031,911,Download paralelo e actualizações,Prevenção de downgrade indevido.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-032,912,Download paralelo e actualizações,Gestão de espaço.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-033,913,Download paralelo e actualizações,Progresso.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-034,914,Download paralelo e actualizações,Velocidade.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-035,915,Download paralelo e actualizações,Estimativa de tempo restante.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-036,917,Download paralelo e actualizações,Verificar experimentalmente o suporte efectivo de HTTP Range nos endpoints de GitHub Releases.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-037,919,Download paralelo e actualizações,Não assumir que todos os servidores suportam download segmentado.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-038,921,Download paralelo e actualizações,Implementar conceptualmente uma alternativa sequencial.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-039,923,Download paralelo e actualizações,Investigar instalação através de PackageInstaller e mecanismos autorizados do Android.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-040,925,Download paralelo e actualizações,Considerar:,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-041,927,Download paralelo e actualizações,Repositório privado de desenvolvimento.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-042,928,Download paralelo e actualizações,Repositório público de releases.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-043,929,Download paralelo e actualizações,Verificação ao iniciar.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-044,930,Download paralelo e actualizações,"Verificação periódica a cada 24 horas, quando possível.",23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-045,931,Download paralelo e actualizações,Actualizações opcionais.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-046,932,Download paralelo e actualizações,Actualizações obrigatórias definidas remotamente.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-047,933,Download paralelo e actualizações,Persistência do bloqueio após detecção de actualização obrigatória.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-048,934,Download paralelo e actualizações,Bloqueio mantido mesmo sem internet.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-049,936,Download paralelo e actualizações,"Documentar riscos de indisponibilidade, actualizações defeituosas e bloqueio permanente.",23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-26-050,938,Download paralelo e actualizações,Investigar mecanismos seguros de recuperação administrativa sem contrariar silenciosamente as decisões do proprietário.,23_PARALLEL_DOWNLOADER.md; 24_UPDATE_ARCHITECTURE.md,POC-10 e instalação autorizada,mapeado; validação detalhada nos capítulos
+B-27-001,940,Firebase e serviços online,Firebase e serviços online,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-002,942,Firebase e serviços online,Investigar:,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-003,944,Firebase e serviços online,Firebase Authentication.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-004,945,Firebase e serviços online,Cloud Firestore.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-005,946,Firebase e serviços online,Remote Config.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-006,947,Firebase e serviços online,Cloud Messaging.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-007,948,Firebase e serviços online,Analytics.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-008,949,Firebase e serviços online,Crashlytics.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-009,950,Firebase e serviços online,App Check.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-010,951,Firebase e serviços online,Cloud Functions.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-011,952,Firebase e serviços online,APIs REST.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-012,953,Firebase e serviços online,SDKs Android.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-013,955,Firebase e serviços online,Avaliar individualmente:,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-014,957,Firebase e serviços online,Tamanho adicionado ao APK.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-015,958,Firebase e serviços online,Dependências transitivas.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-016,959,Firebase e serviços online,Consumo de memória.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-017,960,Firebase e serviços online,Tempo de inicialização.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-018,961,Firebase e serviços online,Consumo de dados.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-019,962,Firebase e serviços online,Funcionamento offline.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-020,963,Firebase e serviços online,Custos.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-021,964,Firebase e serviços online,Limites.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-022,965,Firebase e serviços online,Segurança.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-023,966,Firebase e serviços online,Compatibilidade com APKs distribuídos fora da Google Play Store.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-024,968,Firebase e serviços online,As funcionalidades online incluirão:,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-025,970,Firebase e serviços online,Autenticação Google e e-mail.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-026,971,Firebase e serviços online,Comunidade.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-027,972,Firebase e serviços online,Perguntas.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-028,973,Firebase e serviços online,Respostas.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-029,974,Firebase e serviços online,Votos.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-030,975,Firebase e serviços online,Denúncias.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-031,976,Firebase e serviços online,Publicações anónimas perante outros utilizadores.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-032,977,Firebase e serviços online,Notificações.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-033,978,Firebase e serviços online,Avaliações.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-034,979,Firebase e serviços online,Sugestões.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-035,980,Firebase e serviços online,Diagnósticos técnicos.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-036,981,Firebase e serviços online,Estatísticas de utilização.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-037,982,Firebase e serviços online,Configuração remota de actualizações.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-038,984,Firebase e serviços online,A avaliação deverá poder ser realizada offline e sincronizada posteriormente.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-039,986,Firebase e serviços online,Os pedidos de avaliação deverão ocorrer até duas vezes por semana enquanto não existir uma avaliação.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-040,988,Firebase e serviços online,"Não enviar documentos, imagens, texto OCR, assinaturas ou palavras-passe para o Firebase.",25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-041,990,Firebase e serviços online,"Investigar uma política transparente de conservação, desactivação, recuperação e eliminação de contas.",25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-042,992,Firebase e serviços online,A política de dados pessoais ainda necessita de aprovação definitiva.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-043,994,Firebase e serviços online,Não conceber mecanismos destinados a enganar utilizadores relativamente à eliminação dos seus dados.,25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-27-044,996,Firebase e serviços online,"Investigar a recuperação legítima de avaliações após reinstalação, através de identidades recuperáveis, sem identificação oculta destinada a contornar a limpeza de dados.",25_FIREBASE_ARCHITECTURE.md,POC-13,mapeado; validação detalhada nos capítulos
+B-28-001,998,Internacionalização,Internacionalização,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-002,1000,Internacionalização,Investigar suporte para:,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-003,1002,Internacionalização,Português de Moçambique.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-004,1003,Internacionalização,Português de Portugal.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-005,1004,Internacionalização,Inglês.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-006,1005,Internacionalização,Francês.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-007,1006,Internacionalização,Changana.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-008,1007,Internacionalização,Alemão.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-009,1008,Internacionalização,Mandarim.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-010,1009,Internacionalização,Espanhol.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-011,1011,Internacionalização,Todos os recursos linguísticos deverão estar incluídos no APK.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-012,1013,Internacionalização,Investigar:,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-013,1015,Internacionalização,Android string resources.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-014,1016,Internacionalização,BCP 47.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-015,1017,Internacionalização,Locale fallback.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-016,1018,Internacionalização,Idioma por aplicação.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-017,1019,Internacionalização,Alteração dinâmica.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-018,1020,Internacionalização,Formatação de datas.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-019,1021,Internacionalização,Números.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-020,1022,Internacionalização,Plurais.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-021,1023,Internacionalização,Tipografia.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-022,1024,Internacionalização,Fontes de sistema.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-023,1025,Internacionalização,Caracteres chineses.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-024,1026,Internacionalização,Impacto no tamanho do APK.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-025,1028,Internacionalização,O idioma predefinido será português de Moçambique.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-28-026,1030,Internacionalização,Identificar limitações do suporte de Changana nas diferentes versões do Android.,26_INTERNATIONALIZATION.md,teste UI dos oito idiomas offline,mapeado; validação detalhada nos capítulos
+B-29-001,1032,Optimização do APK,Optimização do APK,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-002,1034,Optimização do APK,Investigar:,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-003,1036,Optimização do APK,R8.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-004,1037,Optimização do APK,ProGuard.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-005,1038,Optimização do APK,Resource shrinking.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-006,1039,Optimização do APK,Code shrinking.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-007,1040,Optimização do APK,Optimização de recursos.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-008,1041,Optimização do APK,Vector drawables.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-009,1042,Optimização do APK,Remoção de recursos não utilizados.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-010,1043,Optimização do APK,Compilação selectiva de bibliotecas.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-011,1044,Optimização do APK,Link-time optimization.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-012,1045,Optimização do APK,Dead code elimination.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-013,1046,Optimização do APK,Symbol stripping.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-014,1047,Optimização do APK,Section garbage collection.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-015,1048,Optimização do APK,Visibilidade de símbolos.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-016,1049,Optimização do APK,Compilação para tamanho.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-017,1050,Optimização do APK,Bibliotecas estáticas e dinâmicas.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-018,1051,Optimização do APK,Compressão de recursos.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-019,1052,Optimização do APK,Dependências transitivas.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-020,1053,Optimização do APK,Duplicação de bibliotecas nativas.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-021,1054,Optimização do APK,Modelos quantizados.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-022,1055,Optimização do APK,Redução de modelos.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-023,1056,Optimização do APK,Reutilização de componentes.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-024,1058,Optimização do APK,Produzir um orçamento estimado de tamanho por módulo.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-025,1060,Optimização do APK,Separar:,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-026,1062,Optimização do APK,Código Kotlin/Java.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-027,1063,Optimização do APK,Recursos.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-028,1064,Optimização do APK,Bibliotecas nativas ARM32.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-029,1065,Optimização do APK,Bibliotecas nativas ARM64.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-030,1066,Optimização do APK,Modelos OCR.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-031,1067,Optimização do APK,Modelos de visão computacional.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-032,1068,Optimização do APK,Motor PDF.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-033,1069,Optimização do APK,Firebase.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-034,1070,Optimização do APK,Dependências auxiliares.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-035,1072,Optimização do APK,"Distinguir tamanho do APK, tamanho instalado e espaço utilizado durante a execução.",27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-29-036,1074,Optimização do APK,Não apresentar estimativas como medições reais.,27_APK_SIZE_OPTIMIZATION.md,POC-12,mapeado; validação detalhada nos capítulos
+B-30-001,1076,Optimização de desempenho,Optimização de desempenho,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-002,1078,Optimização de desempenho,Investigar:,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-003,1080,Optimização de desempenho,Cold start.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-004,1081,Optimização de desempenho,Warm start.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-005,1082,Optimização de desempenho,Inicialização lazy.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-006,1083,Optimização de desempenho,Carregamento sob demanda.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-007,1084,Optimização de desempenho,Object pooling.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-008,1085,Optimização de desempenho,Buffer pooling.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-009,1086,Optimização de desempenho,Memory mapping.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-010,1087,Optimização de desempenho,Processamento por blocos.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-011,1088,Optimização de desempenho,Streaming.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-012,1089,Optimização de desempenho,Cache.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-013,1090,Optimização de desempenho,Miniaturas.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-014,1091,Optimização de desempenho,Decodificação parcial de imagens.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-015,1092,Optimização de desempenho,Redução de alocações.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-016,1093,Optimização de desempenho,Reutilização de Bitmap.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-017,1094,Optimização de desempenho,JNI overhead.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-018,1095,Optimização de desempenho,SIMD.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-019,1096,Optimização de desempenho,ARM NEON.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-020,1097,Optimização de desempenho,GPU.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-021,1098,Optimização de desempenho,Garbage Collection.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-022,1099,Optimização de desempenho,Gestão térmica.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-023,1100,Optimização de desempenho,Consumo energético.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-024,1102,Optimização de desempenho,Investigar quais operações devem ser executadas em Kotlin e quais justificam C++.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-025,1104,Optimização de desempenho,Não assumir que C++ é sempre mais rápido.,28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-30-026,1106,Optimização de desempenho,"Considerar custos de conversão, transferência de dados e chamadas JNI.",28_RUNTIME_OPTIMIZATION.md,POC-01/08/12 e Perfetto,mapeado; validação detalhada nos capítulos
+B-31-001,1108,Licenciamento,Licenciamento,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-002,1110,Licenciamento,Produzir uma auditoria preliminar de licenças.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-003,1112,Licenciamento,Investigar:,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-004,1114,Licenciamento,MIT.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-005,1115,Licenciamento,BSD.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-006,1116,Licenciamento,Apache 2.0.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-007,1117,Licenciamento,LGPL.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-008,1118,Licenciamento,GPL.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-009,1119,Licenciamento,AGPL.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-010,1120,Licenciamento,Licenças comerciais.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-011,1121,Licenciamento,Licenças de modelos de IA.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-012,1122,Licenciamento,Licenças de conjuntos de dados.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-013,1123,Licenciamento,Licenças de fontes.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-014,1124,Licenciamento,Dependências transitivas.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-015,1126,Licenciamento,O código-fonte da SCAN - New deverá permanecer privado.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-016,1128,Licenciamento,Identificar bibliotecas cujas condições possam ser incompatíveis com este modelo de distribuição.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-017,1130,Licenciamento,Não seleccionar uma biblioteca apenas porque está disponível publicamente no GitHub.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-31-018,1132,Licenciamento,Produzir uma lista preliminar de componentes de software e respectivas licenças.,29_LICENSE_AUDIT.md,SBOM e revisão de distribuição,mapeado; validação detalhada nos capítulos
+B-32-001,1134,Provas de conceito e benchmarks,Provas de conceito e benchmarks,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-002,1136,Provas de conceito e benchmarks,"Quando o ambiente permitir, criar provas de conceito isoladas, sem iniciar a aplicação definitiva.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-003,1138,Provas de conceito e benchmarks,Prioridades:,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-004,1140,Provas de conceito e benchmarks,POC-01 — Câmara,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-005,1142,Provas de conceito e benchmarks,"Medir abertura, captura, análise de frames e memória.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-006,1144,Provas de conceito e benchmarks,POC-02 — Detecção de documentos,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-007,1146,Provas de conceito e benchmarks,"Comparar algoritmos tradicionais, OpenCV reduzido e modelos leves.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-008,1148,Provas de conceito e benchmarks,POC-03 — Transformação geométrica,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-009,1150,Provas de conceito e benchmarks,"Comparar precisão, velocidade e consumo de memória.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-010,1152,Provas de conceito e benchmarks,POC-04 — Filtros,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-011,1154,Provas de conceito e benchmarks,"Comparar implementações Kotlin, C++ e outras abordagens.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-012,1156,Provas de conceito e benchmarks,POC-05 — OCR impresso,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-013,1158,Provas de conceito e benchmarks,"Comparar motores, idiomas, tamanho e precisão.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-014,1160,Provas de conceito e benchmarks,POC-06 — OCR manuscrito,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-015,1162,Provas de conceito e benchmarks,Investigar viabilidade real por idioma.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-016,1164,Provas de conceito e benchmarks,POC-07 — Motor PDF,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-017,1166,Provas de conceito e benchmarks,"Testar criação, edição, renderização e preservação de elementos nativos.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-018,1168,Provas de conceito e benchmarks,POC-08 — Documentos extensos,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-019,1170,Provas de conceito e benchmarks,Testar processamento incremental e utilização de memória.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-020,1172,Provas de conceito e benchmarks,POC-09 — Encriptação,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-021,1174,Provas de conceito e benchmarks,"Testar protecção, autenticação e recuperação autorizada.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-022,1176,Provas de conceito e benchmarks,POC-10 — Download paralelo,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-023,1178,Provas de conceito e benchmarks,Comparar transferências sequenciais e segmentadas.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-024,1180,Provas de conceito e benchmarks,POC-11 — Base de dados,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-025,1182,Provas de conceito e benchmarks,"Testar indexação, pesquisa e grandes bibliotecas de documentos.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-026,1184,Provas de conceito e benchmarks,POC-12 — Dependências e tamanho,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-027,1186,Provas de conceito e benchmarks,Medir o impacto individual de cada biblioteca num APK mínimo.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-028,1188,Provas de conceito e benchmarks,POC-13 — Firebase,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-029,1190,Provas de conceito e benchmarks,"Medir dependências, tamanho e inicialização.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-030,1192,Provas de conceito e benchmarks,POC-14 — Digitalização de livros,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-031,1194,Provas de conceito e benchmarks,Comparar algoritmos de separação e correcção de curvatura.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-032,1196,Provas de conceito e benchmarks,POC-15 — Censura permanente,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-033,1198,Provas de conceito e benchmarks,Validar que informação censurada não pode ser extraída do PDF final.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-034,1200,Provas de conceito e benchmarks,"Cada prova de conceito deverá ser independente, reproduzível e documentada.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-32-035,1202,Provas de conceito e benchmarks,Não incorporar automaticamente código experimental na futura aplicação.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md; 35_TESTING_STRATEGY.md,planos POC-01 a 15,mapeado; validação detalhada nos capítulos
+B-33-001,1204,Métricas obrigatórias,Métricas obrigatórias,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-002,1206,Métricas obrigatórias,"Sempre que possível, medir:",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-003,1208,Métricas obrigatórias,Tamanho do APK.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-004,1209,Métricas obrigatórias,Tamanho instalado.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-005,1210,Métricas obrigatórias,RAM média.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-006,1211,Métricas obrigatórias,Pico de RAM.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-007,1212,Métricas obrigatórias,PSS.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-008,1213,Métricas obrigatórias,Memória nativa.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-009,1214,Métricas obrigatórias,Tempo de inicialização.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-010,1215,Métricas obrigatórias,Tempo de abertura da câmara.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-011,1216,Métricas obrigatórias,Latência de detecção.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-012,1217,Métricas obrigatórias,Frames por segundo.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-013,1218,Métricas obrigatórias,Tempo de captura.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-014,1219,Métricas obrigatórias,Tempo de aplicação de filtros.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-015,1220,Métricas obrigatórias,Tempo de correcção geométrica.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-016,1221,Métricas obrigatórias,Tempo de OCR.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-017,1222,Métricas obrigatórias,Character Error Rate.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-018,1223,Métricas obrigatórias,Word Error Rate.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-019,1224,Métricas obrigatórias,Precisão de detecção.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-020,1225,Métricas obrigatórias,Tempo de geração de PDF.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-021,1226,Métricas obrigatórias,Tamanho do PDF.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-022,1227,Métricas obrigatórias,Consumo de CPU.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-023,1228,Métricas obrigatórias,Consumo energético.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-024,1229,Métricas obrigatórias,Temperatura.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-025,1230,Métricas obrigatórias,Tempo de pesquisa.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-026,1231,Métricas obrigatórias,Velocidade de download.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-027,1232,Métricas obrigatórias,Taxa de falhas.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-028,1234,Métricas obrigatórias,Utilizar conjuntos de testes representativos.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-029,1236,Métricas obrigatórias,"Considerar diferentes resoluções, quantidades de páginas, tipos de documentos, idiomas e condições de iluminação.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-030,1238,Métricas obrigatórias,"Apresentar medianas, percentis e variação entre execuções quando existirem amostras suficientes.",30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-33-031,1240,Métricas obrigatórias,Não comparar resultados obtidos em ambientes diferentes sem indicar essa limitação.,30_BENCHMARK_METHODOLOGY.md; 31_BENCHMARK_RESULTS.md,protocolo e amostras,mapeado; validação detalhada nos capítulos
+B-34-001,1242,Estratégia de testes,Estratégia de testes,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-002,1244,Estratégia de testes,Investigar:,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-003,1246,Estratégia de testes,Testes unitários.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-004,1247,Estratégia de testes,Testes de integração.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-005,1248,Estratégia de testes,Testes instrumentados.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-006,1249,Estratégia de testes,Testes de interface.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-007,1250,Estratégia de testes,Testes de regressão.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-008,1251,Estratégia de testes,Testes de desempenho.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-009,1252,Estratégia de testes,Testes de stress.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-010,1253,Estratégia de testes,Testes de segurança.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-011,1254,Estratégia de testes,Fuzz testing.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-012,1255,Estratégia de testes,Testes de recuperação.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-013,1256,Estratégia de testes,Testes de compatibilidade.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-014,1257,Estratégia de testes,Testes offline.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-015,1258,Estratégia de testes,Testes de armazenamento insuficiente.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-016,1260,Estratégia de testes,Considerar documentos com:,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-017,1262,Estratégia de testes,1 página.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-018,1263,Estratégia de testes,10 páginas.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-019,1264,Estratégia de testes,50 páginas.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-020,1265,Estratégia de testes,100 páginas.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-021,1266,Estratégia de testes,500 páginas.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-022,1267,Estratégia de testes,"Quantidades superiores, quando possível.",35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-023,1269,Estratégia de testes,Não impor limites arbitrários de páginas.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-024,1271,Estratégia de testes,Determinar limites reais através dos recursos disponíveis.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-34-025,1273,Estratégia de testes,Preparar uma estratégia de criação de um corpus de testes sem utilizar documentos pessoais reais sem autorização.,35_TESTING_STRATEGY.md,validação do corpus e suites,mapeado; validação detalhada nos capítulos
+B-35-001,1275,Matriz comparativa de tecnologias,Matriz comparativa de tecnologias,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-002,1277,Matriz comparativa de tecnologias,"Para cada tecnologia, produzir uma ficha com:",32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-003,1279,Matriz comparativa de tecnologias,Nome.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-004,1280,Matriz comparativa de tecnologias,Versão.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-005,1281,Matriz comparativa de tecnologias,Repositório.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-006,1282,Matriz comparativa de tecnologias,Licença.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-007,1283,Matriz comparativa de tecnologias,Funcionalidades.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-008,1284,Matriz comparativa de tecnologias,Funcionalidades ausentes.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-009,1285,Matriz comparativa de tecnologias,Compatibilidade Android.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-010,1286,Matriz comparativa de tecnologias,Arquitecturas.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-011,1287,Matriz comparativa de tecnologias,Dependências.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-012,1288,Matriz comparativa de tecnologias,Tamanho medido ou estimado.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-013,1289,Matriz comparativa de tecnologias,Consumo de memória.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-014,1290,Matriz comparativa de tecnologias,Desempenho.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-015,1291,Matriz comparativa de tecnologias,Precisão.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-016,1292,Matriz comparativa de tecnologias,Funcionamento offline.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-017,1293,Matriz comparativa de tecnologias,Segurança.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-018,1294,Matriz comparativa de tecnologias,Maturidade.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-019,1295,Matriz comparativa de tecnologias,Frequência de manutenção.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-020,1296,Matriz comparativa de tecnologias,Complexidade de integração.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-021,1297,Matriz comparativa de tecnologias,Complexidade de manutenção.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-022,1298,Matriz comparativa de tecnologias,Riscos.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-023,1299,Matriz comparativa de tecnologias,Alternativas.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-024,1300,Matriz comparativa de tecnologias,Fontes.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-025,1302,Matriz comparativa de tecnologias,Avaliar cada solução numa escala de 1 a 5.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-026,1304,Matriz comparativa de tecnologias,Critérios preliminares de ponderação:,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-027,1306,Matriz comparativa de tecnologias,Cobertura funcional: 20%.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-028,1307,Matriz comparativa de tecnologias,Desempenho: 20%.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-029,1308,Matriz comparativa de tecnologias,Tamanho do APK: 15%.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-030,1309,Matriz comparativa de tecnologias,Consumo de memória: 15%.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-031,1310,Matriz comparativa de tecnologias,Precisão e qualidade: 10%.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-032,1311,Matriz comparativa de tecnologias,Segurança: 10%.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-033,1312,Matriz comparativa de tecnologias,Manutenção: 5%.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-034,1313,Matriz comparativa de tecnologias,Complexidade de integração: 5%.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-035,1315,Matriz comparativa de tecnologias,Os pesos são preliminares e deverão ser justificados.,32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-35-036,1317,Matriz comparativa de tecnologias,"Licenciamento incompatível, ausência de funcionamento offline obrigatório e incompatibilidade com requisitos essenciais deverão ser tratados como critérios eliminatórios, não apenas como pontuações reduzidas.",32_TECHNOLOGY_COMPARISON.md,revisão documental,mapeado; validação detalhada nos capítulos
+B-36-001,1319,Propostas de arquitectura,Propostas de arquitectura,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-002,1321,Propostas de arquitectura,Produzir pelo menos três propostas:,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-003,1323,Propostas de arquitectura,Arquitectura A — Native-first,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-004,1325,Propostas de arquitectura,Priorizar APIs nativas Android e implementações próprias.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-005,1327,Propostas de arquitectura,Arquitectura B — Hybrid optimized,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-006,1329,Propostas de arquitectura,"Combinar Kotlin, C++ e bibliotecas especializadas seleccionadas.",33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-007,1331,Propostas de arquitectura,Arquitectura C — Library-first,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-008,1333,Propostas de arquitectura,Utilizar bibliotecas maduras para maximizar cobertura funcional e reduzir tempo de desenvolvimento.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-009,1335,Propostas de arquitectura,Comparar:,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-010,1337,Propostas de arquitectura,Tamanho.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-011,1338,Propostas de arquitectura,Desempenho.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-012,1339,Propostas de arquitectura,Precisão.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-013,1340,Propostas de arquitectura,Complexidade.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-014,1341,Propostas de arquitectura,Segurança.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-015,1342,Propostas de arquitectura,Tempo de desenvolvimento.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-016,1343,Propostas de arquitectura,Manutenção.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-017,1344,Propostas de arquitectura,Cobertura funcional.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-018,1345,Propostas de arquitectura,Riscos.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-019,1347,Propostas de arquitectura,Apresentar uma arquitectura recomendada e alternativas de contingência.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-36-020,1349,Propostas de arquitectura,Não seleccionar uma arquitectura apenas com base na facilidade de implementação.,33_ARCHITECTURE_ALTERNATIVES.md; 34_RECOMMENDED_ARCHITECTURE.md,revisão documental,mapeado
+B-37-001,1351,Estrutura da documentação,Estrutura da documentação,00_TECHNICAL_RESEARCH_OVERVIEW.md; 40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-37-002,1353,Estrutura da documentação,"Criar a seguinte estrutura, separada da investigação de UI/UX:",00_TECHNICAL_RESEARCH_OVERVIEW.md; 40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-37-003,1421,Estrutura da documentação,Adaptar a estrutura caso existam razões técnicas fundamentadas.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-37-004,1423,Estrutura da documentação,Não interferir com a estrutura de documentação da Phase 00-A.,00_TECHNICAL_RESEARCH_OVERVIEW.md; 40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-38-001,1425,Regras de execução,Regras de execução,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-002,1427,Regras de execução,Não iniciar a implementação definitiva.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-003,1428,Regras de execução,Não alterar requisitos aprovados.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-004,1429,Regras de execução,Não remover funcionalidades autonomamente.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-005,1430,Regras de execução,Não inventar resultados.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-006,1431,Regras de execução,Não instalar dependências desnecessárias.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-007,1432,Regras de execução,Não criar serviços pagos.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-008,1433,Regras de execução,Não criar projectos Firebase reais sem autorização.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-009,1434,Regras de execução,Não utilizar credenciais privadas.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-010,1435,Regras de execução,Não publicar código ou APKs.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-011,1436,Regras de execução,Não efectuar commits externos sem autorização.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-012,1437,Regras de execução,Não utilizar bibliotecas sem verificar licenças.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-013,1438,Regras de execução,Não afirmar compatibilidade sem evidências.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-014,1439,Regras de execução,Não confundir tamanho estimado com tamanho medido.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-015,1440,Regras de execução,Não confundir desempenho teórico com desempenho real.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-016,1441,Regras de execução,Não bloquear toda a investigação devido a uma limitação do ambiente.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-017,1442,Regras de execução,Documentar todas as limitações.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-018,1443,Regras de execução,Registar todas as decisões autónomas.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-019,1444,Regras de execução,Utilizar português de Moçambique na documentação destinada ao proprietário.,37_DECISION_LOG.md,revisão documental,mapeado
+B-38-020,1445,Regras de execução,Utilizar inglês nos identificadores técnicos e nomes de ficheiros.,37_DECISION_LOG.md,revisão documental,mapeado
+B-39-001,1447,Critérios de conclusão,Critérios de conclusão,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-002,1449,Critérios de conclusão,A investigação deverá ser considerada concluída quando:,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-003,1451,Critérios de conclusão,Todas as funcionalidades estiverem associadas a possíveis soluções técnicas.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-004,1452,Critérios de conclusão,As tecnologias relevantes tiverem sido comparadas.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-005,1453,Critérios de conclusão,Existir uma matriz de rastreabilidade dos requisitos.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-006,1454,Critérios de conclusão,Existir uma auditoria preliminar de licenças.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-007,1455,Critérios de conclusão,Existir um orçamento de tamanho do APK.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-008,1456,Critérios de conclusão,Existir um modelo de gestão de memória.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-009,1457,Critérios de conclusão,Existir uma proposta de arquitectura.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-010,1458,Critérios de conclusão,Existirem alternativas para os componentes críticos.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-011,1459,Critérios de conclusão,Os conflitos entre requisitos estiverem identificados.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-012,1460,Critérios de conclusão,Os riscos estiverem documentados.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-013,1461,Critérios de conclusão,Os benchmarks possíveis tiverem sido executados.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-014,1462,Critérios de conclusão,Os benchmarks não executados tiverem planos reproduzíveis.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-015,1463,Critérios de conclusão,As decisões pendentes estiverem identificadas.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-39-016,1464,Critérios de conclusão,Existir uma recomendação técnica fundamentada.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-001,1466,Relatório final,Relatório final,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-002,1468,Relatório final,Entregar:,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-003,1470,Relatório final,Resumo executivo.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-004,1471,Relatório final,Tecnologias investigadas.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-005,1472,Relatório final,Matriz de comparação.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-006,1473,Relatório final,Arquitecturas alternativas.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-007,1474,Relatório final,Arquitectura recomendada.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-008,1475,Relatório final,Diagrama de componentes.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-009,1476,Relatório final,Diagrama de dependências.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-010,1477,Relatório final,Estimativa do tamanho do APK.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-011,1478,Relatório final,Estimativa de consumo de memória.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-012,1479,Relatório final,Resultados experimentais.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-013,1480,Relatório final,Auditoria de licenças.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-014,1481,Relatório final,Estratégia de segurança.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-015,1482,Relatório final,Estratégia de armazenamento.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-016,1483,Relatório final,Estratégia de optimização.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-017,1484,Relatório final,Estratégia de testes.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-018,1485,Relatório final,Principais riscos.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-019,1486,Relatório final,Requisitos cuja viabilidade ainda não foi demonstrada.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-020,1487,Relatório final,Decisões tomadas autonomamente.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-021,1488,Relatório final,Questões que necessitam de aprovação.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-022,1489,Relatório final,Lista de ficheiros produzidos.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-023,1490,Relatório final,Recomendações para a fase seguinte.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-024,1492,Relatório final,Apresentar uma conclusão explícita sobre a viabilidade de implementar todas as funcionalidades da SCAN - New dentro de um APK de 20 MB.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-025,1494,Relatório final,"Caso não existam evidências suficientes, declarar que a viabilidade permanece por demonstrar.",40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-026,1496,Relatório final,Não avançar automaticamente para a implementação definitiva.,40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado
+B-40-027,1498,Relatório final,"Começar pela metodologia, inventário técnico, matriz de rastreabilidade e identificação dos componentes de maior risco. Prosseguir depois com a investigação incremental e provas de conceito.",40_FINAL_TECHNICAL_REPORT.md,revisão documental,mapeado

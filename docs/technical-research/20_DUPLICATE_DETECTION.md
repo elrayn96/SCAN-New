@@ -1,0 +1,3 @@
+# Duplicados
+
+SHA-256 sequencial identifica igualdade binária, incluindo ficheiros importados de modo incremental. Hash de pixels normalizados pode detectar encodings equivalentes, sem colapsar rotações ou diferenças de texto inadvertidamente. Comparar dHash/aHash/pHash para vizinhança visual, geometria, OCR normalizado e similaridade de sequência multipágina com opções ordem-estrita e páginas comuns. Indexar candidatos por comprimento/hash exacto, prefixos de hashes perceptuais ou BK-tree para distância Hamming, com filtros por número de páginas e aspect ratio. Confirmação humana sempre para acções sobre semelhantes. Avaliar falsos positivos em formulários iguais preenchidos com números diferentes e falsos negativos em fotos, rotação e compressão.

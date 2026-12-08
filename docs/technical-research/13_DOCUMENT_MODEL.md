@@ -1,0 +1,5 @@
+# Modelo de documentos
+
+`DocumentRecord` mantém ID estável, revisão e estado. `PageRef` aponta para um blob importado, captura, página PDF ou página em branco, mais receita imutável de geometria, filtros e ordem. Camadas editáveis associam OCR, anotações, assinatura visual, marca de água e paginação à geometria da revisão. Metadados conservam origem, dimensões, orientação, posição e hash. A alternativa destrutiva grava cópias e custa espaço; snapshot integral simplifica a retoma à custa de duplicação; comandos serializados + checkpoint de metadados e blobs imutáveis são a proposta.
+
+Cada comando captura mudança e inverso ou a referência anterior. Agrupar edição contínua de sliders e gestos numa acção. Depois de Undo e operação nova, limpar branch de Redo e manter blobs ainda referenciados. A fila congela revisão de entrada; uma alteração posterior cria nova revisão. Após commit verificável, libertar fontes temporárias sem referências a rascunhos, Undo/Redo persistente ou versões aprovadas.

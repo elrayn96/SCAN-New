@@ -30,6 +30,15 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 - Identificação de alternativas tecnológicas.
 - Identificação de riscos, limitações e questões pendentes.
 - Realização de experiências técnicas preliminares em ambiente não Android.
+- Incorporação dos resultados das investigações Phase 00-A.1, Phase 00-A.2 e Phase 00-B no repositório.
+- Processamento de 646 ficheiros provenientes dos três arquivos originais.
+- Preservação de 604 ficheiros distintos, incluindo uma versão revista da matriz de cobertura funcional.
+- Identificação e exclusão de 42 duplicações exactas.
+- Verificação da integridade dos ficheiros através de SHA-256.
+- Preservação dos três arquivos ZIP originais numa localização externa ao repositório.
+- Organização dos relatórios funcionais, técnicos e experimentais.
+- Auditoria preliminar de 1.164 referências Markdown locais.
+- Correcção de cinco referências internas afectadas pela reorganização dos directórios.
 
 ### Decisions
 
@@ -56,6 +65,7 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 - Os objectivos de desempenho e consumo de memória ainda necessitam de validação em dispositivos Android.
 - As experiências técnicas preliminares não constituem validação completa em dispositivos físicos.
 - A reconciliação integral dos requisitos de investigação com as decisões do projecto encontra-se pendente.
+- Os resultados das investigações ainda deverão ser incorporados no repositório.
 - Os resultados das investigações ainda deverão ser incorporados no repositório.
 
 ---

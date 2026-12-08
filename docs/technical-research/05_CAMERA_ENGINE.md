@@ -1,0 +1,7 @@
+# Câmara
+
+CameraX é candidata de base por lifecycle, ImageCapture, Preview e análise. Camera2 permite parâmetros e primeiro acesso a controlos por fabricante, com maior custo de compatibilidade. Camera intent é uma referência de captura simples, fora da solução principal por controlo limitado de frames, UI e automação.
+
+Vincular Preview, ImageAnalysis YUV_420_888 e JPEG final quando a combinação de streams for suportada. Começar análise em 640×480; usar o plano Y com rowStride, pixelStride e cropRect efectivos, rodar coordenadas e usar KEEP_ONLY_LATEST. Um analisador mantém a posse do ImageProxy até terminar e fecha em finally. JNI trabalha com buffer directo e sincronamente, sem reter ponteiro após fecho. Se necessário copiar só luminância útil. Captura de alta resolução para ficheiro; preservar orientação EXIF e evitar conversão RGB no preview.
+
+Toque para focar com metering e transformação de coordenadas. Expor autofocus, compensação de exposição, zoom, flash e torch só segundo capacidades verificadas. A captura manual e por volume funcionam com foco na câmara e estado READY; contagem e automática têm máquina de estados, cancelamento na perda de enquadramento e cooldown. Pipeline fecha/reabre no lifecycle, sincroniza rotação e evita concorrência de capturas. POC-01 ensaia cam câmaras traseiras e formatos/resoluções confirmados, backpressure, temp, memória e falhas HAL. [CameraX](39_SOURCES.md#android).
