@@ -22,6 +22,7 @@ private enum class Tab(val viewId: Int, val label: Int, val icon: Int) {
 }
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var homeScreen: HomeScreen
     private var current = Tab.HOME
     private val offsets = Bundle()
     private val backToHome = object : OnBackPressedCallback(false) {
@@ -35,12 +36,14 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
             val safe = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
             )
             view.setPadding(safe.left, safe.top, safe.right, safe.bottom)
             insets
         }
         onBackPressedDispatcher.addCallback(this, backToHome)
+        homeScreen = HomeScreen(this, savedInstanceState?.getBundle("home")) { select(Tab.FILES) }
         val dock = findViewById<LinearLayout>(R.id.dock)
         val labels = mutableListOf<TextView>()
         Tab.entries.forEach { tab ->
@@ -81,11 +84,11 @@ class MainActivity : AppCompatActivity() {
         backToHome.isEnabled = tab != Tab.HOME
         Tab.entries.forEach { findViewById<View>(it.viewId).isSelected = it == tab }
         val home = tab == Tab.HOME
-        findViewById<ImageView>(R.id.brand).isVisible = home
-        findViewById<TextView>(R.id.title_text).setText(if (home) R.string.app_name else tab.label)
-        findViewById<TextView>(R.id.destination).apply {
-            setText(tab.label)
-            isVisible = home
+        findViewById<View>(R.id.home_body).isVisible = home
+        findViewById<View>(R.id.other_panel).isVisible = !home
+        findViewById<TextView>(R.id.other_title).apply {
+            isVisible = !home
+            if (!home) setText(tab.label)
         }
         page.post { if (current == tab) page.scrollTo(0, offsets.getInt(tab.name)) }
         page.animate().cancel()
@@ -97,6 +100,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBundle("home", homeScreen.save())
         offsets.putInt(current.name, findViewById<ScrollView>(R.id.page).scrollY)
         outState.putBundle("offsets", offsets)
         outState.putString("tab", current.name)

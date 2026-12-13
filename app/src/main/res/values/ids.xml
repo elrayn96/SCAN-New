@@ -5,4 +5,5 @@
     <item type="id" name="tab_settings" />
     <item type="id" name="search_input" />
     <item type="id" name="home_results" />
+    <item type="id" name="title_text" />
 </resources>
