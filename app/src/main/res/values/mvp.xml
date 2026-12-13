@@ -74,4 +74,9 @@
     <string name="export_images">Exportar imagens ou ZIP</string>
     <string name="images_written">Exportação verificada no destino escolhido.</string>
     <string-array name="image_outputs"><item>Página actual · JPEG</item><item>Página actual · PNG</item><item>Página actual · WebP</item><item>Todas · JPEG em ZIP</item><item>Todas · PNG em ZIP</item><item>Todas · WebP em ZIP</item></string-array>
+    <string name="selected_page">Seleccionada · %1$d de %2$d</string>
+    <string name="page_grid">Organizar páginas</string>
+    <string name="order_pages">Arrasta para ordenar ou toca para seleccionar</string>
+    <string name="extract_many">Extrair</string>
+    <string name="need_selection">Selecciona pelo menos uma página.</string>
 </resources>

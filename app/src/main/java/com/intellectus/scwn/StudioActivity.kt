@@ -227,6 +227,13 @@ internal class StudioActivity : StudioBase() {
                 R.string.rotate_page to { edit(item.copy(angle=(item.angle+90)%360)) },
                 R.string.mirror_page to { edit(item.copy(flip=!item.flip)) },
                 R.string.filters to { filters(item) }, R.string.adjust_page to { adjust(item) })
+            body.put(link(R.string.page_grid) {
+                PagePicker(this@StudioActivity,pages,{ order, index ->
+                    current = index
+                    history.change(order)
+                    checkpoint()
+                },::exportDialog).show()
+            })
             tools(R.string.move_left to { move(-1) }, R.string.move_right to { move(1) },
                 R.string.duplicate_page to { add(listOf(item)) },
                 R.string.reverse_pages to { history.change(pages.reversed()); checkpoint() },
