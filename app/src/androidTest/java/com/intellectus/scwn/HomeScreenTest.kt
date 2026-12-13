@@ -33,7 +33,8 @@ class HomeScreenTest {
 
     @Test fun filterCancellationKeepsQueryAndApplyLimitsResults() {
         ActivityScenario.launch(MainActivity::class.java).use {
-            onView(withText(R.string.search_docs)).perform(click())
+            onView(withId(R.id.open_search)).perform(scrollTo(), click())
+            onView(withId(R.id.search_input)).check(matches(isDisplayed()))
             onView(withId(R.id.search_input)).perform(replaceText("recibo"), closeSoftKeyboard())
             onView(withText("Resultados (2)")).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withContentDescription(R.string.filters)).perform(scrollTo(), click())

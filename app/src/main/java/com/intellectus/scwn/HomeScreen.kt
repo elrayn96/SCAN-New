@@ -112,6 +112,7 @@ internal class HomeScreen(
         })
         body.put(row().card(R.drawable.bg_dock).apply {
             put(row().apply {
+                id = R.id.open_search
                 setPadding(dp(14), 0, 0, 0)
                 put(icon(R.drawable.home_search))
                 put(label(str(R.string.search_docs)), 1f, 10)

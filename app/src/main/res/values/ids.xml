@@ -6,4 +6,5 @@
     <item type="id" name="search_input" />
     <item type="id" name="home_results" />
     <item type="id" name="title_text" />
+    <item type="id" name="open_search" />
 </resources>
