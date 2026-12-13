@@ -23,7 +23,7 @@ private enum class Screen { HOME, SEARCH, FILTERS }
 internal class HomeScreen(
     private val host: AppCompatActivity, state: Bundle?, private val seeAll: () -> Unit
 ) : HomeViews(host) {
-    private val page = host.findViewById<ScrollView>(R.id.page)
+    private val page = host.findViewById<ScrollView>(R.id.home_scroll)
     private val body = host.findViewById<LinearLayout>(R.id.home_body)
     private val dock = host.findViewById<View>(R.id.dock_holder)
     private val search = HomeSearch(host, state)
