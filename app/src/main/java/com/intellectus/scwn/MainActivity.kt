@@ -1,6 +1,5 @@
 package com.intellectus.scwn
 
-import android.animation.ValueAnimator
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -22,8 +21,9 @@ private enum class Tab(val viewId: Int, val label: Int, val icon: Int) {
 }
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var homeScreen: HomeScreen
     private var current = Tab.HOME
-    private val offsets = Bundle()
+    private lateinit var pager: TabPage
     private val backToHome = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = select(Tab.HOME)
     }
@@ -35,12 +35,22 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
             val safe = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
             )
             view.setPadding(safe.left, safe.top, safe.right, safe.bottom)
             insets
         }
         onBackPressedDispatcher.addCallback(this, backToHome)
+        homeScreen = HomeScreen(this, savedInstanceState?.getBundle("home")) { select(Tab.FILES) }
+        pager = findViewById(R.id.page)
+        Tab.entries.drop(1).forEach { tab ->
+            val content = layoutInflater.inflate(R.layout.tab_placeholder, pager, false)
+            content.findViewById<TextView>(R.id.other_title).setText(tab.label)
+            pager.addView(content)
+        }
+        pager.enabledForTabs = { findViewById<View>(R.id.dock_holder).isVisible }
+        pager.onSelected = { markSelected(Tab.entries[it]) }
         val dock = findViewById<LinearLayout>(R.id.dock)
         val labels = mutableListOf<TextView>()
         Tab.entries.forEach { tab ->
@@ -62,43 +72,35 @@ class MainActivity : AppCompatActivity() {
             }
             labels.forEach { it.isVisible = fit }
         }
-        findViewById<View>(R.id.create).setOnClickListener {
+        findViewById<View>(R.id.create).apply { clipToOutline = true }.setOnClickListener {
             val manager = supportFragmentManager
             if (!manager.isStateSaved && manager.findFragmentByTag("create") == null) {
                 CreateSheet().showNow(manager, "create")
             }
         }
-        savedInstanceState?.getBundle("offsets")?.let { offsets.putAll(it) }
+        savedInstanceState?.getIntArray("pageOffsets")?.forEachIndexed { i, y ->
+            val page = pager.getChildAt(i) as? ScrollView
+            if (page != null) page.post { page.scrollTo(0, y) }
+        }
         val restored = savedInstanceState?.getString("tab")
         select(Tab.entries.firstOrNull { it.name == restored } ?: Tab.HOME, initial = true)
     }
 
     private fun select(tab: Tab, initial: Boolean = false) {
         if (!initial && tab == current) return
-        val page = findViewById<ScrollView>(R.id.page)
-        if (!initial) offsets.putInt(current.name, page.scrollY)
+        pager.showPage(tab.ordinal, animate = !initial)
+        markSelected(tab)
+    }
+
+    private fun markSelected(tab: Tab) {
         current = tab
         backToHome.isEnabled = tab != Tab.HOME
         Tab.entries.forEach { findViewById<View>(it.viewId).isSelected = it == tab }
-        val home = tab == Tab.HOME
-        findViewById<ImageView>(R.id.brand).isVisible = home
-        findViewById<TextView>(R.id.title_text).setText(if (home) R.string.app_name else tab.label)
-        findViewById<TextView>(R.id.destination).apply {
-            setText(tab.label)
-            isVisible = home
-        }
-        page.post { if (current == tab) page.scrollTo(0, offsets.getInt(tab.name)) }
-        page.animate().cancel()
-        page.alpha = 1f
-        if (!initial && ValueAnimator.areAnimatorsEnabled()) {
-            page.alpha = 0.65f
-            page.animate().alpha(1f).setDuration(140).start()
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        offsets.putInt(current.name, findViewById<ScrollView>(R.id.page).scrollY)
-        outState.putBundle("offsets", offsets)
+        outState.putBundle("home", homeScreen.save())
+        outState.putIntArray("pageOffsets", IntArray(pager.childCount) { pager.getChildAt(it).scrollY })
         outState.putString("tab", current.name)
         super.onSaveInstanceState(outState)
     }

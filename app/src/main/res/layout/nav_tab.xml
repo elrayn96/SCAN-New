@@ -3,12 +3,12 @@
     android:layout_width="0dp" android:layout_height="wrap_content"
     android:layout_weight="1" android:minHeight="48dp"
     android:orientation="vertical" android:gravity="center"
-    android:focusable="true" android:background="?attr/selectableItemBackground"
+    android:focusable="true" android:background="@android:color/transparent"
     android:importantForAccessibility="yes">
     <ImageView
         android:id="@+id/tab_icon"
         android:layout_width="48dp" android:layout_height="30dp"
-        android:padding="4dp" android:background="@drawable/tab_state"
+        android:duplicateParentState="true" android:padding="4dp" android:background="@drawable/tab_state"
         app:tint="@color/tab_state" android:importantForAccessibility="no" />
     <TextView
         android:id="@+id/tab_label"

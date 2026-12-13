@@ -11,6 +11,12 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Added
 
+- Navegação horizontal limitada às quatro abas principais com transição direccional, testes de gestos e fundo vectorial com curvas nos temas claro e escuro.
+
+- Etapa B — Início demonstrativo com atalhos, recentes em lista ou grelha, menu por documento, ilustração de estado vazio e reposição de exemplos.
+- Pesquisa local nos exemplos com filtros por tipo, datas e ordenação. As alterações de filtros ficam em edição até serem aplicadas.
+- Cinco testes unitários de pesquisa e filtros e três testes instrumentados do Início.
+
 - Fase 02, etapa A — paletas diurna e nocturna, tipografia nativa, superfícies reutilizáveis e ícones vectoriais.
 - Janela de arranque nativa com o ícone oficial, sem espera artificial.
 - Barra flutuante com Início, Ficheiros, Actividade e Definições e botão central para o painel provisório Criar. A navegação conserva a aba e posições de leitura no estado da actividade.
@@ -31,11 +37,21 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Changed
 
+- Durante o arrasto horizontal, o conteúdo da aba vizinha acompanha o dedo e cada aba mantém a posição de leitura. A distância e a velocidade determinam a conclusão ou o regresso. Nos extremos existe resistência sem passagem cíclica. A barra e o fundo permanecem fixos.
+- Testes de navegação com início do gesto afastado das margens, verificação das duas páginas a meio do arrasto e confirmação do regresso após cancelamento.
+
+- O Início substitui o destino provisório da etapa A. Ficheiros, Criar, Actividade e Definições permanecem provisórios.
+
 - Substituição do ecrã inicial de exemplo por destinos provisórios sem acesso a documentos ou serviços.
 
 - Separação das camadas de cor e monocromática, com fundo azul comum e máscaras aplicadas pelo launcher.
 
 ### Fixed
+
+- Realce de toque e foco restrito ao ícone arredondado na barra inferior. Testes de pesquisa e de regresso do painel Criar ajustados após a segunda execução no Galaxy A06.
+
+- Ajuste do espaço antes de Recentes, alinhamento dos cartões da grelha e correcção do recorte das sombras dos cartões e da barra inferior.
+- O teste de recriação identifica explicitamente a janela do painel Criar. Repetição pendente no Galaxy A06.
 
 - Substituição dos ícones predefinidos e remoção de pixels residuais fora da área segura da variante temática.
 
@@ -79,7 +95,9 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Known Issues
 
-- Etapa A por compilar e validar no telefone. O Wrapper encontrou a rede indisponível ao tentar obter o Gradle 9.3.1 ausente da cache Linux. A fidelidade visual e o impacto no APK continuam por medir.
+- Etapa B com validação parcial no Galaxy A06. Falta confirmar as correcções visuais e de teste. O estado dos exemplos é temporário.
+
+- A validação da etapa A no telefone foi parcial. O Wrapper encontrou a rede indisponível ao tentar obter o Gradle 9.3.1 ausente da cache Linux. A fidelidade visual e o impacto no APK continuam por medir.
 
 - A viabilidade de todos os requisitos funcionais ainda não foi demonstrada.
 - Os motores OCR e PDF ainda não foram seleccionados definitivamente.

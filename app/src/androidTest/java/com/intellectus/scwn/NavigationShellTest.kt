@@ -4,8 +4,24 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.pressKey
+import android.view.KeyEvent
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import androidx.test.espresso.UiController
+import androidx.test.espresso.ViewAction
+import androidx.test.espresso.action.CoordinatesProvider
+import androidx.test.espresso.action.GeneralSwipeAction
+import androidx.test.espresso.action.Press
+import androidx.test.espresso.action.Swipe
+import org.hamcrest.Matchers.allOf
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isSelected
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -24,16 +40,41 @@ class NavigationShellTest {
         R.id.tab_settings to R.string.settings
     )
 
+    // Start well inside the app so the system's edge gesture does not take ownership.
+    private fun point(fraction: Float) = CoordinatesProvider { page ->
+        val xy = IntArray(2)
+        page.getLocationOnScreen(xy)
+        floatArrayOf(xy[0] + page.width * fraction, xy[1] + page.height * 0.5f)
+    }
+
+    private fun drag(from: Float, to: Float) =
+        GeneralSwipeAction(Swipe.FAST, point(from), point(to), Press.FINGER)
+
     private fun checkTab(selected: Int) {
+        val index = tabs.indexOfFirst { it.first == selected }
+        onView(withId(R.id.page)).perform(object : ViewAction {
+            override fun getConstraints() = isDisplayed()
+            override fun getDescription() = "Wait for page $index to settle"
+            override fun perform(controller: UiController, view: View) {
+                val page = (view as ViewGroup).getChildAt(index)
+                val deadline = SystemClock.uptimeMillis() + 3000
+                while (page.visibility != View.VISIBLE || page.translationX != 0f) {
+                    check(SystemClock.uptimeMillis() < deadline) { "Page $index did not settle" }
+                    controller.loopMainThreadForAtLeast(16)
+                }
+            }
+        })
         for ((id, title) in tabs) {
             if (id == selected) {
                 onView(withId(id)).check(matches(isSelected()))
-                onView(withId(R.id.title_text)).check(matches(withText(title)))
+                val titleId = if (id == R.id.tab_home) R.id.title_text else R.id.other_title
+                onView(allOf(withId(titleId), isDisplayed())).check(matches(withText(title)))
             } else {
                 onView(withId(id)).check(matches(not(isSelected())))
             }
         }
-        onView(withText(R.string.placeholder)).check(matches(isDisplayed()))
+        val body = if (selected == R.id.tab_home) R.string.documents_demo else R.string.placeholder
+        onView(allOf(withText(body), isDisplayed())).check(matches(isDisplayed()))
     }
 
     @Test
@@ -68,12 +109,65 @@ class NavigationShellTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             onView(withId(R.id.tab_activity)).perform(click())
             onView(withId(R.id.create)).perform(click())
+            onView(withId(R.id.close_create)).inRoot(isDialog()).check(matches(isDisplayed()))
             scenario.recreate()
-            onView(withId(R.id.close_create)).check(matches(isDisplayed()))
-            pressBack()
+            // The restored sheet owns focus while the activity window is behind it.
+            onView(withId(R.id.close_create)).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withId(R.id.close_create)).inRoot(isDialog())
+                .perform(pressKey(KeyEvent.KEYCODE_BACK))
+            onView(withId(R.id.tab_activity)).inRoot(not(isDialog()))
+                .check(matches(isSelected()))
+            onView(withId(R.id.close_create)).check(doesNotExist())
             checkTab(R.id.tab_activity)
             scenario.recreate()
             checkTab(R.id.tab_activity)
+        }
+    }
+
+    @Test
+    fun swipesSkipCreateAndStopAtBothEnds() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            for (index in listOf(1, 2, 3, 3)) {
+                onView(withId(R.id.page)).perform(drag(0.8f, 0.2f))
+                checkTab(tabs[index].first)
+            }
+            for (index in listOf(2, 1, 0, 0)) {
+                onView(withId(R.id.page)).perform(drag(0.2f, 0.8f))
+                checkTab(tabs[index].first)
+            }
+        }
+    }
+
+    @Test
+    fun adjacentPageTracksFingerAndCancelRestoresHome() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            checkTab(R.id.tab_home)
+            scenario.onActivity { activity ->
+                val pager = activity.findViewById<TabPage>(R.id.page)
+                val start = SystemClock.uptimeMillis()
+                fun touch(action: Int, fraction: Float) {
+                    val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action,
+                        pager.width * fraction, pager.height / 2f, 0)
+                    try {
+                        pager.dispatchTouchEvent(event)
+                    } finally {
+                        event.recycle()
+                    }
+                }
+                touch(MotionEvent.ACTION_DOWN, 0.75f)
+                try {
+                    touch(MotionEvent.ACTION_MOVE, 0.25f)
+                    val home = pager.getChildAt(0)
+                    val files = pager.getChildAt(1)
+                    assertTrue(home.isShown && files.isShown)
+                    assertEquals(-pager.width / 2f, home.translationX, 1f)
+                    assertEquals(pager.width / 2f, files.translationX, 1f)
+                    assertTrue(activity.findViewById<View>(R.id.tab_home).isSelected)
+                } finally {
+                    touch(MotionEvent.ACTION_CANCEL, 0.25f)
+                }
+            }
+            checkTab(R.id.tab_home)
         }
     }
 }

@@ -1,0 +1,27 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:saveEnabled="false">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:clipChildren="false" android:clipToPadding="false"
+        android:orientation="vertical" android:padding="16dp">
+        <TextView
+            android:id="@+id/other_title"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="@style/ScanTitle" />
+        <LinearLayout
+            android:id="@+id/other_panel"
+            style="@style/ScanPanel"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:orientation="vertical">
+            <TextView
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/demo" android:textColor="@color/accent"
+                android:textSize="14sp" android:textStyle="bold" />
+            <TextView
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/placeholder" android:textAppearance="@style/ScanBody" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

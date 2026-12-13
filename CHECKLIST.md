@@ -71,6 +71,37 @@ Verificação posterior em Linux pelo Codex — referências XML e recursos veri
 - [ ] No Galaxy A06, comparar arranque e barra com as referências, em modo avião, nos dois temas, com gestos e três botões. Testar rotação, recriação, texto ampliado, TalkBack, contraste, animações desactivadas e fecho de Criar em cada aba.
 - [ ] Obter validação visual do titular antes de avançar. A personalização interactiva pertence à etapa F.
 
+### Fase 02 — Etapa B em validação visual
+
+O titular aceitou a etapa A com ressalvas visuais e autorizou o avanço. O PR #2 integrou a etapa A em `46023fa`. A validação técnica do dispositivo permanece por documentar.
+
+- Referência 01 — Início com lista e grelha de exemplos, pesquisa por nome, filtros por tipo e período, intervalo de datas, ordenação e estado vazio. O menu de três pontos permite consultar detalhes, retirar um exemplo dos recentes ou visualizar o estado vazio. Repor exemplos recupera os sete registos fictícios.
+- Apenas demonstração de F02. Sem leitura, alteração ou eliminação de ficheiros do dispositivo. Ver todos abre o destino provisório Ficheiros. As acções de criação e as notificações indicam indisponibilidade.
+- Linux — cinco testes de pesquisa e filtros e o teste de soma passaram directamente na JVM com Kotlin 2.2.21, alvo 17 e JUnit 4.13.2. Verificação estática de 47 XML e referências locais. O Wrapper não conseguiu descarregar o Gradle 9.3.1. Sem compilação Android, Lint, medição dos APKs ou execução dos testes instrumentados nesta sessão.
+- [ ] Galaxy A06 em modo avião — comparar os cinco estados com a referência 01, pesquisar «recibo», cancelar e aplicar filtros, testar intervalo inválido, grelha, rotação, Voltar, remoção e reposição. Rever contraste, fontes ampliadas, teclado, TalkBack e modo nocturno.
+- [ ] Aguardar validação visual do titular antes da etapa C.
+
+#### Revisão no Galaxy A06 — Etapa B
+
+- O titular instalou o Debug de referência da etapa B no SM-A065F, Android 16, em 16 s. Passaram 8 dos 9 testes instrumentados. Em `recreateWithSheetAndDismissToPreviousTab`, o Espresso tentou verificar a janela da actividade sem foco após a recriação. A execução conjunta falhou. O excerto não confirma isoladamente o resultado do Lint.
+- As capturas mostram sombras truncadas nos cantos e pouco espaço antes de Recentes. Foram ajustados o recorte, a elevação e os intervalos. A fonte do sistema foi mantida. O teste procura agora o diálogo antes e depois da recriação.
+- Revisão local — seis testes JVM aprovados e 47 XML analisados. A distribuição Gradle continua indisponível no ambiente Linux.
+- [ ] Repetir os nove testes no telefone e inspeccionar os cantos dos atalhos, lista, grelha e barra inferior com a fonte Samsung.
+
+#### Segunda revisão no Galaxy A06 — Etapa B
+
+- O titular reportou 7/9 testes instrumentados aprovados. O Espresso encontrou os detalhes de Recibo.pdf ao procurar a pesquisa e o painel Criar ao procurar as abas. O registo não determina a causa dos dois desvios. Os testes passaram a visar o controlo de pesquisa e a janela do painel explicitamente.
+- F01-12 — gesto horizontal no conteúdo das quatro abas, sem ciclo, com Criar reservado ao botão. Pesquisa e filtros excluídos. As abas continuam acessíveis por toque. O fundo usa curvas azul-lilás e os ícones têm realce arredondado.
+- Dez testes JVM aprovados, incluindo quatro de gestos. Análise local de 48 XML. O Wrapper continua sem acesso à distribuição Gradle.
+- [ ] No telefone, executar os dez testes instrumentados, confirmar a pesquisa, Voltar após recriação, os limites do gesto, a deslocação vertical, o fundo nos dois temas e o realce sem rectângulos.
+
+#### Transição interactiva — revisão de F01-12
+
+- O titular instalou o Debug anterior em 36 s no SM-A065F. Passaram 7/10 testes. Duas verificações do Início não encontraram uma actividade retomada. No teste de deslize, o Início permaneceu seleccionado. A causa exacta continua por confirmar. O aviso CXX5304 persiste.
+- O arrasto agora revela a aba adjacente em tempo real. O gesto normal requer 28% da largura, com mínimo de 56 dp. Um movimento rápido a partir de 800 dp/s pode completar ou cancelar a troca. Nos extremos, a deslocação fica abaixo de 6% e regressa sem mudar de aba. Estes parâmetros são escolhas de implementação sujeitas à avaliação no telefone.
+- Linux — 13 testes JVM aprovados e 49 XML analisados. Sem compilação Android, Lint ou testes instrumentados por indisponibilidade da distribuição Gradle.
+- [ ] Executar os 11 testes instrumentados no Galaxy A06. Confirmar meio deslize, inversão, cancelamento, limites, deslocação vertical independente, retorno à pesquisa e ausência de activação acidental de cartões. Repetir com animações desactivadas.
+
 ## Requisitos funcionais — matriz A.2
 
 Todos os estados D/I/T/V começam sem registo de validação neste checklist. Consultar as fichas originais para evidências e propostas.
