@@ -54,12 +54,25 @@ class CreateScreenTest {
         }
     }
 
-    @Test fun captureAndImportStopAtDemoNotice() {
-        for (kind in listOf(Creation.SCAN, Creation.IMAGES, Creation.PDF)) {
+    @Test fun scanOpensViewfinderAndDefersOptionsUntilExport() {
+        launch(Creation.SCAN).use {
+            onView(withText(R.string.demo_camera)).check(matches(isDisplayed()))
+            onView(withText(R.string.scan_format)).check(androidx.test.espresso.assertion.ViewAssertions.doesNotExist())
+            onView(withText(R.string.scan_size)).check(androidx.test.espresso.assertion.ViewAssertions.doesNotExist())
+            onView(withId(R.id.creation_primary)).perform(click())
+            onView(withText(R.string.scan_format)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText(R.string.scan_size)).perform(scrollTo()).check(matches(isDisplayed()))
+            pressBack()
+            onView(withText(R.string.demo_camera)).check(matches(isDisplayed()))
+        }
+    }
+
+    @Test fun importsStopAtDemoNotice() {
+        for (kind in listOf(Creation.IMAGES, Creation.PDF)) {
             launch(kind).use {
-                if (kind != Creation.SCAN) onView(withId(R.id.creation_primary)).perform(scrollTo())
+                onView(withId(R.id.creation_primary)).perform(scrollTo())
                 onView(withId(R.id.creation_primary)).perform(click())
-                val notice = if (kind == Creation.SCAN) R.string.demo_camera else R.string.demo_picker
+                val notice = R.string.demo_picker
                 onView(withText(notice)).inRoot(isDialog()).check(matches(isDisplayed()))
                 onView(withText(R.string.close)).inRoot(isDialog()).perform(click())
             }
@@ -75,6 +88,8 @@ class CreateScreenTest {
             onView(withText("Recibo.pdf")).perform(scrollTo(), click())
             next.check(matches(isEnabled())).perform(click())
             onView(withContentDescription("Subir Recibo.pdf")).perform(scrollTo(), click())
+            onView(withContentDescription("Subir Recibo.pdf")).check(matches(not(isEnabled())))
+            onView(withContentDescription("Subir Documento 01.pdf")).check(matches(isEnabled()))
             scenario.recreate()
             onView(withContentDescription("Subir Recibo.pdf")).check(matches(not(isEnabled())))
             next.perform(click())

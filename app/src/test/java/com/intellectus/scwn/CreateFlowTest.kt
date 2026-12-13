@@ -35,6 +35,24 @@ class CreateFlowTest {
         assertEquals(listOf(17, 42), flow.ordered)
     }
 
+    @Test fun moveAcrossRowsAndRestoreByIdentity() {
+        flow.next()
+        listOf(42, 17, 6, 9, 28).forEach { flow.toggle(it) }
+        flow.next()
+        assertFalse(flow.moveDocument(0, 1))
+        for (target in 3 downTo 0) assertTrue(flow.moveDocument(28, target))
+        assertEquals(listOf(28, 42, 17, 6, 9), flow.ordered)
+        assertTrue(flow.moveDocument(28, 4))
+        assertTrue(flow.moveDocument(17, 0))
+        val bytes = ByteArrayOutputStream()
+        ObjectOutputStream(bytes).use { it.writeObject(flow) }
+        val saved = ObjectInputStream(ByteArrayInputStream(bytes.toByteArray())).use {
+            it.readObject() as CreateFlow
+        }
+        assertEquals(CreateStep.ORDER, saved.step)
+        assertEquals(listOf(17, 42, 6, 9, 28), saved.ordered)
+    }
+
     @Test fun cancelClearsProgressButRetainsFiles() {
         orderTwo()
         flow.next()
@@ -65,8 +83,17 @@ class CreateFlowTest {
         assertFalse(restored.back())
     }
 
+    @Test fun captureLeadsOnlyToExportAndBack() {
+        val scan = CreateFlow(Creation.SCAN, "")
+        assertTrue(scan.next())
+        assertEquals(CreateStep.EXPORT, scan.step)
+        assertFalse(scan.next())
+        assertTrue(scan.back())
+        assertEquals(CreateStep.ENTRY, scan.step)
+    }
+
     @Test fun onlyJoinCanEnterThePicker() {
-        Creation.entries.filterNot { it == Creation.JOIN }.forEach {
+        listOf(Creation.IMAGES, Creation.PDF, Creation.BLANK).forEach {
             val other = CreateFlow(it, "")
             assertFalse(other.next())
             assertFalse(other.back())
