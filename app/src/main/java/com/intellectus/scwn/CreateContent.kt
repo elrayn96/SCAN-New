@@ -40,6 +40,7 @@ internal class CreateContent(
         footer.removeAllViews()
         scroll.scrollTo(0, 0)
         val title = when (flow.step) {
+            CreateStep.EXPORT -> R.string.scan_export
             CreateStep.PICK -> R.string.join_pick
             CreateStep.ORDER -> R.string.join_sort
             CreateStep.ENTRY -> if (flow.action == Creation.SCAN) R.string.create_scan else flow.action.title
@@ -53,6 +54,16 @@ internal class CreateContent(
         body.put(centered(str(R.string.create_demo)).apply { textSize = 12f })
         when (flow.step) {
             CreateStep.ENTRY -> entry()
+            CreateStep.EXPORT -> {
+                body.put(picture(R.drawable.create_scan_art), gap = 16)
+                option(R.string.scan_format, resources.getStringArray(R.array.create_formats),
+                    flow.format) { flow.format = it }
+                if (flow.format == 0) {
+                    option(R.string.scan_size, resources.getStringArray(R.array.create_sizes),
+                        flow.size) { flow.size = it }
+                }
+                button(R.string.scan_finish) { notice(str(R.string.scan_notice)) }
+            }
             CreateStep.PICK -> pick()
             CreateStep.ORDER -> order()
             CreateStep.PROGRESS -> progress()
@@ -112,17 +123,20 @@ internal class CreateContent(
     private fun entry() {
         when (flow.action) {
             Creation.SCAN -> {
-                hero(R.string.scan_doc, R.string.scan_guidance)
+                body.put(column().card().apply {
+                    setBackgroundColor(0xFF101827.toInt())
+                    setPadding(dp(14))
+                    put(centered(str(R.string.demo_camera)).apply { setTextColor(host.getColor(white)) })
+                    put(icon(R.drawable.home_scan, white, 180).apply {
+                        minimumHeight = dp(210)
+                        scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                    }, gap = 12)
+                    put(centered(str(R.string.scan_guidance)).apply { setTextColor(host.getColor(white)) })
+                }, gap = 10)
                 body.put(centered(str(R.string.scan_original)), gap = 12)
                 option(R.string.scan_mode, resources.getStringArray(R.array.capture_modes),
                     flow.capture) { flow.capture = it }
-                if (flow.format == 0) {
-                    option(R.string.scan_size, resources.getStringArray(R.array.create_sizes),
-                        flow.size) { flow.size = it }
-                }
-                option(R.string.scan_format, resources.getStringArray(R.array.create_formats),
-                    flow.format) { flow.format = it }
-                button(R.string.scan_start) { notice(str(R.string.demo_camera)) }
+                button(R.string.scan_start, ::next)
             }
             Creation.IMAGES, Creation.PDF -> {
                 val images = flow.action == Creation.IMAGES
@@ -152,7 +166,6 @@ internal class CreateContent(
                     put(field, 1f)
                     put(tool(R.drawable.ic_close, str(R.string.clear_home)) { field.text.clear() })
                 }, gap = 8)
-                body.put(label(str(R.string.files_info, str(R.string.scan_format), str(R.string.pdf_mark))), gap = 14)
                 button(R.string.create_title) {
                     val name = flow.name.trim()
                     if (name.isEmpty() || name.any { it == '/' || it == '\\' }) {

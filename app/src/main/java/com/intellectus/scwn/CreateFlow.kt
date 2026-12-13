@@ -3,7 +3,7 @@ package com.intellectus.scwn
 import java.io.Serializable
 
 internal enum class Creation { SCAN, IMAGES, PDF, BLANK, JOIN }
-internal enum class CreateStep { ENTRY, PICK, ORDER, PROGRESS, RESULT }
+internal enum class CreateStep { ENTRY, EXPORT, PICK, ORDER, PROGRESS, RESULT }
 
 /** Stores only example identifiers and form options. No document data or device paths. */
 internal class CreateFlow(val action: Creation, var name: String) : Serializable {
@@ -31,6 +31,10 @@ internal class CreateFlow(val action: Creation, var name: String) : Serializable
     }
 
     fun next(): Boolean {
+        if (action == Creation.SCAN && step == CreateStep.ENTRY) {
+            step = CreateStep.EXPORT
+            return true
+        }
         if (action != Creation.JOIN) return false
         step = when (step) {
             CreateStep.ENTRY -> CreateStep.PICK
@@ -49,7 +53,7 @@ internal class CreateFlow(val action: Creation, var name: String) : Serializable
 
     fun back(): Boolean {
         step = when (step) {
-            CreateStep.PICK -> CreateStep.ENTRY
+            CreateStep.PICK, CreateStep.EXPORT -> CreateStep.ENTRY
             CreateStep.ORDER -> CreateStep.PICK
             CreateStep.PROGRESS -> {
                 progress = 0

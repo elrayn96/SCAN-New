@@ -1,18 +1,18 @@
 <resources>
     <string name="create_title">Criar documento</string>
-    <string name="create_scan_hint">Usar a câmara para criar um PDF</string>
+    <string name="create_scan_hint">Abrir a câmara</string>
     <string name="create_images_hint">Converter imagens em PDF</string>
     <string name="create_pdf_hint">Adicionar PDFs existentes</string>
     <string name="create_blank_hint">Criar um novo documento</string>
     <string name="create_join_hint">Unir vários PDFs num só</string>
-    <string name="create_scan">Digitalizar</string>
+    <string name="create_scan">Scanear</string>
     <string name="create_demo">Demonstração · sem acesso aos teus ficheiros</string>
     <string name="scan_guidance">Posiciona o documento na câmara traseira e captura com qualidade.</string>
     <string name="scan_mode">Modo de captura</string>
     <string name="scan_size">Tamanho do PDF</string>
     <string name="scan_format">Formato</string>
     <string name="scan_original">Filtro inicial · Original</string>
-    <string name="scan_start">Abrir câmara</string>
+    <string name="scan_start">Simular captura</string>
     <string name="images_title">Selecciona imagens</string>
     <string name="images_note">Escolhe uma ou mais imagens da galeria para converter em PDF.</string>
     <string name="images_start">Escolher imagens</string>
@@ -27,7 +27,10 @@
     <string name="blank_name">Nome do documento</string>
     <string name="blank_default">Documento sem título</string>
     <string name="blank_invalid">Indica um nome válido, sem barras.</string>
-    <string name="demo_camera">A câmara permanece desligada. Nenhuma imagem foi capturada.</string>
+    <string name="demo_camera">Câmara de demonstração · sem imagem real</string>
+    <string name="scan_export">Exportar</string>
+    <string name="scan_finish">Simular exportação</string>
+    <string name="scan_notice">Simulação concluída. Nenhum ficheiro foi guardado.</string>
     <string name="demo_picker">O selector do dispositivo permanece fechado. Nenhum ficheiro foi importado.</string>
     <string name="demo_blank">Pré-visualização de %s. Nenhum documento foi gravado.</string>
     <string name="join_title">Unir documentos</string>
