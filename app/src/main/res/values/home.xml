@@ -1,5 +1,5 @@
 <resources>
-    <string name="documents_demo">Os teus documentos · Demonstração</string>
+    <string name="documents_demo">Os teus documentos</string>
     <string name="notifications">Notificações</string>
     <string name="unavailable">%1$s está indisponível nesta demonstração.</string>
     <string name="search_docs">Pesquisar documentos</string>
@@ -51,6 +51,7 @@
     </string-array>
     <string-array name="sort_labels">
         <item>Mais recentes</item><item>Mais antigos</item><item>Nome (A–Z)</item>
+        <item>Nome (Z–A)</item><item>Tamanho (maior)</item><item>Tamanho (menor)</item>
     </string-array>
     <string name="pdf_mark">PDF</string>
 </resources>

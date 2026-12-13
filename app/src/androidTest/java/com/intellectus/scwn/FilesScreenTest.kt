@@ -61,7 +61,7 @@ class FilesScreenTest {
             onView(withId(R.id.files_grid)).perform(click())
             onView(withText("Contratos")).check(matches(isDisplayed()))
             onView(withText("Formulários")).check(matches(isDisplayed()))
-            onView(withText("Relatório.pdf")).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(allOf(withText("Relatório.pdf"), isDescendantOfA(withId(R.id.files_page)))).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withId(R.id.files_list)).perform(scrollTo(), click())
             onView(withText("Contratos")).check(matches(isDisplayed()))
             onView(withId(R.id.files_title)).check(matches(withText("Documentos")))

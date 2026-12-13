@@ -9,6 +9,12 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+### Revisão do Início — fase 02-B
+
+- Após a integração do PR #6, o Início reutiliza os dados de demonstração e o menu de Ficheiros. Renomear, copiar, mover, marcar como favorito e eliminar actuam em memória. Remover dos recentes permite reposição pela pesquisa.
+- Pré-visualização ilustrativa, notificações de demonstração e regresso ao estado anterior. Grelha adaptável nos resultados, ordenação numérica por tamanho, duas direcções para o nome e selecção de datas guiada.
+- Os 41 testes JVM passaram no ambiente Linux. A execução Android e a validação visual desta revisão aguardam o dispositivo. Sem novas permissões, versões, dependências ou operações reais.
+
 ### Interfaces de demonstração — E, F e revisão integrada
 
 - Actividade com filtros, fila, rascunhos, detalhes e acções simuladas. Definições com pesquisa e oito categorias. Pré-visualização de temas e cores em memória.
@@ -60,7 +66,7 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 - Durante o arrasto horizontal, o conteúdo da aba vizinha acompanha o dedo e cada aba mantém a posição de leitura. A distância e a velocidade determinam a conclusão ou o regresso. Nos extremos existe resistência sem passagem cíclica. A barra e o fundo permanecem fixos.
 - Testes de navegação com início do gesto afastado das margens, verificação das duas páginas a meio do arrasto e confirmação do regresso após cancelamento.
 
-- O Início substitui o destino provisório da etapa A. Actividade e Definições permanecem provisórios.
+- O Início substitui o destino provisório da etapa A. Actividade e Definições receberam interfaces demonstrativas nas etapas E e F.
 
 - Substituição do ecrã inicial de exemplo por destinos provisórios sem acesso a documentos ou serviços.
 
@@ -117,7 +123,7 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Known Issues
 
-- Etapa D por compilar e validar no Galaxy A06. Os exemplos do Início e do explorador são independentes. O estado dos exemplos é temporário.
+- As etapas D e E/F/G foram integradas após confirmação do titular. O estado dos exemplos é temporário.
 
 - A validação da etapa A no telefone foi parcial. O Wrapper encontrou a rede indisponível ao tentar obter o Gradle 9.3.1 ausente da cache Linux. A fidelidade visual e o impacto no APK continuam por medir.
 

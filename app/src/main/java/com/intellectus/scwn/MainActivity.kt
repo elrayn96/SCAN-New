@@ -52,10 +52,6 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         onBackPressedDispatcher.addCallback(this, backToHome)
-        homeScreen = HomeScreen(this, savedInstanceState?.getBundle("home")) {
-            explorer.recent()
-            select(Tab.FILES)
-        }
         pager = findViewById(R.id.page)
         @Suppress("DEPRECATION")
         filesModel = savedInstanceState?.getSerializable("files") as? DemoFiles ?: DemoFiles()
@@ -65,6 +61,12 @@ class MainActivity : AppCompatActivity() {
                 findViewById<View>(R.id.dock_holder).isVisible = !selecting
             }
         }
+        homeScreen = HomeScreen(this, filesModel, explorer, savedInstanceState?.getBundle("home")) {
+            explorer.recent()
+            select(Tab.FILES)
+        }
+        explorer.onLibraryRendered = homeScreen::refreshLibrary
+        if (filesModel.selected.isNotEmpty()) findViewById<View>(R.id.dock_holder).isVisible = false
         pager.addView(explorer.page)
         @Suppress("DEPRECATION")
         panels = savedInstanceState?.getSerializable("panels") as? InterfaceState ?: InterfaceState()

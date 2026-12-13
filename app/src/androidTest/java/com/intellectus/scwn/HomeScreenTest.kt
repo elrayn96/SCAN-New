@@ -9,6 +9,12 @@ import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
+import org.hamcrest.Matchers.allOf
+import android.widget.EditText
+import android.widget.DatePicker
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isSelected
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
@@ -59,10 +65,78 @@ class HomeScreenTest {
     @Test fun emptyPreviewCanRestoreSamples() {
         launchHome().use {
             onView(withContentDescription("Opções de Documento 01.pdf")).perform(scrollTo(), click())
-            onView(withText(R.string.empty_preview)).perform(click())
+            onView(withText(R.string.empty_preview)).inRoot(isDialog()).perform(scrollTo(), click())
             onView(withText(R.string.empty_title)).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withText(R.string.restore_samples)).perform(scrollTo(), click())
             onView(withText("Documento 01.pdf")).perform(scrollTo()).check(matches(isDisplayed()))
+        }
+    }
+
+    @Test fun queryAndGridSurvivePreviewAndRecreation() {
+        launchHome().use { scenario ->
+            onView(withId(R.id.open_search)).perform(click())
+            val input = onView(withId(R.id.search_input))
+            input.perform(replaceText("recibo"), closeSoftKeyboard())
+            onView(withId(R.id.home_grid_toggle)).perform(scrollTo(), click())
+            onView(withText("Recibo.pdf")).perform(scrollTo(), click())
+            scenario.recreate()
+            onView(withText(R.string.home_preview)).perform(scrollTo()).check(matches(isDisplayed()))
+            pressBack()
+            input.check(matches(withText("recibo")))
+            onView(withId(R.id.home_grid_toggle)).check(matches(isSelected()))
+            onView(withId(R.id.home_list_toggle)).perform(scrollTo(), click())
+            onView(withContentDescription(R.string.clear_home)).perform(scrollTo(), click())
+            input.check(matches(withText("")))
+        }
+    }
+
+    @Test fun notificationsAreLocalAndCanBeDismissed() {
+        launchHome().use {
+            onView(allOf(withContentDescription(R.string.notifications),
+                isDescendantOfA(withId(R.id.home_scroll)))).perform(click())
+            onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
+            pressBack()
+            onView(withId(R.id.title_text)).check(matches(isDisplayed()))
+        }
+    }
+
+    @Test fun renameThenRestoreFavourite() {
+        launchHome().use { scenario ->
+            fun menu(name: String) {
+                onView(withContentDescription("Opções de $name")).perform(scrollTo(), click())
+            }
+            menu("Documento 01.pdf")
+            onView(withText(R.string.files_rename)).inRoot(isDialog()).perform(scrollTo(), click())
+            onView(isAssignableFrom(EditText::class.java)).inRoot(isDialog())
+                .perform(replaceText("Aula.pdf"), closeSoftKeyboard())
+            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
+            menu("Aula.pdf")
+            onView(withText(R.string.files_like)).inRoot(isDialog()).perform(scrollTo(), click())
+            scenario.recreate()
+            menu("Aula.pdf")
+            onView(withText(R.string.files_unlike)).inRoot(isDialog()).perform(scrollTo())
+                .check(matches(isDisplayed()))
+        }
+    }
+
+    @Test fun rangePickerAndFilterReset() {
+        launchHome().use {
+            onView(withContentDescription(R.string.filters)).perform(click())
+            onView(withText("Intervalo de datas")).perform(scrollTo(), click())
+            onView(isAssignableFrom(DatePicker::class.java)).inRoot(isDialog()).check(matches(isDisplayed()))
+            pressBack()
+            onView(withText(R.string.clear_home)).perform(scrollTo(), click())
+            onView(withText(R.string.apply_filters)).perform(scrollTo(), click())
+            onView(withText("Qualquer data")).perform(scrollTo()).check(matches(isDisplayed()))
+        }
+    }
+
+    @Test fun imageShortcutReturnsToHome() {
+        launchHome().use {
+            onView(withText(R.string.images_import)).perform(scrollTo(), click())
+            onView(withId(R.id.creation_heading)).check(matches(withText(R.string.images_import)))
+            pressBack()
+            onView(withId(R.id.tab_home)).check(matches(isSelected()))
         }
     }
 }

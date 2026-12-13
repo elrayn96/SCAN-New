@@ -24,6 +24,20 @@ internal class DemoFiles : Serializable {
     var favouritesOnly = false
     val selected = linkedSetOf<Int>()
 
+    private val hiddenRecents = mutableSetOf<Int>()
+    fun isRecent(id: Int) = id !in hiddenRecents
+    fun hideRecent(id: Int) { hiddenRecents.add(id) }
+    fun showRecent(id: Int) { hiddenRecents.remove(id) }
+    fun restoreRecents() = hiddenRecents.clear()
+
+    fun homeItems(includeHidden: Boolean = false, today: LocalDate = LocalDate.now()) =
+        nodes.values.mapNotNull { entry ->
+            val kind = entry.kind ?: return@mapNotNull null
+            if (!includeHidden && entry.id in hiddenRecents) return@mapNotNull null
+            Sample(entry.name, entry.pages, entry.kb, today.toEpochDay() - entry.modified.toEpochDay(),
+                kind, entry.id, entry.favourite)
+        }.sortedBy { it.daysAgo }
+
     private val docs = add(0, "Documentos")
 
     init {
@@ -35,9 +49,8 @@ internal class DemoFiles : Serializable {
         val receipts = add(docs, "Recibos")
         val archive = add(receipts, "Arquivo")
         val parents = listOf(forms, receipts, docs, contracts, archive, personal, study)
-        val sizes = listOf(1200L, 240L, 3400L, 1900L, 560L, 820L, 8L)
         samples.forEachIndexed { i, sample ->
-            add(parents[i], sample.name, sample.kind, sizes[i], sample.pages, sample.daysAgo)
+            add(parents[i], sample.name, sample.kind, sample.kb, sample.pages, sample.daysAgo)
         }
         add(docs, "Relatório.pdf", FileKind.PDF, 6700, 15, 10)
         add(work, "Projecto.pdf", FileKind.PDF, 940, 4, 21)
@@ -85,7 +98,7 @@ internal class DemoFiles : Serializable {
         val recursive = recent || favouritesOnly || type != 0 || query.isNotEmpty()
         val items = nodes.values.filter { e ->
             (e.parent == folder || (recursive && (folder == 0 || path(e.parent).any { it.id == folder }))) &&
-                (!recent || !e.folder) && (!favouritesOnly || e.favourite) &&
+                (!recent || (!e.folder && e.id !in hiddenRecents)) && (!favouritesOnly || e.favourite) &&
                 (type == 0 || e.kind?.ordinal == type - 1) && e.name.contains(query, true)
         }
         val byName = compareBy<DemoEntry> { it.name.lowercase() }
@@ -121,7 +134,7 @@ internal class DemoFiles : Serializable {
 
     fun remove(ids: Set<Int>) {
         val all = nodes.keys.filter { key -> path(key).any { it.id in ids } }
-        all.forEach { nodes.remove(it) }
+        all.forEach { nodes.remove(it); hiddenRecents.remove(it) }
         selected.clear()
     }
 

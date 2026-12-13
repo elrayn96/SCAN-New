@@ -38,6 +38,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
     private val periods = resources.getStringArray(R.array.date_labels)
     private val orders = resources.getStringArray(R.array.sort_labels)
     private val kinds = resources.getStringArray(R.array.kind_labels)
+    private var requestRange = false
     private var query = state?.getString("query").orEmpty()
     private var applied = state?.getBundle("applied")?.filterState() ?: RecentFilter()
     private var draft = state?.getBundle("draft")?.filterState() ?: applied
@@ -53,7 +54,8 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
     private fun selector(title: Int, values: Array<String>, index: Int, select: (Int) -> Unit) =
         row().card().apply {
             setPadding(dp(12), 0, dp(12), 0)
-            put(label(values[index]), 1f)
+            put(icon(if (title == R.string.period) R.drawable.home_calendar else R.drawable.files_sort))
+            put(label(values[index]), 1f, 10)
             put(icon(R.drawable.home_down))
         }.tap {
             AlertDialog.Builder(context).setTitle(title)
@@ -65,7 +67,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
 
     fun search(
         body: LinearLayout, items: List<Sample>, openFilters: () -> Unit,
-        showItem: (LinearLayout, Sample) -> Unit
+        showResults: (LinearLayout, List<Sample>) -> Unit
     ) {
         val results = column().apply {
             id = R.id.home_results
@@ -74,9 +76,8 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
         fun refresh() {
             results.removeAllViews()
             val matches = applied.results(items, query, LocalDate.now())
-            results.put(label(str(R.string.results_count, matches.size), 18, true))
+            showResults(results, matches)
             if (matches.isEmpty()) results.put(label(str(R.string.no_matches)), gap = 16)
-            matches.forEach { showItem(results, it) }
         }
         val field = EditText(context).apply {
             id = R.id.search_input
@@ -111,6 +112,12 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
                     gravity = Gravity.CENTER
                     setPadding(dp(12))
                     isSelected = active
+                    if (active) {
+                        val check = context.getDrawable(R.drawable.panel_tick)?.mutate()
+                        check?.setBounds(0, 0, dp(16), dp(16))
+                        setCompoundDrawablesRelative(check, null, null, null)
+                        compoundDrawablePadding = dp(4)
+                    }
                     setBackgroundResource(if (active) R.drawable.bg_action else R.drawable.bg_badge)
                 }.tap {
                     applied = applied.copy(types = setOfNotNull(kind))
@@ -121,6 +128,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
             controls.put(selector(R.string.period, periods, applied.period) {
                 if (it == 4) {
                     draft = applied.copy(period = 4)
+                    requestRange = true
                     openFilters()
                 } else {
                     applied = applied.copy(period = it)
@@ -157,6 +165,19 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
         }
         body.put(label(str(R.string.period), 17, true), gap = 12)
         val range = column()
+        fun chooseDate(index: Int) {
+            val date = if (index == 0) draft.start else draft.end
+            DatePickerDialog(context, { _, year, month, day ->
+                val picked = LocalDate.of(year, month + 1, day)
+                draft = if (index == 0) draft.copy(start = picked) else draft.copy(end = picked)
+                rebuild()
+                if (index == 0) chooseDate(1)
+            }, date.year, date.monthValue - 1, date.dayOfMonth).show()
+        }
+        if (requestRange) {
+            requestRange = false
+            chooseDate(0)
+        }
         val group = RadioGroup(context)
         periods.forEachIndexed { index, name ->
             group.addView(RadioButton(context).apply {
@@ -167,6 +188,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
                 setOnClickListener {
                     draft = draft.copy(period = index)
                     range.visibility = if (index == 4) View.VISIBLE else View.GONE
+                    if (index == 4) chooseDate(0)
                 }
             })
         }
@@ -175,11 +197,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
         listOf(draft.start, draft.end).forEachIndexed { index, date ->
             val res = if (index == 0) R.string.range_start else R.string.range_end
             range.put(label(str(res, date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))).tap {
-                DatePickerDialog(context, { _, year, month, day ->
-                    val picked = LocalDate.of(year, month + 1, day)
-                    draft = if (index == 0) draft.copy(start = picked) else draft.copy(end = picked)
-                    rebuild()
-                }, date.year, date.monthValue - 1, date.dayOfMonth).show()
+                chooseDate(index)
             })
         }
         body.put(range)
@@ -191,7 +209,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
         body.put(label(str(R.string.apply_filters), 16, true, android.R.color.white).apply {
             gravity = Gravity.CENTER
         }.card(R.drawable.bg_action).tap {
-            if (draft.period == 4 && draft.start > draft.end) {
+            if (!draft.valid) {
                 Toast.makeText(context, R.string.invalid_range, Toast.LENGTH_SHORT).show()
             } else {
                 applied = draft
