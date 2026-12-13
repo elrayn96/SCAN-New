@@ -20,9 +20,13 @@ internal open class HomeViews(val context: Context) {
     fun row() = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
         isBaselineAligned = false
+        clipChildren = false
     }
 
-    fun column() = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    fun column() = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        clipChildren = false
+    }
 
     fun LinearLayout.put(child: View, weight: Float = 0f, gap: Int = 0) {
         val vertical = orientation == LinearLayout.VERTICAL
@@ -42,7 +46,8 @@ internal open class HomeViews(val context: Context) {
 
     fun <T : View> T.card(background: Int = R.drawable.bg_panel): T = apply {
         setBackgroundResource(background)
-        elevation = dp(2).toFloat()
+        clipToOutline = true
+        elevation = dp(1).toFloat()
     }
 
     fun <T : View> T.tap(action: () -> Unit): T = apply {
