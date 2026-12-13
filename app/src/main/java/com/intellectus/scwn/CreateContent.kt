@@ -125,9 +125,9 @@ internal class CreateContent(
                     setBackgroundColor(0xFF101827.toInt())
                     setPadding(dp(14))
                     put(centered(str(R.string.demo_camera)).apply { setTextColor(host.getColor(white)) })
-                    put(icon(R.drawable.home_scan, white, 180).apply {
-                        minimumHeight = dp(210)
-                        scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                    put(picture(R.drawable.create_viewfinder).apply {
+                        adjustViewBounds = true
+                        maxHeight = dp(260)
                     }, gap = 12)
                     put(centered(str(R.string.scan_guidance)).apply { setTextColor(host.getColor(white)) })
                 }, gap = 10)

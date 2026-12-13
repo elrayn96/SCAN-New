@@ -49,7 +49,7 @@ class CreateSheet : BottomSheetDialogFragment() {
         super.onStart()
         val sheet = dialog as? BottomSheetDialog ?: return
         sheet.window?.setDimAmount(0.32f)
-        sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+        (view?.parent as? View)
             ?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
     }
