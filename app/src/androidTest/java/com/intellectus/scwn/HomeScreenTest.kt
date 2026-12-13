@@ -1,5 +1,6 @@
 package com.intellectus.scwn
 
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
@@ -19,8 +20,11 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class HomeScreenTest {
+    private fun launchHome() = ActivityScenario.launch(MainActivity::class.java)
+        .moveToState(Lifecycle.State.RESUMED)
+
     @Test fun gridSurvivesRecreationAndSeeAllOpensFiles() {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        launchHome().use { scenario ->
             onView(withContentDescription(R.string.grid_mode)).perform(scrollTo(), click())
             scenario.recreate()
             onView(withContentDescription(R.string.grid_mode)).check(matches(isSelected()))
@@ -32,7 +36,7 @@ class HomeScreenTest {
     }
 
     @Test fun filterCancellationKeepsQueryAndApplyLimitsResults() {
-        ActivityScenario.launch(MainActivity::class.java).use {
+        launchHome().use {
             onView(withId(R.id.open_search)).perform(scrollTo(), click())
             onView(withId(R.id.search_input)).check(matches(isDisplayed()))
             onView(withId(R.id.search_input)).perform(replaceText("recibo"), closeSoftKeyboard())
@@ -50,7 +54,7 @@ class HomeScreenTest {
     }
 
     @Test fun emptyPreviewCanRestoreSamples() {
-        ActivityScenario.launch(MainActivity::class.java).use {
+        launchHome().use {
             onView(withContentDescription("Opções de Documento 01.pdf")).perform(scrollTo(), click())
             onView(withText(R.string.empty_preview)).perform(click())
             onView(withText(R.string.empty_title)).perform(scrollTo()).check(matches(isDisplayed()))
