@@ -24,11 +24,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var homeScreen: HomeScreen
     private lateinit var filesModel: DemoFiles
     private lateinit var explorer: FilesScreen
+    private lateinit var panels: InterfaceState
+    private lateinit var feed: ActivityPanel
+    private lateinit var settingsPanel: SettingsPanel
     private var current = Tab.HOME
     private lateinit var pager: TabPage
     private val backToHome = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             if (current == Tab.FILES && explorer.back()) return
+            if (current == Tab.ACTIVITY && feed.back()) return
+            if (current == Tab.SETTINGS && settingsPanel.back()) return
             select(Tab.HOME)
         }
     }
@@ -61,10 +66,13 @@ class MainActivity : AppCompatActivity() {
             }
         }
         pager.addView(explorer.page)
-        Tab.entries.drop(2).forEach { tab ->
-            val content = layoutInflater.inflate(R.layout.tab_placeholder, pager, false)
-            content.findViewById<TextView>(R.id.other_title).setText(tab.label)
-            pager.addView(content)
+        @Suppress("DEPRECATION")
+        panels = savedInstanceState?.getSerializable("panels") as? InterfaceState ?: InterfaceState()
+        feed = ActivityPanel(this, panels)
+        settingsPanel = SettingsPanel(this, panels)
+        listOf(feed, settingsPanel).forEach { panel ->
+            panel.render()
+            pager.addView(panel.page)
         }
         pager.enabledForTabs = { findViewById<View>(R.id.dock_holder).isVisible }
         pager.onSelected = { markSelected(Tab.entries[it]) }
@@ -127,6 +135,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         explorer.save(outState)
+        outState.putSerializable("panels", panels)
         outState.putBundle("home", homeScreen.save())
         outState.putIntArray("pageOffsets", IntArray(pager.childCount) { pager.getChildAt(it).scrollY })
         outState.putString("tab", current.name)
