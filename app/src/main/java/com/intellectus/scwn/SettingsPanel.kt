@@ -2,6 +2,9 @@ package com.intellectus.scwn
 
 import android.content.Context
 import android.widget.ProgressBar
+import android.widget.EditText
+import android.widget.ArrayAdapter
+import androidx.core.widget.doAfterTextChanged
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
 
@@ -24,8 +27,7 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
         if (category < 0) {
             heading(str(R.string.settings), R.id.settings_title, true,
                 tool(R.drawable.home_search, str(R.string.settings_search)) {
-                    AlertDialog.Builder(context).setTitle(R.string.settings_search)
-                        .setItems(categories) { _, index -> open(index) }.show()
+                    searchCategories()
                 })
             categories.forEachIndexed { i, name ->
                 val tint = when (i) {
@@ -109,6 +111,31 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
                 }
             }
         }
+    }
+
+    private fun searchCategories() {
+        val field = EditText(context).apply {
+            hint = str(R.string.settings_search)
+            setSingleLine()
+        }
+        val adapter = ArrayAdapter<String>(context, android.R.layout.simple_list_item_1,
+            categories.toMutableList())
+        val dialog = AlertDialog.Builder(context).setCustomTitle(field)
+            .setAdapter(adapter) { _, position ->
+                val index = categories.indexOf(adapter.getItem(position).orEmpty())
+                if (index >= 0) open(index)
+            }
+            .setNegativeButton(R.string.close, null).create()
+        field.doAfterTextChanged { query ->
+            val text = query.toString().trim()
+            val results = categories.indices.filter {
+                categories[it].contains(text, true) || summaries[it].contains(text, true)
+            }
+            adapter.clear()
+            adapter.addAll(results.map { categories[it] })
+            field.error = if (results.isEmpty()) str(R.string.no_matches) else null
+        }
+        dialog.show()
     }
 
     private fun open(index: Int) {
