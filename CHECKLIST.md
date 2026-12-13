@@ -88,6 +88,13 @@ O titular aceitou a etapa A com ressalvas visuais e autorizou o avanço. O PR #2
 - Revisão local — seis testes JVM aprovados e 47 XML analisados. A distribuição Gradle continua indisponível no ambiente Linux.
 - [ ] Repetir os nove testes no telefone e inspeccionar os cantos dos atalhos, lista, grelha e barra inferior com a fonte Samsung.
 
+#### Segunda revisão no Galaxy A06 — Etapa B
+
+- O titular reportou 7/9 testes instrumentados aprovados. O Espresso encontrou os detalhes de Recibo.pdf ao procurar a pesquisa e o painel Criar ao procurar as abas. O registo não determina a causa dos dois desvios. Os testes passaram a visar o controlo de pesquisa e a janela do painel explicitamente.
+- F01-12 — gesto horizontal no conteúdo das quatro abas, sem ciclo, com Criar reservado ao botão. Pesquisa e filtros excluídos. As abas continuam acessíveis por toque. O fundo usa curvas azul-lilás e os ícones têm realce arredondado.
+- Dez testes JVM aprovados, incluindo quatro de gestos. Análise local de 48 XML. O Wrapper continua sem acesso à distribuição Gradle.
+- [ ] No telefone, executar os dez testes instrumentados, confirmar a pesquisa, Voltar após recriação, os limites do gesto, a deslocação vertical, o fundo nos dois temas e o realce sem rectângulos.
+
 ## Requisitos funcionais — matriz A.2
 
 Todos os estados D/I/T/V começam sem registo de validação neste checklist. Consultar as fichas originais para evidências e propostas.

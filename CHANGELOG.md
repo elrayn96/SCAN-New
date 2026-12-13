@@ -11,6 +11,8 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Added
 
+- Navegação horizontal limitada às quatro abas principais com transição direccional, testes de gestos e fundo vectorial com curvas nos temas claro e escuro.
+
 - Etapa B — Início demonstrativo com atalhos, recentes em lista ou grelha, menu por documento, ilustração de estado vazio e reposição de exemplos.
 - Pesquisa local nos exemplos com filtros por tipo, datas e ordenação. As alterações de filtros ficam em edição até serem aplicadas.
 - Cinco testes unitários de pesquisa e filtros e três testes instrumentados do Início.
@@ -42,6 +44,8 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 - Separação das camadas de cor e monocromática, com fundo azul comum e máscaras aplicadas pelo launcher.
 
 ### Fixed
+
+- Realce de toque e foco restrito ao ícone arredondado na barra inferior. Testes de pesquisa e de regresso do painel Criar ajustados após a segunda execução no Galaxy A06.
 
 - Ajuste do espaço antes de Recentes, alinhamento dos cartões da grelha e correcção do recorte das sombras dos cartões e da barra inferior.
 - O teste de recriação identifica explicitamente a janela do painel Criar. Repetição pendente no Galaxy A06.
