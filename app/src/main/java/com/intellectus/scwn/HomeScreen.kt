@@ -5,7 +5,6 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.WindowCompat
@@ -16,7 +15,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private enum class Screen { HOME, SEARCH, FILTERS }
+private enum class Screen { HOME, SEARCH, FILTERS, PREVIEW, ALERTS }
 
 internal class HomeScreen(
     private val host: MainActivity, private val library: DemoFiles,
@@ -27,6 +26,8 @@ internal class HomeScreen(
     private val dock = host.findViewById<View>(R.id.dock_holder)
     private val search = HomeSearch(host, state)
     private var screen = Screen.entries.getOrNull(state?.getInt("screen") ?: 0) ?: Screen.HOME
+    private var previewId = state?.getInt("previewId") ?: 0
+    private var fromSearch = state?.getBoolean("fromSearch") == true
     private var directFilters = state?.getBoolean("directFilters") == true
     private var grid = state?.getBoolean("grid") == true
     private var previewEmpty = state?.getBoolean("empty") == true
@@ -51,6 +52,8 @@ internal class HomeScreen(
 
     fun save() = Bundle().also {
         it.putInt("screen", screen.ordinal)
+        it.putInt("previewId", previewId)
+        it.putBoolean("fromSearch", fromSearch)
         it.putBoolean("directFilters", directFilters)
         it.putBoolean("grid", grid)
         it.putBoolean("empty", previewEmpty)
@@ -59,7 +62,9 @@ internal class HomeScreen(
     }
 
     private fun goBack() {
-        navigate(if (screen == Screen.FILTERS && !directFilters) Screen.SEARCH else Screen.HOME)
+        val returnToSearch = (screen == Screen.FILTERS && !directFilters) ||
+            (screen == Screen.PREVIEW && fromSearch)
+        navigate(if (returnToSearch) Screen.SEARCH else Screen.HOME)
     }
 
     private fun navigate(next: Screen) {
@@ -80,6 +85,29 @@ internal class HomeScreen(
             home(items)
             return
         }
+        if (screen == Screen.PREVIEW || screen == Screen.ALERTS) {
+            val alerts = screen == Screen.ALERTS
+            body.put(row().apply {
+                put(tool(R.drawable.home_back, str(R.string.back_home)) { goBack() })
+                put(label(str(if (alerts) R.string.notifications else R.string.home_preview), 20, true), 1f)
+            })
+            if (alerts) {
+                body.put(icon(R.drawable.home_bell, R.color.accent, 52), gap = 48)
+                body.put(label(str(R.string.home_alerts)).apply { gravity = Gravity.CENTER }, gap = 16)
+            } else {
+                val item = items.firstOrNull { it.id == previewId } ?: return
+                body.put(label(item.name, 18, true), gap = 16)
+                body.put(label(summary(item), 14, color = R.color.muted), gap = 6)
+                if (item.kind == FileKind.IMAGE) {
+                    body.put(icon(R.drawable.create_pictures, size = 180).apply { clearColorFilter() }, gap = 24)
+                } else {
+                    body.put(ExamplePage(context, library[item.id]).apply {
+                        minimumHeight = dp(320)
+                    }, gap = 24)
+                }
+            }
+            return
+        }
         val filters = screen == Screen.FILTERS
         body.put(row().apply {
             put(tool(R.drawable.home_back, str(R.string.back_home)) { goBack() })
@@ -98,10 +126,6 @@ internal class HomeScreen(
         }
     }
 
-    private fun unavailable(name: Int) {
-        Toast.makeText(context, str(R.string.unavailable, str(name)), Toast.LENGTH_SHORT).show()
-    }
-
     private fun home(items: List<Sample>) {
         body.put(row().apply {
             put(android.widget.ImageView(context).apply {
@@ -114,7 +138,7 @@ internal class HomeScreen(
                 put(label(str(R.string.app_name), 23, true).apply { id = R.id.title_text })
                 put(label(str(R.string.documents_demo), 12, color = R.color.muted))
             }, 1f, 10)
-            put(tool(R.drawable.home_bell, str(R.string.notifications)) { unavailable(R.string.notifications) })
+            put(tool(R.drawable.home_bell, str(R.string.notifications)) { navigate(Screen.ALERTS) })
         })
         body.put(row().card(R.drawable.bg_dock).apply {
             put(row().apply {
@@ -172,7 +196,7 @@ internal class HomeScreen(
         setPadding(dp(16), dp(14), dp(16), dp(14))
         put(icon(R.drawable.home_scan, white, if (full) 38 else 24))
         put(column().apply {
-            put(label(str(R.string.scan_doc), 16, true, white))
+            put(label(str(if (full) R.string.scan_doc else R.string.home_scan_empty), 16, true, white))
             if (full) put(label(str(R.string.scan_note), 14, color = white), gap = 4)
         }, 1f, 12)
         if (full) put(icon(R.drawable.home_next, R.color.accent, 32).apply {
@@ -186,13 +210,18 @@ internal class HomeScreen(
             setImageResource(R.drawable.home_empty)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, gap = 48)
+        if (!previewEmpty && library.homeItems(true).isNotEmpty()) {
+            body.put(label(str(R.string.home_no_history)).apply { gravity = Gravity.CENTER }, gap = 16)
+            body.put(link(R.string.restore_samples) { explorer.restoreRecents() })
+            return
+        }
         body.put(label(str(R.string.empty_title), 19, true).apply { gravity = Gravity.CENTER }, gap = 20)
         body.put(label(str(R.string.empty_note)).apply { gravity = Gravity.CENTER }, gap = 10)
         body.put(scanButton(false), gap = 28)
         body.put(label(str(R.string.import_files), 16, true).card().apply {
             gravity = Gravity.CENTER
         }.tap { host.showCreateMenu() }, gap = 12)
-        if (previewEmpty || library.homeItems(true).isNotEmpty()) body.put(link(R.string.restore_samples) {
+        if (previewEmpty) body.put(link(R.string.restore_samples) {
             previewEmpty = false
             explorer.restoreRecents()
             render()
@@ -243,13 +272,15 @@ internal class HomeScreen(
                 put(info, 1f, 10)
                 put(more)
             }
-        }.tap { details(item) }
+        }.tap { details(item) }.apply {
+            setOnLongClickListener { menu(item); true }
+        }
     }
 
     private fun details(item: Sample) {
-        AlertDialog.Builder(host).setTitle(item.name)
-            .setMessage(summary(item) + "\n\n" + str(R.string.demo))
-            .setPositiveButton(R.string.close, null).show()
+        previewId = item.id
+        fromSearch = screen == Screen.SEARCH
+        navigate(Screen.PREVIEW)
     }
 
     private fun menu(item: Sample) {

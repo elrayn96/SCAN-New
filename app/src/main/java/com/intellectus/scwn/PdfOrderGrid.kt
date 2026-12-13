@@ -170,7 +170,10 @@ internal class PdfOrderGrid(
 }
 
 /** Synthetic first page. No bitmap allocation or access to storage. */
-private class ExamplePage(context: Context, private val file: DemoEntry) : View(context) {
+internal class ExamplePage(context: Context, private val file: DemoEntry) : View(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), resolveSize(minimumHeight, heightMeasureSpec))
+    }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val title = file.name.substringBeforeLast('.').take(15)
     override fun onDraw(canvas: Canvas) {
@@ -193,7 +196,7 @@ private class ExamplePage(context: Context, private val file: DemoEntry) : View(
             canvas.drawRect(7f, y, 74f - ((i + file.id) % 4) * 6, y + 2, paint)
         }
         paint.color = context.getColor(R.color.pdf_icon)
-        canvas.drawText("PDF", 7f, 102f, paint)
+        if (file.kind == FileKind.PDF) canvas.drawText(context.getString(R.string.pdf_mark), 7f, 102f, paint)
         canvas.restore()
     }
 }

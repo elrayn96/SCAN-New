@@ -1,5 +1,5 @@
 <resources>
-    <string name="documents_demo">Os teus documentos · Demonstração</string>
+    <string name="documents_demo">Os teus documentos</string>
     <string name="notifications">Notificações</string>
     <string name="unavailable">%1$s está indisponível nesta demonstração.</string>
     <string name="search_docs">Pesquisar documentos</string>

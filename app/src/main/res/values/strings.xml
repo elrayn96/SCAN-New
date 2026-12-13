@@ -10,4 +10,8 @@
     <string name="placeholder">Ecrã provisório. Apenas a navegação está disponível.</string>
     <string name="create_hint">Demonstração · escolhe uma opção</string>
     <string name="home_share_demo">Demonstração de partilha de %s. Nenhum ficheiro será enviado.</string>
+    <string name="home_preview">Pré-visualização · Demonstração</string>
+    <string name="home_alerts">Demonstração · Ainda não tens notificações.</string>
+    <string name="home_scan_empty">Digitalizar documento</string>
+    <string name="home_no_history">Não há recentes. Pesquisa para encontrar os teus documentos.</string>
 </resources>
