@@ -164,7 +164,7 @@ A [matriz complementar](docs/testing/MVP_COVERAGE.csv) conserva os 449 IDs e ind
 
 - D — Percurso e bloqueios no [relatório](docs/testing/MVP.md).
 - I — Código parcial de captura, importação, rascunho, edição, PDF, SAF, biblioteca e leitura.
-- T — 62 testes JVM passaram fora do Gradle, incluindo 21 novos. Verificação estática de 86 XML. Nove novos testes instrumentados preparados. Compilação, Lint e execução Android pendentes.
+- T — 67 testes JVM passaram fora do Gradle, incluindo 26 novos. Verificação estática de 89 XML. Nove novos testes instrumentados preparados. Compilação, Lint e execução Android pendentes.
 - V — Pendente no dispositivo do titular. O resultado anterior do Início não valida o MVP.
 
 ## Requisitos funcionais — matriz A.2
