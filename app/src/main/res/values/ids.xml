@@ -16,4 +16,8 @@
     <item type="id" name="creation_primary" />
     <item type="id" name="creation_name" />
     <item type="id" name="creation_summary" />
+    <item type="id" name="feed_title" />
+    <item type="id" name="settings_title" />
+    <item type="id" name="settings_page" />
+    <item type="id" name="feed_page" />
 </resources>
