@@ -28,12 +28,12 @@ class NavigationShellTest {
         for ((id, title) in tabs) {
             if (id == selected) {
                 onView(withId(id)).check(matches(isSelected()))
-                onView(withId(R.id.title_text)).check(matches(withText(title)))
+                onView(withId(if (id == R.id.tab_home) R.id.title_text else R.id.other_title)).check(matches(withText(title)))
             } else {
                 onView(withId(id)).check(matches(not(isSelected())))
             }
         }
-        onView(withText(R.string.placeholder)).check(matches(isDisplayed()))
+        onView(withText(if (selected == R.id.tab_home) R.string.documents_demo else R.string.placeholder)).check(matches(isDisplayed()))
     }
 
     @Test
