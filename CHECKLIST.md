@@ -158,6 +158,15 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 - [ ] Galaxy A06 em modo avião — comparar lista, grelha, pesquisa com e sem resultados, filtros, calendário, estado vazio, menu, renomeação e tema escuro com 01, 02 e 06. Conferir pesquisa de “recibo”, 2 resultados, Hoje sem resultados, intervalo invertido, cancelamento e reposição. Rodar com pesquisa e pré-visualização abertas. Verificar fonte ampliada, teclado, gestos, três botões e TalkBack.
 - [ ] Obter validação visual explícita do titular. Funcionalidades reais e respectivos estados de implementação, teste e validação continuam pendentes.
 
+## MVP experimental de 14 de Dezembro de 2026
+
+A [matriz complementar](docs/testing/MVP_COVERAGE.csv) conserva os 449 IDs e indica o âmbito parcial de cada percurso. A interface de demonstração continua isolada para regressão. O lançador usa dados reais. As prioridades de entrega da matriz são uma classificação técnica provisória.
+
+- D — Percurso e bloqueios no [relatório](docs/testing/MVP.md).
+- I — Código parcial de captura, importação, rascunho, edição, PDF, SAF, biblioteca e leitura.
+- T — 62 testes JVM passaram fora do Gradle, incluindo 21 novos. Verificação estática de 86 XML. Nove novos testes instrumentados preparados. Compilação, Lint e execução Android pendentes.
+- V — Pendente no dispositivo do titular. O resultado anterior do Início não valida o MVP.
+
 ## Requisitos funcionais — matriz A.2
 
 Todos os estados D/I/T/V começam sem registo de validação neste checklist. Consultar as fichas originais para evidências e propostas.
