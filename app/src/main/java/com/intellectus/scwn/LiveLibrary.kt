@@ -388,7 +388,7 @@ internal class MainActivity : StudioBase() {
                 }.show()
             }.card(),gap=8)
             settings.put(link(R.string.storage_location) { chooseFolder() }.card(),gap=8)
-            settings.put(label(str(R.string.folder_advice),14),gap=12)
+            settings.put(label(str(R.string.storage_info),14),gap=12)
             settings.put(link(R.string.offline_help) { notice(R.string.usage) }.card(),gap=12)
             settings.put(label(str(R.string.unsupported_mvp),14,color=R.color.muted),gap=16)
             @Suppress("DEPRECATION")

@@ -208,7 +208,15 @@ internal class StudioActivity : StudioBase() {
     private fun tools(vararg commands: Pair<Int, () -> Unit>) = with(ui) {
         val strip = row()
         commands.forEach { (title, action) ->
-            strip.put(link(title, action).card(),gap = 5)
+            val iconId = when (title) {
+                R.string.files_delete -> R.drawable.files_delete
+                R.string.rotate_page -> R.drawable.studio_rotate
+                R.string.move_left -> R.drawable.home_back
+                R.string.move_right -> R.drawable.home_next
+                else -> null
+            }
+            val command = if (iconId == null) link(title,action) else tool(iconId,str(title),action=action)
+            strip.put(command.card(),gap = 5)
         }
         body.put(HorizontalScrollView(this@StudioActivity).apply { addView(strip) }, gap = 8)
     }
@@ -221,10 +229,10 @@ internal class StudioActivity : StudioBase() {
             body.put(row().apply {
                 put(tool(R.drawable.home_back,str(R.string.back_home)) { finish() })
                 put(label(str(R.string.editor),21,true),1f)
-                put(tool(R.drawable.home_back,str(R.string.undo_edit)) {
+                put(tool(R.drawable.studio_undo,str(R.string.undo_edit)) {
                     history.undo(); checkpoint()
                 }.apply { isEnabled = history.canUndo; alpha = if (isEnabled) 1f else 0.3f })
-                put(tool(R.drawable.home_next,str(R.string.redo_edit)) {
+                put(tool(R.drawable.studio_redo,str(R.string.redo_edit)) {
                     history.redo(); checkpoint()
                 }.apply { isEnabled = history.canRedo; alpha = if (isEnabled) 1f else 0.3f })
             })

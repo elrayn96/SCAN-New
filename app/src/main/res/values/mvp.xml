@@ -90,4 +90,5 @@
     <string name="unmark_page">Retirar marcador</string>
     <string name="to_mark">Ir ao marcador</string>
     <string name="edit_copy">Adicionar cópia ao rascunho para editar</string>
+    <string name="storage_info">Selecciona ou cria Documents/SCAN - New para as cópias externas. A desinstalação elimina a biblioteca privada e o rascunho.</string>
 </resources>
