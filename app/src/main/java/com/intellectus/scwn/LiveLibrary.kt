@@ -141,13 +141,14 @@ internal class MainActivity : StudioBase() {
         val repo = store
         val weak = java.lang.ref.WeakReference(this)
         scanWorker.execute {
-            val result = runCatching { Triple(repo.list(),repo.load().size,repo.trashList()) }
+            val result = runCatching { Triple(repo.list(),runCatching { repo.load().size }.getOrDefault(-1),repo.trashList()) }
             weak.get()?.runOnUiThread {
                 val host = weak.get() ?: return@runOnUiThread
                 if (!host.isDestroyed && token == host.generation) {
                     result.onSuccess { (files,count,deleted) ->
                         host.files = files
-                        host.drafts = count
+                        if (count < 0) host.notice(R.string.job_error)
+                        host.drafts = count.coerceAtLeast(0)
                         host.trash = deleted
                         host.loaded = true
                         host.redraw()

@@ -53,7 +53,7 @@ class CaptureActivity : AppCompatActivity(), SurfaceHolder.Callback {
         asked = savedInstanceState?.getBoolean("asked") == true
         if (!asked && !allowed()) {
             asked = true
-            requestPermissions(arrayOf(Manifest.permission.CAMERA), 17)
+            permission.launch(Manifest.permission.CAMERA)
         }
     }
 
@@ -64,9 +64,10 @@ class CaptureActivity : AppCompatActivity(), SurfaceHolder.Callback {
         super.onSaveInstanceState(outState)
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (allowed()) start() else fail()
+    private val permission = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) start() else fail()
     }
 
     override fun onResume() { super.onResume(); active = true; start() }

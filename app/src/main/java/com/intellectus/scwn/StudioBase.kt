@@ -160,6 +160,7 @@ internal abstract class StudioBase : AppCompatActivity() {
         stopped.set(false)
         val dialog = AlertDialog.Builder(this).setTitle(title).setView(ProgressBar(this))
             .setCancelable(false).setNegativeButton(R.string.files_cancel,null).show()
+        progressDialog = dialog
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener { stopped.set(true) }
         val stop = stopped
         val completion: (Result<T>) -> Unit = complete@ { outcome ->
@@ -167,6 +168,7 @@ internal abstract class StudioBase : AppCompatActivity() {
             callback = null
             busy = false
             dialog.dismiss()
+            progressDialog = null
             outcome.fold(done) { error ->
                 if (error is InterruptedIOException) notice(R.string.stopped_job)
                 else if (failure != null) failure(error)
@@ -181,10 +183,12 @@ internal abstract class StudioBase : AppCompatActivity() {
         }
     }
 
+    private var progressDialog: AlertDialog? = null
     private var callback: Any? = null
     override fun onDestroy() {
         stopped.set(true)
         callback = null
+        progressDialog?.dismiss()
         super.onDestroy()
     }
     override fun onSaveInstanceState(outState: Bundle) {

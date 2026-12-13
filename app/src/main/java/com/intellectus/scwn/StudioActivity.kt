@@ -17,17 +17,23 @@ internal class StudioActivity : StudioBase() {
     private val pages get() = history.pages
     private var generation = 0
     private var mode = ""
+    private var awaitingRestore: (() -> Unit)? = null
+    private fun whenReady(action: () -> Unit) {
+        if (busy) awaitingRestore = action else action()
+    }
     private var imageChoice = 0
     private val imagePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data
-        if (result.resultCode == RESULT_OK && uri != null) {
+        if (result.resultCode == RESULT_OK && uri != null) whenReady {
             val repo = store
             val index = current
+            val snapshot = pages
             val archive = imageChoice >= 3
             val format = ImageOutput.entries[imageChoice % 3]
             val edge = OutputOptions(0,0,prefs.getInt("quality",2),0,false).edge
             job(R.string.export_images, { stop ->
                 val saved = repo.load()
+                check(saved.isNotEmpty() && saved == snapshot)
                 repo.saveImages(uri,if (archive) saved else listOf(saved[index]),format,archive,edge,stop)
             }) { notice(R.string.images_written) }
         }
@@ -45,10 +51,10 @@ internal class StudioActivity : StudioBase() {
         }.show()
     }
     private val camera = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (it.resultCode == RESULT_OK) reload(true)
+        if (it.resultCode == RESULT_OK) whenReady { reload(true) }
     }
     private val picker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isNotEmpty()) accept(uris)
+        if (uris.isNotEmpty()) whenReady { accept(uris) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,7 +72,9 @@ internal class StudioActivity : StudioBase() {
             if (last) history.change(restored) else history = PageHistory(restored)
             if (last) current = pages.lastIndex
             redraw()
-            if (launch) {
+            val pending = awaitingRestore
+            awaitingRestore = null
+            if (pending != null) pending() else if (launch) {
                 @Suppress("DEPRECATION")
                 val streams = intent.getParcelableArrayListExtra<Uri>("input")
                 if (!streams.isNullOrEmpty()) accept(streams)

@@ -44,7 +44,7 @@ internal class PagePicker(
         cell.row.alpha = if (id == drag) 0.4f else 1f
         cell.row.setBackgroundResource(if (id in selected) R.drawable.bg_badge else R.drawable.bg_panel)
         cell.title.text = host.getString(if (id in selected) R.string.selected_page else R.string.page_index,
-            position+1,count)
+            position+1,order.size)
         cell.preview.setImageResource(R.drawable.home_doc)
         val item = getItem(position)
         val token = Any()
