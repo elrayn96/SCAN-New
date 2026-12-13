@@ -112,3 +112,12 @@ internal data class Paper(val width: Int, val height: Int) {
         }
     }
 }
+
+/** A provider may omit the type. Decoding the actual content is always required. */
+internal fun acceptsDeclaredType(mime: String?, pdf: Boolean): Boolean {
+    val type = mime?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT)
+    if (type.isNullOrEmpty() || type == "application/octet-stream" || type == "*/*") return true
+    return if (pdf) type == "application/pdf" else type in setOf(
+        "image/jpeg","image/jpg","image/png","image/webp","image/heic","image/heif","image/*"
+    )
+}

@@ -48,8 +48,9 @@ internal class DocumentStore(context: Context) {
         return File(privateRoot, id)
     }
 
-    fun stage(uri: Uri, cancelled: () -> Boolean): File {
+    fun stage(uri: Uri, pdf: Boolean = false, cancelled: () -> Boolean): File {
         require(uri.scheme == "content" && uri.authority != app.packageName + ".share")
+        require(acceptsDeclaredType(resolver.getType(uri),pdf))
         val file = source(uniqueId())
         try {
             resolver.openInputStream(uri)!!.use { input ->

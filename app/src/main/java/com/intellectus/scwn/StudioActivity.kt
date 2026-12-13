@@ -145,7 +145,7 @@ internal class StudioActivity : StudioBase() {
             try {
                 for (uri in uris) {
                     if (cancel()) throw InterruptedIOException()
-                    val file = repo.stage(uri,cancel)
+                    val file = repo.stage(uri,pdf,cancel)
                     owned.add(file)
                     if (pdf) {
                         val count = pageCount(file)
