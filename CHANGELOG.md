@@ -20,6 +20,17 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 - Criação do inventário de requisitos e acompanhamento do desenvolvimento no ficheiro `CHECKLIST.md`.
 - Criação das instruções para agentes de desenvolvimento no ficheiro `AGENTS.md`.
 - Criação do histórico de alterações no ficheiro `CHANGELOG.md`.
+- Estrutura Android inicial, Gradle Wrapper, catálogo de versões e configuração do módulo `app`.
+- Biblioteca `scan_native` em C++17 com CMake, ligação Kotlin–JNI, compilação ARM32/ARM64 e testes de pacote, versão e cálculo nativo.
+- Logótipo oficial no README e recursos adaptativos normal, circular e monocromático em cinco densidades.
+
+### Changed
+
+- Separação das camadas de cor e monocromática, com fundo azul comum e máscaras aplicadas pelo launcher.
+
+### Fixed
+
+- Substituição dos ícones predefinidos e remoção de pixels residuais fora da área segura da variante temática.
 
 ### Research
 
@@ -42,6 +53,9 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Decisions
 
+- Manter a configuração validada em Windows com Gradle 9.3.1, AGP 9.1.1, SDK 36, Kotlin/JVM 17, NDK 30.0.16248370, CMake 4.1.2 e C++17 para armeabi-v7a e arm64-v8a.
+- Manter temporariamente a minificação Release desactivada.
+- Pré-carregar 21 dependências futuras na cache do titular sem as adicionar ao APK.
 - Adopção de uma metodologia de desenvolvimento incremental.
 - Elaboração da documentação detalhada antes da implementação de cada funcionalidade.
 - Adopção do princípio offline-first.
@@ -65,8 +79,10 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 - Os objectivos de desempenho e consumo de memória ainda necessitam de validação em dispositivos Android.
 - As experiências técnicas preliminares não constituem validação completa em dispositivos físicos.
 - A reconciliação integral dos requisitos de investigação com as decisões do projecto encontra-se pendente.
-- Os resultados das investigações ainda deverão ser incorporados no repositório.
-- Os resultados das investigações ainda deverão ser incorporados no repositório.
+- Aviso CXX5304 sobre versões XML dos metadados do Android SDK. Instalação das Command-line Tools por confirmar.
+- Faltam testes em Android 8, ARM32, páginas de 16 KB e dispositivo de 2 GB de RAM.
+- Release sem assinatura de produção. Preparação do KSP e validação conjunta das dependências futuras pendentes.
+- Faltam recompilação, medição dos APKs e verificação visual do ícone e do contraste em dispositivo após a substituição.
 
 ---
 

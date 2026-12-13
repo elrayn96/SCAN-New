@@ -21,15 +21,15 @@ Os IDs F01–F22 e os textos abaixo são preservados da matriz A.2. São invent�
 | P007 | AGENTS.md | Concluído |
 | P008 | CHANGELOG.md | Concluído |
 | P009 | Importar investigações A.1, A.2 e B | Concluído |
-| P010 | Configurar Android SDK, Gradle Wrapper, Kotlin, NDK, CMake e JNI | Pendente |
-| P011 | Compilar APK mínimo e documentar configuração Windows/Linux | Pendente |
+| P010 | Configurar Android SDK, Gradle Wrapper, Kotlin, NDK, CMake e JNI | Concluído |
+| P011 | Compilar APK mínimo e documentar configuração Windows/Linux | Parcialmente concluído |
 | P012 | Definir contratos modulares e persistência incremental | Pendente |
 | P013 | Auditar dependências, modelos, fontes e licenças transitivas | Pendente |
 | P014 | Proteger segredos e chaves; personalizar .gitignore | Pendente |
-| P015 | Validar Android 8+, ARM32/ARM64 e páginas de 16 KB | Pendente |
-| P016 | Testar Galaxy A06 e dispositivo de 2 GB | Pendente |
+| P015 | Validar Android 8+, ARM32/ARM64 e páginas de 16 KB | Parcialmente concluído |
+| P016 | Testar Galaxy A06 e dispositivo de 2 GB | Parcialmente concluído |
 | P017 | Medir RAM, CPU, energia, temperatura e tempos | Pendente |
-| P018 | Avaliar APK universal: preferência 10 MB, objectivo máximo 20 MB | Pendente |
+| P018 | Avaliar APK universal: preferência 10 MB, objectivo máximo 20 MB | Parcialmente concluído |
 | P019 | Validar OCR impresso e manuscrito nos oito idiomas, offline desde instalação | Pendente |
 | P020 | Validar preservação PDF e redacção irreversível | Pendente |
 | P021 | Definir Firebase, regras, custos e retenção transparente | Pendente |
@@ -38,14 +38,29 @@ Os IDs F01–F22 e os textos abaixo são preservados da matriz A.2. São invent�
 | P024 | Criar chave de produção local e cópias protegidas | Pendente |
 | P025 | Preparar release manual, verificar assinatura, package e SHA-256 | Pendente |
 | P026 | Publicar somente mediante autorização expressa | Pendente |
-| P027 | Registar testes de instalação, actualização e recuperação | Pendente |
+| P027 | Registar testes de instalação, actualização e recuperação | Parcialmente concluído |
 | P028 | Criar estrutura inicial de directórios do repositório | Concluído |
 | P029 | Verificar integridade das investigações através de SHA-256 | Concluído |
 | P030 | Identificar duplicações e preservar versões revistas das investigações | Concluído |
 | P031 | Preservar arquivos ZIP originais fora do repositório | Concluído |
 | P032 | Auditar, corrigir e validar referências internas das investigações | Concluído |
-| P033 | Incorporar logótipo oficial no repositório | Pendente |
-| P034 | Documentar identidade visual inicial | Pendente |
+| P033 | Incorporar logótipo oficial no repositório | Concluído |
+| P034 | Documentar identidade visual inicial | Parcialmente concluído |
+
+### Evidências da fundação técnica
+
+Resultados do titular em Windows, antes da substituição do ícone, para `com.intellectus.scwn` 0.0.1-alpha (1).
+
+- **P010** — Oracle JDK 25.0.5.1 LTS, Gradle 9.3.1, AGP 9.1.1, Kotlin/JVM 17, SDK 36 (mínimo 26), Build Tools 36.0.0, NDK 30.0.16248370, CMake 4.1.2, Clang 21.0.0, Ninja 1.12.1 e JNI/C++17. O Kotlin 2.2.21 interno do Gradle não identifica o compilador efectivo da aplicação.
+- **P011** — Compilação híbrida em 68 s (70 tarefas) e integral offline em 61 s (137 executadas e uma actualizada), incluindo os três APKs, teste unitário de soma e Lint. Faltam o guia de reprodução e a validação Linux.
+- **P015** — Release inclui `libscan_native.so` em armeabi-v7a e arm64-v8a. Faltam execução ARM32, Android 8 e páginas de 16 KB.
+- **P016 e P027** — Instalação inicial no Galaxy A06 SM-A065F, Android 16/API 36, páginas de 4096 bytes. Três testes instrumentados aprovados em 56 s verificaram o pacote, a versão nativa 0.0.1-alpha e a soma JNI de 20 e 22 igual a 42. Faltam dispositivo de 2 GB, actualização e recuperação.
+- **P017** — MemTotal 3720704, MemFree 220912 e MemAvailable 697736 kB são uma leitura pontual do sistema. O desempenho da aplicação continua por medir.
+- **P018** — Debug 5,917 MiB, Release sem assinatura e sem minificação 4,739 MiB e AndroidTest 0,590 MiB. Repetir após a troca do ícone e avaliar o APK final.
+- **P013** — Resolução individual das 21 dependências previstas com transitivas, 21/21 online em 159 s e offline em 6 s. A cache não comprova integração conjunta nem auditoria de licenças.
+- **P033 e P034** — O README apresenta `assets/branding/logo.png`. O ícone adapta o documento branco inclinado, os quatro pontos e a moldura ao fundo azul, com máscara monocromática para temas. Faltam regras visuais completas e validação de contraste em dispositivo.
+
+Verificação posterior em Linux pelo Codex — referências XML e recursos verificados localmente. A distribuição Gradle 9.3.1 estava ausente da cache e a rede impediu o download pelo Wrapper antes da execução das tarefas.
 
 ## Requisitos funcionais — matriz A.2
 
