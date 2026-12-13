@@ -74,6 +74,16 @@ class CreateFlowTest {
         }
     }
 
+    @Test fun pickerCategoriesFollowMovesAndRenames() {
+        val tree = DemoFiles()
+        val item = tree.pdfExamples().first { tree.inDocuments(it.id) }
+        val root = tree.path(item.id).first()
+        assertTrue(tree.edit(0, root.id, "Arquivo pessoal"))
+        assertTrue(tree.inDocuments(item.id))
+        assertTrue(tree.transfer(setOf(item.id), 0, false))
+        assertFalse(tree.inDocuments(item.id))
+    }
+
     @Test fun examplesArePdfOnlyAndDoNotModifyTheExplorer() {
         val files = DemoFiles()
         val before = files.size(0)

@@ -12,9 +12,12 @@ import androidx.core.view.WindowInsetsCompat
 
 class CreateActivity : AppCompatActivity() {
     internal companion object {
-        fun intent(host: Context, action: Creation, files: List<DemoEntry>) =
+        fun intent(
+            host: Context, action: Creation, files: List<DemoEntry>, documentIds: IntArray
+        ) =
             Intent(host, CreateActivity::class.java)
                 .putExtra("action", action.name)
+                .putExtra("documents", documentIds)
                 .putExtra("examples", ArrayList(files) as java.io.Serializable)
     }
 
@@ -39,7 +42,8 @@ class CreateActivity : AppCompatActivity() {
             ?: CreateFlow(action, getString(R.string.blank_default))
         val files = (intent.getSerializableExtra("examples") as? List<*>)
             .orEmpty().filterIsInstance<DemoEntry>()
-        content = CreateContent(this, flow, files, ::render, ::goBack)
+        val documents = intent.getIntArrayExtra("documents")?.toSet().orEmpty()
+        content = CreateContent(this, flow, files, documents, ::render, ::goBack)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = goBack()
         })

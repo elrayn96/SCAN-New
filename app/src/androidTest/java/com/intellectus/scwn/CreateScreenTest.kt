@@ -23,9 +23,14 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class CreateScreenTest {
-    private fun launch(action: Creation) = ActivityScenario.launch<CreateActivity>(
-        CreateActivity.intent(ApplicationProvider.getApplicationContext(), action, DemoFiles().pdfExamples())
-    )
+    private fun launch(action: Creation): ActivityScenario<CreateActivity> {
+        val tree = DemoFiles()
+        val files = tree.pdfExamples()
+        val docs = files.filter { tree.inDocuments(it.id) }.map { it.id }.toIntArray()
+        return ActivityScenario.launch<CreateActivity>(
+            CreateActivity.intent(ApplicationProvider.getApplicationContext(), action, files, docs)
+        )
+    }
 
     @Test fun everyMenuEntryReturnsToFiles() {
         ActivityScenario.launch(MainActivity::class.java).use {

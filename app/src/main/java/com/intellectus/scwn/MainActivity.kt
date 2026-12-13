@@ -109,7 +109,8 @@ class MainActivity : AppCompatActivity() {
 
     internal fun openCreation(action: Creation) {
         val examples = if (action == Creation.JOIN) filesModel.pdfExamples() else emptyList()
-        startActivity(CreateActivity.intent(this, action, examples))
+        val documentIds = examples.filter { filesModel.inDocuments(it.id) }.map { it.id }.toIntArray()
+        startActivity(CreateActivity.intent(this, action, examples, documentIds))
     }
 
     private fun select(tab: Tab, initial: Boolean = false) {

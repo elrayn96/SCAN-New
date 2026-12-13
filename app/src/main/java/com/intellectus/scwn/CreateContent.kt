@@ -19,6 +19,7 @@ internal class CreateContent(
     private val host: CreateActivity,
     private val flow: CreateFlow,
     private val files: List<DemoEntry>,
+    private val documents: Set<Int>,
     private val redraw: () -> Unit,
     private val back: () -> Unit
 ) : CreateViews(host) {
@@ -198,8 +199,8 @@ internal class CreateContent(
         }
         val visible = when (flow.group) {
             0 -> files.take(4)
-            1 -> files
-            else -> files.drop(4)
+            1 -> files.filter { it.id in documents }
+            else -> files.filterNot { it.id in documents }
         }
         if (visible.isEmpty()) body.put(centered(str(R.string.join_empty)), gap = 16)
         visible.forEach { file ->
