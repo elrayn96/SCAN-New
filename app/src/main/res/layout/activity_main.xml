@@ -3,7 +3,7 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@drawable/bg_canvas">
 
-    <ScrollView
+    <com.intellectus.scwn.TabPage
         android:id="@+id/page"
         android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1" android:saveEnabled="false">
@@ -35,7 +35,7 @@
                     android:text="@string/placeholder" android:textAppearance="@style/ScanBody" />
             </LinearLayout>
         </LinearLayout>
-    </ScrollView>
+    </com.intellectus.scwn.TabPage>
 
     <FrameLayout
         android:id="@+id/dock_holder"
@@ -55,7 +55,7 @@
             android:id="@+id/create"
             android:layout_width="52dp" android:layout_height="52dp"
             android:layout_gravity="center_horizontal" android:background="@drawable/bg_action"
-            android:clipToOutline="true" android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
             android:elevation="8dp" android:contentDescription="@string/create"
             android:src="@drawable/ic_create" />
     </FrameLayout>

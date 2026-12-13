@@ -44,6 +44,13 @@ class MainActivity : AppCompatActivity() {
         }
         onBackPressedDispatcher.addCallback(this, backToHome)
         homeScreen = HomeScreen(this, savedInstanceState?.getBundle("home")) { select(Tab.FILES) }
+        findViewById<TabPage>(R.id.page).apply {
+            enabledForTabs = { this@MainActivity.findViewById<View>(R.id.dock_holder).isVisible }
+            onSwipe = { gesture, x, y ->
+                val next = gesture.finish(x, y, current.ordinal, Tab.entries.size)
+                select(Tab.entries[next])
+            }
+        }
         val dock = findViewById<LinearLayout>(R.id.dock)
         val labels = mutableListOf<TextView>()
         Tab.entries.forEach { tab ->
@@ -65,7 +72,7 @@ class MainActivity : AppCompatActivity() {
             }
             labels.forEach { it.isVisible = fit }
         }
-        findViewById<View>(R.id.create).setOnClickListener {
+        findViewById<View>(R.id.create).apply { clipToOutline = true }.setOnClickListener {
             val manager = supportFragmentManager
             if (!manager.isStateSaved && manager.findFragmentByTag("create") == null) {
                 CreateSheet().showNow(manager, "create")
@@ -80,6 +87,7 @@ class MainActivity : AppCompatActivity() {
         if (!initial && tab == current) return
         val page = findViewById<ScrollView>(R.id.page)
         if (!initial) offsets.putInt(current.name, page.scrollY)
+        val direction = tab.ordinal.compareTo(current.ordinal)
         current = tab
         backToHome.isEnabled = tab != Tab.HOME
         Tab.entries.forEach { findViewById<View>(it.viewId).isSelected = it == tab }
@@ -93,9 +101,11 @@ class MainActivity : AppCompatActivity() {
         page.post { if (current == tab) page.scrollTo(0, offsets.getInt(tab.name)) }
         page.animate().cancel()
         page.alpha = 1f
+        page.translationX = 0f
         if (!initial && ValueAnimator.areAnimatorsEnabled()) {
             page.alpha = 0.65f
-            page.animate().alpha(1f).setDuration(140).start()
+            page.translationX = direction * page.width * 0.12f
+            page.animate().translationX(0f).alpha(1f).setDuration(180).start()
         }
     }
 
