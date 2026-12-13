@@ -147,7 +147,16 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 - [ ] Compilar Debug, Release e testes. Repetir Lint e executar os 25 testes instrumentados no Galaxy A06.
 - [ ] Em modo avião, comparar as seis referências com capturas reais. Rever alvos de toque, rotação, texto ampliado, TalkBack, contraste, temas, navegação por gestos e três botões, incluindo limites do deslize e regresso do menu Criar.
 - [ ] Esvaziar Activas, cancelar e repetir tarefas, experimentar diálogos e pesquisa, sair da escolha de cor sem aplicar e confirmar recuperação das abas após rotação. Validar pré-visualização nos dois temas.
-- [ ] Aguardar aprovação visual e autorização do titular antes do próximo PR.
+- [x] O titular comunicou que todos os testes passaram e autorizou encerrar E/F/G. PR #6 integrado na main em 03abe9b, preservando os dois ramos. A revisão visual seguinte é independente.
+
+### Fase 02-B — revisão do Início após a integração de E/F/G
+
+- F02-01 a F02-09 — reutilização da fundação Android, cartões de recentes, logo oficial, fundo, navegação, pesquisa e filtros. A grelha adapta-se à largura e à fonte. A pesquisa conserva filtros e apresentação. Ordenação por data, nome e tamanho numérico nos dois sentidos. Intervalo inclusivo com validação.
+- Os exemplos de Início e Ficheiros partilham a árvore temporária. Remover dos recentes preserva o resultado pesquisável, eliminar retira o exemplo após confirmação. Toque prolongado ou três pontos abre o menu. Pré-visualização ilustrativa, notificações locais fictícias e diálogos de demonstração. Nenhuma partilha real, permissão, persistência ou processamento.
+- [x] Linux — 41 testes JVM passaram com compilador Kotlin autónomo e JUnit. Verificação estática de 84 XML, matriz D/I/T/V e configuração nativa preservadas. Não equivale a uma compilação Android.
+- [ ] Gradle, Lint, instalação e 30 testes instrumentados. Wrapper sem bit executável em Linux. Com sh, distribuição Gradle 9.3.1 fora da cache e ligação à rede indisponível. Sem ADB, APKs ou medições desta revisão.
+- [ ] Galaxy A06 em modo avião — comparar lista, grelha, pesquisa com e sem resultados, filtros, calendário, estado vazio, menu, renomeação e tema escuro com 01, 02 e 06. Conferir pesquisa de “recibo”, 2 resultados, Hoje sem resultados, intervalo invertido, cancelamento e reposição. Rodar com pesquisa e pré-visualização abertas. Verificar fonte ampliada, teclado, gestos, três botões e TalkBack.
+- [ ] Obter validação visual explícita do titular. Funcionalidades reais e respectivos estados de implementação, teste e validação continuam pendentes.
 
 ## Requisitos funcionais — matriz A.2
 
