@@ -80,9 +80,9 @@ internal class CreateContent(
                 (this as TextView).textSize = 23f
                 setPadding(dp(14), dp(26), dp(14), dp(18))
             }
-            Creation.SCAN -> icon(R.drawable.home_scan, R.color.accent, 92)
+            Creation.SCAN -> picture(R.drawable.create_scan_art)
             Creation.BLANK -> picture(R.drawable.home_empty)
-            Creation.JOIN -> icon(R.drawable.home_stack, R.color.accent, 92)
+            Creation.JOIN -> picture(R.drawable.create_merge_art)
         }
         body.put(row().apply {
             gravity = Gravity.CENTER
@@ -272,7 +272,7 @@ internal class CreateContent(
     }
 
     private fun progress() {
-        body.put(picture(R.drawable.home_empty), gap = 24)
+        body.put(picture(R.drawable.create_merge_art), gap = 24)
         body.put(centered(str(R.string.join_preparing), true), gap = 18)
         body.put(centered(str(R.string.join_count, selected.size)), gap = 8)
         meter = ProgressBar(host, null, android.R.attr.progressBarStyleHorizontal)
