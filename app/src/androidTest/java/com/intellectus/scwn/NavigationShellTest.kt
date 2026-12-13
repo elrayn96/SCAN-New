@@ -4,6 +4,8 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.swipeLeft
+import androidx.test.espresso.action.ViewActions.swipeRight
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
@@ -77,6 +79,20 @@ class NavigationShellTest {
             checkTab(R.id.tab_activity)
             scenario.recreate()
             checkTab(R.id.tab_activity)
+        }
+    }
+
+    @Test
+    fun swipesSkipCreateAndStopAtBothEnds() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            for (index in listOf(1, 2, 3, 3)) {
+                onView(withId(R.id.page)).perform(swipeLeft())
+                checkTab(tabs[index].first)
+            }
+            for (index in listOf(2, 1, 0, 0)) {
+                onView(withId(R.id.page)).perform(swipeRight())
+                checkTab(tabs[index].first)
+            }
         }
     }
 }
