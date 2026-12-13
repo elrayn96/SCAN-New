@@ -11,4 +11,7 @@
     <color name="image_icon">#008C88</color>
     <color name="pdf_icon">#DA142B</color>
     <color name="merge_icon">#7144EF</color>
+    <color name="canvas_light">#F8FAFF</color>
+    <color name="canvas_violet">#C6BFFF</color>
+    <color name="canvas_blue">#BBD9FF</color>
 </resources>
