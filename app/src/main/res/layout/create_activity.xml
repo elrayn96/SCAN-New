@@ -3,6 +3,7 @@
     android:background="@drawable/bg_canvas"
     android:layout_width="match_parent" android:layout_height="match_parent">
     <LinearLayout android:id="@+id/creation_header"
+        android:orientation="horizontal"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:gravity="center_vertical" android:paddingHorizontal="8dp" />
     <ScrollView android:id="@+id/creation_scroll"
