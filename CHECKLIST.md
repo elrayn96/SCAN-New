@@ -115,6 +115,13 @@ No Galaxy A06 SM-A065F com Android 16, o APK Debug foi instalado offline em 27 s
 - [ ] Testar Documentos → Recibos → Arquivo, regressar pelo caminho, comparar modos e testar selecção prolongada, rotação, cancelamento, cópia, movimentação e eliminação de exemplos. Confirmar Voltar e os gestos em ambas as direcções.
 - [ ] Repetir com modo avião, texto ampliado, tema nocturno, TalkBack e ecrã horizontal. Solicitar validação visual antes de avançar para Criar.
 
+#### Etapa C — revisão da altura dos cartões
+
+- Em `568317a`, o titular instalou o Debug no Galaxy A06 em 33 s. Passaram 13/14 testes instrumentados. Em `gridAndListKeepTheFolder`, o título Contratos foi medido com 292 × 0 px na grelha. O aviso CXX5304 voltou a surgir.
+- A linha mede primeiro os cartões pelo conteúdo e só depois iguala as alturas. O teste original mantém a verificação de visibilidade e abrange também a segunda coluna, a última linha e o regresso à lista. Novo teste de medição de cartões com textos de alturas distintas.
+- Revisão Linux — 20 testes JVM aprovados e 59 XML analisados. Gradle sem distribuição local e sem acesso à rede para a obter.
+- [ ] Repetir os 15 testes instrumentados no Galaxy A06 e confirmar títulos, metadados e alinhamento na grelha de Ficheiros e nos Recentes do Início.
+
 ## Requisitos funcionais — matriz A.2
 
 Todos os estados D/I/T/V começam sem registo de validação neste checklist. Consultar as fichas originais para evidências e propostas.

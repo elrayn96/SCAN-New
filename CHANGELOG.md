@@ -54,6 +54,8 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Fixed
 
+- Medição dos cartões de Ficheiros e Início pelo conteúdo antes de igualar alturas, para evitar títulos com altura nula na grelha.
+
 - Realce de toque e foco restrito ao ícone arredondado na barra inferior. Testes de pesquisa e de regresso do painel Criar ajustados após a segunda execução no Galaxy A06.
 
 - Ajuste do espaço antes de Recentes, alinhamento dos cartões da grelha e correcção do recorte das sombras dos cartões e da barra inferior.
@@ -101,7 +103,7 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Known Issues
 
-- Etapa C ainda por compilar e validar no Galaxy A06. Os exemplos do Início e do explorador são independentes. O estado dos exemplos é temporário.
+- Etapa C instalada no Galaxy A06 com 13/14 testes instrumentados aprovados antes da revisão da grelha. Revalidação pendente. Os exemplos do Início e do explorador são independentes. O estado dos exemplos é temporário.
 
 - A validação da etapa A no telefone foi parcial. O Wrapper encontrou a rede indisponível ao tentar obter o Gradle 9.3.1 ausente da cache Linux. A fidelidade visual e o impacto no APK continuam por medir.
 
