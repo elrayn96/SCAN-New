@@ -21,7 +21,7 @@
         </LinearLayout>
         <TextView
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp" android:text="@string/create_hint"
+            android:id="@+id/create_hint" android:layout_marginBottom="4dp" android:text="@string/create_hint"
             android:textAppearance="@style/ScanBody" />
         <LinearLayout
             android:id="@+id/create_options"
