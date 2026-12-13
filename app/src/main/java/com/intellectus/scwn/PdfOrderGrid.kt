@@ -89,10 +89,10 @@ internal class PdfOrderGrid(
         val number = label("", 14, true, R.color.accent)
         fun arrow(direction: Int): View {
             val up = direction < 0
-            return tool(if (up) R.drawable.home_back else R.drawable.home_next,
+            return tool(if (up) R.drawable.join_up else R.drawable.join_down,
                 str(if (up) R.string.join_up else R.string.join_down, file.name)) {
                 relocate(file.id, flow.ordered.indexOf(file.id) + direction)
-            }.apply { rotation = 90f }
+            }
         }
         val up = arrow(-1)
         val down = arrow(1)
