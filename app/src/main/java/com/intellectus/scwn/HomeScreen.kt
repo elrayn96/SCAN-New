@@ -160,7 +160,7 @@ internal class HomeScreen(
         }
     }
 
-    private fun scanButton(full: Boolean) = row().card(R.drawable.bg_action).apply {
+    private fun scanButton(full: Boolean) = row().card(R.drawable.home_banner).apply {
         val white = android.R.color.white
         setPadding(dp(16), dp(14), dp(16), dp(14))
         put(icon(R.drawable.home_scan, white, if (full) 38 else 24))
@@ -175,7 +175,10 @@ internal class HomeScreen(
     }.tap { unavailable(R.string.scan_doc) }
 
     private fun empty() {
-        body.put(icon(R.drawable.home_doc, R.color.accent, 96).apply { rotation = 7f }, gap = 48)
+        body.put(android.widget.ImageView(context).apply {
+            setImageResource(R.drawable.home_empty)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, gap = 48)
         body.put(label(str(R.string.empty_title), 19, true).apply { gravity = Gravity.CENTER }, gap = 20)
         body.put(label(str(R.string.empty_note)).apply { gravity = Gravity.CENTER }, gap = 10)
         body.put(scanButton(false), gap = 28)
