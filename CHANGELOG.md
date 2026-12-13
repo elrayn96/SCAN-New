@@ -9,6 +9,13 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+### MVP experimental parcial
+
+- Lançador com biblioteca privada, pesquisa, favoritos, renomeação, reciclagem e restauro. Navegação na árvore autorizada, importação e criação de pastas. Leitor com zoom, regresso à página, marcador e partilha temporária.
+- Câmara traseira manual com permissão contextual, importação de imagens e PDFs, rascunho incremental, perspectiva, ajustes, miniaturas e reordenação. Cópias editáveis de PDFs rasterizadas apenas após confirmação.
+- Exportação de PDF, imagens e ZIP. Verificação de cópias externas por SHA-256. Um rascunho de cada vez. Sem OCR, redacção segura, cifragem, actualizações ou serviços remotos.
+- 62 testes JVM passaram. O Gradle 9.3.1 indisponível impediu a compilação e os testes Android. A validação física e visual continua pendente.
+
 ### Revisão do Início — fase 02-B
 
 - Após a integração do PR #6, o Início reutiliza os dados de demonstração e o menu de Ficheiros. Renomear, copiar, mover, marcar como favorito e eliminar actuam em memória. Remover dos recentes permite reposição pela pesquisa.
