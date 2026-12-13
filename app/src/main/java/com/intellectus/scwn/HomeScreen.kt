@@ -135,7 +135,7 @@ internal class HomeScreen(
                 Triple(R.string.join_docs, R.drawable.home_stack, R.color.merge_icon)
             )
             actions.chunked(if (compact) 2 else 4).forEach { group ->
-                body.put(row().apply {
+                body.put(cardRow().apply {
                     group.forEachIndexed { index, (name, image, tint) ->
                         put(column().card(R.drawable.bg_badge).apply {
                             setPadding(dp(4), dp(10), dp(4), dp(10))
@@ -154,7 +154,7 @@ internal class HomeScreen(
         }, gap = if (grid) 12 else 16)
         if (compact) body.put(link(R.string.see_all, seeAll))
         items.chunked(if (grid && !compact) 2 else 1).forEach { group ->
-            body.put(row().apply {
+            body.put(cardRow().apply {
                 group.forEachIndexed { i, item -> put(document(item, grid), 1f, i * 10) }
                 if (grid && !compact && group.size == 1) put(View(context), 1f, 10)
             }, gap = 8)

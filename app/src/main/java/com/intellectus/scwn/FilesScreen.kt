@@ -154,7 +154,7 @@ internal class FilesScreen(
         }
         val columns = if (model.mode == 1 && !compact) 2 else 1
         items.chunked(columns).forEach { group ->
-            body.put(row().apply {
+            body.put(cardRow().apply {
                 group.forEachIndexed { i, entry -> put(item(entry), 1f, i * 8) }
                 if (group.size < columns) put(View(host), 1f, 8)
             }, gap = if (model.mode == 1) 8 else 3)

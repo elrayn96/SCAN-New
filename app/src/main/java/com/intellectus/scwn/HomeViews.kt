@@ -23,6 +23,28 @@ internal open class HomeViews(val context: Context) {
         clipChildren = false
     }
 
+    // First let weighted cells wrap at their actual widths. Only then stretch
+    // shorter siblings, so a wrap-content row never depends on its own height.
+    fun cardRow(): LinearLayout = object : LinearLayout(context) {
+        init {
+            isBaselineAligned = false
+            clipChildren = false
+        }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            val available = (measuredHeight - paddingTop - paddingBottom).coerceAtLeast(0)
+            for (i in 0 until childCount) {
+                val cell = getChildAt(i)
+                if (cell.visibility == View.GONE || cell.measuredHeight >= available) continue
+                cell.measure(
+                    View.MeasureSpec.makeMeasureSpec(cell.measuredWidth, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(available, View.MeasureSpec.EXACTLY)
+                )
+            }
+        }
+    }
+
     fun column() = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         clipChildren = false
@@ -36,10 +58,6 @@ internal open class HomeViews(val context: Context) {
             else -> LinearLayout.LayoutParams.WRAP_CONTENT
         }
         addView(child, LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.WRAP_CONTENT, weight).apply {
-            // Match the tallest card when its neighbour wraps onto another line.
-            if (!vertical && child.background != null && weight > 0f) {
-                height = LinearLayout.LayoutParams.MATCH_PARENT
-            }
             if (vertical) topMargin = dp(gap) else marginStart = dp(gap)
         })
     }
