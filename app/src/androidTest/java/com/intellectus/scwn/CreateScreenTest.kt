@@ -87,11 +87,17 @@ class CreateScreenTest {
             next.check(matches(not(isEnabled())))
             onView(withText("Recibo.pdf")).perform(scrollTo(), click())
             next.check(matches(isEnabled())).perform(click())
+            onView(withContentDescription("Subir Documento 01.pdf")).check(matches(not(isEnabled())))
+            onView(withContentDescription("Subir Recibo.pdf")).check(matches(isEnabled()))
             onView(withContentDescription("Subir Recibo.pdf")).perform(scrollTo(), click())
             onView(withContentDescription("Subir Recibo.pdf")).check(matches(not(isEnabled())))
             onView(withContentDescription("Subir Documento 01.pdf")).check(matches(isEnabled()))
             scenario.recreate()
             onView(withContentDescription("Subir Recibo.pdf")).check(matches(not(isEnabled())))
+            onView(withContentDescription("Descer Documento 01.pdf")).check(matches(not(isEnabled())))
+            onView(withContentDescription("Descer Recibo.pdf")).perform(scrollTo(), click())
+            onView(withContentDescription("Descer Recibo.pdf")).check(matches(not(isEnabled())))
+            onView(withContentDescription("Subir Documento 01.pdf")).check(matches(not(isEnabled())))
             next.perform(click())
             onView(withId(R.id.creation_root)).perform(object : ViewAction {
                 override fun getDescription() = "Wait for the simulated result"
