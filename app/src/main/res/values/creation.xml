@@ -40,7 +40,7 @@
     <string name="join_manual">Manual</string>
     <string name="join_pick">Seleccionar ficheiros</string>
     <string name="join_sort">Ordenar documentos</string>
-    <string name="join_drag">Arrasta pela pega ou usa as setas para reordenar.</string>
+    <string name="join_drag">Mantém um PDF premido e arrasta ou usa as setas. Miniaturas ilustrativas.</string>
     <string name="join_up">Subir %s</string>
     <string name="join_down">Descer %s</string>
     <string name="join_handle">Reordenar %s</string>

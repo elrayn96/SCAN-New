@@ -24,6 +24,8 @@ internal class CreateFlow(val action: Creation, var name: String) : Serializable
         if (!selection.remove(id)) selection.add(id)
     }
 
+    fun moveDocument(id: Int, target: Int) = move(selection.indexOf(id), target)
+
     fun move(from: Int, to: Int): Boolean {
         if (step != CreateStep.ORDER || from !in selection.indices || to !in selection.indices) return false
         selection.add(to, selection.removeAt(from))

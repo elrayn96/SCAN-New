@@ -1,7 +1,5 @@
 package com.intellectus.scwn
 
-import android.content.ClipData
-import android.view.DragEvent
 import android.view.Gravity
 import android.view.View
 import android.widget.CheckBox
@@ -240,48 +238,7 @@ internal class CreateContent(
 
     private fun order() {
         body.put(centered(str(R.string.join_drag)), gap = 12)
-        val entries = selected
-        fun move(from: Int, to: Int) {
-            if (flow.move(from, to)) {
-                val y = scroll.scrollY
-                redraw()
-                scroll.post { scroll.scrollTo(0, y) }
-            }
-        }
-        entries.forEachIndexed { index, file ->
-            val card = column().card().apply { setPadding(dp(10)) }
-            val handle = tool(R.drawable.home_list, str(R.string.join_handle, file.name)) {
-                notice(str(R.string.join_drag))
-            }
-            handle.setOnLongClickListener {
-                it.startDragAndDrop(ClipData.newPlainText("position", index.toString()),
-                    View.DragShadowBuilder(card), index, 0)
-            }
-            card.put(row().apply {
-                put(symbol(Creation.PDF))
-                put(info(file), 1f, 8)
-                put(handle)
-            })
-            card.put(row().apply {
-                gravity = Gravity.END
-                put(tool(R.drawable.home_back, str(R.string.join_up, file.name)) {
-                    move(index, index - 1)
-                }.apply { rotation = 90f; isEnabled = index > 0; alpha = if (isEnabled) 1f else 0.3f })
-                put(tool(R.drawable.home_next, str(R.string.join_down, file.name)) {
-                    move(index, index + 1)
-                }.apply { rotation = 90f; isEnabled = index < entries.lastIndex; alpha = if (isEnabled) 1f else 0.3f })
-            })
-            card.setOnDragListener { view, event ->
-                val source = event.localState as? Int ?: return@setOnDragListener false
-                when (event.action) {
-                    DragEvent.ACTION_DRAG_ENTERED -> view.alpha = 0.65f
-                    DragEvent.ACTION_DRAG_EXITED, DragEvent.ACTION_DRAG_ENDED -> view.alpha = 1f
-                    DragEvent.ACTION_DROP -> view.post { move(source, index) }
-                }
-                true
-            }
-            body.put(card, gap = 10)
-        }
+        body.put(PdfOrderGrid(host, flow, scroll, selected), gap = 12)
         button(R.string.join_docs, ::next)
     }
 
