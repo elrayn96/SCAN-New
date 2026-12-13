@@ -11,6 +11,10 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Added
 
+- Etapa B — Início demonstrativo com atalhos, recentes em lista ou grelha, menu por documento, ilustração de estado vazio e reposição de exemplos.
+- Pesquisa local nos exemplos com filtros por tipo, datas e ordenação. As alterações de filtros ficam em edição até serem aplicadas.
+- Cinco testes unitários de pesquisa e filtros e três testes instrumentados do Início.
+
 - Fase 02, etapa A — paletas diurna e nocturna, tipografia nativa, superfícies reutilizáveis e ícones vectoriais.
 - Janela de arranque nativa com o ícone oficial, sem espera artificial.
 - Barra flutuante com Início, Ficheiros, Actividade e Definições e botão central para o painel provisório Criar. A navegação conserva a aba e posições de leitura no estado da actividade.
@@ -30,6 +34,8 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 - Logótipo oficial no README e recursos adaptativos normal, circular e monocromático em cinco densidades.
 
 ### Changed
+
+- O Início substitui o destino provisório da etapa A. Ficheiros, Criar, Actividade e Definições permanecem provisórios.
 
 - Substituição do ecrã inicial de exemplo por destinos provisórios sem acesso a documentos ou serviços.
 
@@ -78,6 +84,8 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 - Adopção de um sistema de acompanhamento de documentação, implementação, testes e validação.
 
 ### Known Issues
+
+- Etapa B sem validação Android ou comparação de capturas com a referência 01. O estado dos exemplos é temporário.
 
 - Etapa A por compilar e validar no telefone. O Wrapper encontrou a rede indisponível ao tentar obter o Gradle 9.3.1 ausente da cache Linux. A fidelidade visual e o impacto no APK continuam por medir.
 
