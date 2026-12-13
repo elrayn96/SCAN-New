@@ -8,5 +8,5 @@
     <string name="close">Fechar</string>
     <string name="demo">Demonstração</string>
     <string name="placeholder">Ecrã provisório. Apenas a navegação está disponível.</string>
-    <string name="create_hint">Painel provisório. As opções de criação ainda não estão disponíveis.</string>
+    <string name="create_hint">Demonstração · escolhe uma opção</string>
 </resources>

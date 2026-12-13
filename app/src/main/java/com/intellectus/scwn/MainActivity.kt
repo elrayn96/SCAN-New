@@ -22,6 +22,7 @@ private enum class Tab(val viewId: Int, val label: Int, val icon: Int) {
 
 class MainActivity : AppCompatActivity() {
     private lateinit var homeScreen: HomeScreen
+    private lateinit var filesModel: DemoFiles
     private lateinit var explorer: FilesScreen
     private var current = Tab.HOME
     private lateinit var pager: TabPage
@@ -52,8 +53,8 @@ class MainActivity : AppCompatActivity() {
         }
         pager = findViewById(R.id.page)
         @Suppress("DEPRECATION")
-        val files = savedInstanceState?.getSerializable("files") as? DemoFiles ?: DemoFiles()
-        explorer = FilesScreen(this, files) { selecting ->
+        filesModel = savedInstanceState?.getSerializable("files") as? DemoFiles ?: DemoFiles()
+        explorer = FilesScreen(this, filesModel) { selecting ->
             findViewById<View>(R.id.files_actions).isVisible = selecting
             if (current == Tab.FILES || selecting) {
                 findViewById<View>(R.id.dock_holder).isVisible = !selecting
@@ -89,10 +90,7 @@ class MainActivity : AppCompatActivity() {
             labels.forEach { it.isVisible = fit }
         }
         findViewById<View>(R.id.create).apply { clipToOutline = true }.setOnClickListener {
-            val manager = supportFragmentManager
-            if (!manager.isStateSaved && manager.findFragmentByTag("create") == null) {
-                CreateSheet().showNow(manager, "create")
-            }
+            showCreateMenu()
         }
         savedInstanceState?.getIntArray("pageOffsets")?.forEachIndexed { i, y ->
             val page = pager.getChildAt(i) as? ScrollView
@@ -100,6 +98,18 @@ class MainActivity : AppCompatActivity() {
         }
         val restored = savedInstanceState?.getString("tab")
         select(Tab.entries.firstOrNull { it.name == restored } ?: Tab.HOME, initial = true)
+    }
+
+    internal fun showCreateMenu() {
+        val manager = supportFragmentManager
+        if (!manager.isStateSaved && manager.findFragmentByTag("create") == null) {
+            CreateSheet().showNow(manager, "create")
+        }
+    }
+
+    internal fun openCreation(action: Creation) {
+        val examples = if (action == Creation.JOIN) filesModel.pdfExamples() else emptyList()
+        startActivity(CreateActivity.intent(this, action, examples))
     }
 
     private fun select(tab: Tab, initial: Boolean = false) {

@@ -8,7 +8,6 @@ import android.widget.ScrollView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -21,7 +20,7 @@ import java.util.Locale
 private enum class Screen { HOME, SEARCH, FILTERS }
 
 internal class HomeScreen(
-    private val host: AppCompatActivity, state: Bundle?, private val seeAll: () -> Unit
+    private val host: MainActivity, state: Bundle?, private val seeAll: () -> Unit
 ) : HomeViews(host) {
     private val page = host.findViewById<ScrollView>(R.id.home_scroll)
     private val body = host.findViewById<LinearLayout>(R.id.home_body)
@@ -141,7 +140,7 @@ internal class HomeScreen(
                             setPadding(dp(4), dp(10), dp(4), dp(10))
                             put(icon(image, tint, 26))
                             put(label(str(name), 12, true).apply { gravity = Gravity.CENTER }, gap = 4)
-                        }.tap { unavailable(name) }, 1f, if (index == 0) 0 else 6)
+                        }.tap { host.openCreation(Creation.entries.first { it.title == name }) }, 1f, if (index == 0) 0 else 6)
                     }
                 }, gap = 10)
             }
@@ -173,7 +172,7 @@ internal class HomeScreen(
             setBackgroundResource(R.drawable.bg_badge)
             setPadding(dp(5))
         }, gap = 6)
-    }.tap { unavailable(R.string.scan_doc) }
+    }.tap { host.openCreation(Creation.SCAN) }
 
     private fun empty() {
         body.put(android.widget.ImageView(context).apply {
@@ -185,7 +184,7 @@ internal class HomeScreen(
         body.put(scanButton(false), gap = 28)
         body.put(label(str(R.string.import_files), 16, true).card().apply {
             gravity = Gravity.CENTER
-        }.tap { unavailable(R.string.import_files) }, gap = 12)
+        }.tap { host.showCreateMenu() }, gap = 12)
         body.put(link(R.string.restore_samples) {
             previewEmpty = false
             removed.clear()
