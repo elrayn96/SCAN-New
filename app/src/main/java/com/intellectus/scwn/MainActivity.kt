@@ -66,6 +66,7 @@ class MainActivity : AppCompatActivity() {
             select(Tab.FILES)
         }
         explorer.onLibraryRendered = homeScreen::refreshLibrary
+        if (filesModel.selected.isNotEmpty()) findViewById<View>(R.id.dock_holder).isVisible = false
         pager.addView(explorer.page)
         @Suppress("DEPRECATION")
         panels = savedInstanceState?.getSerializable("panels") as? InterfaceState ?: InterfaceState()

@@ -38,6 +38,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
     private val periods = resources.getStringArray(R.array.date_labels)
     private val orders = resources.getStringArray(R.array.sort_labels)
     private val kinds = resources.getStringArray(R.array.kind_labels)
+    private var requestRange = false
     private var query = state?.getString("query").orEmpty()
     private var applied = state?.getBundle("applied")?.filterState() ?: RecentFilter()
     private var draft = state?.getBundle("draft")?.filterState() ?: applied
@@ -53,7 +54,8 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
     private fun selector(title: Int, values: Array<String>, index: Int, select: (Int) -> Unit) =
         row().card().apply {
             setPadding(dp(12), 0, dp(12), 0)
-            put(label(values[index]), 1f)
+            put(icon(if (title == R.string.period) R.drawable.home_calendar else R.drawable.files_sort))
+            put(label(values[index]), 1f, 10)
             put(icon(R.drawable.home_down))
         }.tap {
             AlertDialog.Builder(context).setTitle(title)
@@ -126,6 +128,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
             controls.put(selector(R.string.period, periods, applied.period) {
                 if (it == 4) {
                     draft = applied.copy(period = 4)
+                    requestRange = true
                     openFilters()
                 } else {
                     applied = applied.copy(period = it)
@@ -170,6 +173,10 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
                 rebuild()
                 if (index == 0) chooseDate(1)
             }, date.year, date.monthValue - 1, date.dayOfMonth).show()
+        }
+        if (requestRange) {
+            requestRange = false
+            chooseDate(0)
         }
         val group = RadioGroup(context)
         periods.forEachIndexed { index, name ->

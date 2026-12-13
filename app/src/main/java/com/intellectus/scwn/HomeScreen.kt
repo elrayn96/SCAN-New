@@ -172,6 +172,7 @@ internal class HomeScreen(
                 body.put(cardRow().apply {
                     group.forEachIndexed { index, (name, image, tint) ->
                         put(column().card(R.drawable.bg_badge).apply {
+                            elevation = 0f
                             setPadding(dp(4), dp(10), dp(4), dp(10))
                             put(icon(image, tint, 26))
                             put(label(str(name), 12, true).apply { gravity = Gravity.CENTER }, gap = 4)
@@ -235,8 +236,10 @@ internal class HomeScreen(
         body.put(label(str(R.string.empty_title), 19, true).apply { gravity = Gravity.CENTER }, gap = 20)
         body.put(label(str(R.string.empty_note)).apply { gravity = Gravity.CENTER }, gap = 10)
         body.put(scanButton(false), gap = 28)
-        body.put(label(str(R.string.import_files), 16, true).card().apply {
+        body.put(row().card().apply {
             gravity = Gravity.CENTER
+            put(icon(R.drawable.ic_files))
+            put(label(str(R.string.import_files), 16, true), gap = 10)
         }.tap { host.showCreateMenu() }, gap = 12)
         if (previewEmpty) body.put(link(R.string.restore_samples) {
             previewEmpty = false
@@ -276,9 +279,14 @@ internal class HomeScreen(
                 ellipsize = android.text.TextUtils.TruncateAt.END
             })
             if (item.favourite) put(label(str(R.string.files_star), 12, true, R.color.accent))
-            put(label(summary(item), 13, color = R.color.muted), gap = 4)
+            val metadata = if (tile) {
+                resources.getQuantityString(R.plurals.page_count, item.pages, item.pages) +
+                    "\n" + sizeLabel(item.kb)
+            } else summary(item)
+            put(label(metadata, 13, color = R.color.muted), gap = 4)
         }
         return (if (tile) column() else row()).card().apply {
+            elevation = 0f
             setPadding(dp(10), dp(8), 0, dp(8))
             if (tile) {
                 put(row().apply { put(mark); put(View(context), 1f); put(more) })
