@@ -71,4 +71,7 @@
     <string name="usage">Captura ou importa páginas. Cada nova página é acrescentada ao rascunho. Desliza as filas de comandos para editar e ordenar. Gera o PDF, guarda uma cópia externa e limpa o rascunho antes de iniciar outro documento.</string>
     <string name="unsupported_mvp">Versão experimental em português. Sem OCR, captura automática, cifragem, autenticação, edição estrutural de PDFs ou serviços online. A pasta externa recebe cópias independentes.</string>
     <string-array name="live_colours"><item>Azul</item><item>Verde</item><item>Violeta</item><item>Vermelho</item></string-array>
+    <string name="export_images">Exportar imagens ou ZIP</string>
+    <string name="images_written">Exportação verificada no destino escolhido.</string>
+    <string-array name="image_outputs"><item>Página actual · JPEG</item><item>Página actual · PNG</item><item>Página actual · WebP</item><item>Todas · JPEG em ZIP</item><item>Todas · PNG em ZIP</item><item>Todas · WebP em ZIP</item></string-array>
 </resources>

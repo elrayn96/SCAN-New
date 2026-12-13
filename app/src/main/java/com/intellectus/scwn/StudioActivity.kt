@@ -17,6 +17,33 @@ internal class StudioActivity : StudioBase() {
     private val pages get() = history.pages
     private var generation = 0
     private var mode = ""
+    private var imageChoice = 0
+    private val imagePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val uri = result.data?.data
+        if (result.resultCode == RESULT_OK && uri != null) {
+            val repo = store
+            val index = current
+            val archive = imageChoice >= 3
+            val format = ImageOutput.entries[imageChoice % 3]
+            val edge = OutputOptions(0,0,prefs.getInt("quality",2),0,false).edge
+            job(R.string.export_images, { stop ->
+                val saved = repo.load()
+                repo.saveImages(uri,if (archive) saved else listOf(saved[index]),format,archive,edge,stop)
+            }) { notice(R.string.images_written) }
+        }
+    }
+
+    private fun exportImages() {
+        AlertDialog.Builder(this).setTitle(R.string.export_images).setItems(R.array.image_outputs) { _, i ->
+            imageChoice = i
+            val format = ImageOutput.entries[i%3]
+            val mime = if (i>=3) "application/zip" else format.mime
+            val ext = if (i>=3) "zip" else format.extension
+            val target = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(mime).putExtra(Intent.EXTRA_TITLE,"SCAN-${System.currentTimeMillis()}.$ext")
+            try { imagePicker.launch(target) } catch (_: Exception) { notice(R.string.no_handler) }
+        }.show()
+    }
     private val camera = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == RESULT_OK) reload(true)
     }
@@ -28,6 +55,7 @@ internal class StudioActivity : StudioBase() {
         super.onCreate(savedInstanceState)
         setup()
         mode = savedInstanceState?.getString("mode") ?: intent.getStringExtra("mode").orEmpty()
+        imageChoice = savedInstanceState?.getInt("imageChoice") ?: 0
         current = savedInstanceState?.getInt("page") ?: 0
         reload(false, savedInstanceState == null)
     }
@@ -209,6 +237,7 @@ internal class StudioActivity : StudioBase() {
                 })
             body.put(primary(R.string.make_pdf) { exportDialog(pages) },gap = 14)
             body.put(link(R.string.extract_page) { exportDialog(listOf(item)) })
+            body.put(link(R.string.export_images) { exportImages() })
             body.put(link(R.string.clear_draft) {
                 confirm(R.string.clear_draft,str(R.string.clear_warning)) {
                     history.change(emptyList()); checkpoint()
@@ -306,6 +335,7 @@ internal class StudioActivity : StudioBase() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("imageChoice",imageChoice)
         outState.putInt("page",current)
         outState.putString("mode",mode)
         super.onSaveInstanceState(outState)

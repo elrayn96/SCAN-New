@@ -138,6 +138,21 @@ internal class DocumentStore(context: Context) {
         prefs.edit().putString("tree", tree.toString()).apply()
     }
 
+    fun saveImages(uri: Uri, pages: List<ScanPage>, format: ImageOutput, archive: Boolean,
+                   edge: Int, stop: () -> Boolean) {
+        require(uri.scheme == "content" && uri.authority != app.packageName + ".share")
+        val temp = source(uniqueId())
+        try {
+            temp.outputStream().use { PageEngine(this).writeImages(pages, format, archive, it, edge, stop) }
+            check(temp.length() > 0)
+            val expected = temp.inputStream().use { input ->
+                requireNotNull(resolver.openOutputStream(uri,"wt")).use { input.transfer(it,stop) }
+            }
+            val actual = requireNotNull(resolver.openInputStream(uri)).use { it.transfer(null,stop) }
+            check(actual.contentEquals(expected))
+        } finally { temp.delete() }
+    }
+
     fun publish(doc: StoredPdf, cancelled: () -> Boolean): String {
         val tree = Uri.parse(requireNotNull(prefs.getString("tree", null)))
         val parent = Docs.getTreeDocumentId(tree)
