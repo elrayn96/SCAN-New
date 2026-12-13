@@ -35,9 +35,8 @@ internal class DemoFiles : Serializable {
         val receipts = add(docs, "Recibos")
         val archive = add(receipts, "Arquivo")
         val parents = listOf(forms, receipts, docs, contracts, archive, personal, study)
-        val sizes = listOf(1200L, 240L, 3400L, 1900L, 560L, 820L, 8L)
         samples.forEachIndexed { i, sample ->
-            add(parents[i], sample.name, sample.kind, sizes[i], sample.pages, sample.daysAgo)
+            add(parents[i], sample.name, sample.kind, sample.kb, sample.pages, sample.daysAgo)
         }
         add(docs, "Relatório.pdf", FileKind.PDF, 6700, 15, 10)
         add(work, "Projecto.pdf", FileKind.PDF, 940, 4, 21)

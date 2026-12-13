@@ -191,7 +191,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
         body.put(label(str(R.string.apply_filters), 16, true, android.R.color.white).apply {
             gravity = Gravity.CENTER
         }.card(R.drawable.bg_action).tap {
-            if (draft.period == 4 && draft.start > draft.end) {
+            if (!draft.valid) {
                 Toast.makeText(context, R.string.invalid_range, Toast.LENGTH_SHORT).show()
             } else {
                 applied = draft

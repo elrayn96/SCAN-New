@@ -192,6 +192,9 @@ internal class HomeScreen(
         }, gap = 12)
     }
 
+    private fun sizeLabel(kb: Long) = if (kb < 1000) str(R.string.files_kb, kb)
+        else str(R.string.files_mb, kb / 1000.0)
+
     private fun summary(item: Sample): String {
         val date = when (item.daysAgo) {
             0L -> str(R.string.today)
@@ -200,7 +203,7 @@ internal class HomeScreen(
                 .format(DateTimeFormatter.ofPattern("dd MMM", Locale.forLanguageTag("pt-MZ")))
         }
         return str(R.string.summary_doc,
-            resources.getQuantityString(R.plurals.page_count, item.pages, item.pages), item.size, date)
+            resources.getQuantityString(R.plurals.page_count, item.pages, item.pages), sizeLabel(item.kb), date)
     }
 
     private fun document(item: Sample, tile: Boolean): View {
