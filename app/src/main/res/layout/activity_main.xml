@@ -55,7 +55,7 @@
             android:id="@+id/create"
             android:layout_width="52dp" android:layout_height="52dp"
             android:layout_gravity="center_horizontal" android:background="@drawable/bg_action"
-            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:clipToOutline="true" android:foreground="?attr/selectableItemBackgroundBorderless"
             android:elevation="8dp" android:contentDescription="@string/create"
             android:src="@drawable/ic_create" />
     </FrameLayout>
