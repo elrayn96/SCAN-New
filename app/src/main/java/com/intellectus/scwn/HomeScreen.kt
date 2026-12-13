@@ -150,7 +150,7 @@ internal class HomeScreen(
             put(label(str(R.string.recents), 19, true), 1f)
             if (!compact) put(link(R.string.see_all, seeAll))
             put(tool(R.drawable.home_list, str(R.string.list_mode), !grid) { grid = false; render() })
-            put(tool(R.drawable.home_grid, str(R.string.grid_mode), grid) { grid = true; render() })
+            put(tool(R.drawable.home_grid, str(R.string.grid_mode), grid) { grid = true; render() }.apply { id = R.id.home_grid_toggle })
         }, gap = if (grid) 12 else 16)
         if (compact) body.put(link(R.string.see_all, seeAll))
         items.chunked(if (grid && !compact) 2 else 1).forEach { group ->

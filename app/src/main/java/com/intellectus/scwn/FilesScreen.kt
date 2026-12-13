@@ -145,8 +145,8 @@ internal class FilesScreen(
                 put(label(orders[order], 14, true), 1f)
                 put(icon(R.drawable.files_sort, size = 18))
             }.tap { sortMenu() }, 1f)
-            put(tool(R.drawable.home_list, views[0], model.mode == 0) { viewMode(0) })
-            put(tool(R.drawable.home_grid, views[1], model.mode == 1) { viewMode(1) })
+            put(tool(R.drawable.home_list, views[0], model.mode == 0) { viewMode(0) }.apply { id = R.id.files_list })
+            put(tool(R.drawable.home_grid, views[1], model.mode == 1) { viewMode(1) }.apply { id = R.id.files_grid })
         }, gap = 8)
         if (items.isEmpty()) {
             val empty = folder != 0 && model.query.isEmpty() && !model.favouritesOnly
@@ -350,7 +350,7 @@ internal class FilesScreen(
         val dialog = AlertDialog.Builder(host).setTitle(title)
             .setView(column().apply { setPadding(dp(16)); put(field) })
             .setNegativeButton(R.string.files_cancel, null).setPositiveButton(positive, null).show()
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             if (accept(field.text.toString())) dialog.dismiss()
             else field.error = str(R.string.files_invalid)
         }
