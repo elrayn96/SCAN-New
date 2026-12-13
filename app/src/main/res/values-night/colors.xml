@@ -11,4 +11,6 @@
     <color name="canvas_light">#131F33</color>
     <color name="canvas_violet">#393762</color>
     <color name="canvas_blue">#214678</color>
+    <color name="create_glass">#EF101827</color>
+    <color name="create_tile_fill">#DC26354B</color>
 </resources>

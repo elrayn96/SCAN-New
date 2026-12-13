@@ -55,12 +55,13 @@ internal open class CreateViews(context: Context) : HomeViews(context) {
         Creation.JOIN -> icon(R.drawable.home_stack, R.color.accent, 36)
     }
 
-    fun menuItem(kind: Creation, action: () -> Unit): LinearLayout = row().card().apply {
-        setPadding(dp(12))
+    fun menuItem(kind: Creation, action: () -> Unit): LinearLayout = row().card(R.drawable.create_tile).apply {
+        elevation = 0f
+        setPadding(dp(12), dp(8), dp(12), dp(8))
         put(symbol(kind))
         put(column().apply {
             put(label(str(kind.title), 16, true))
-            put(label(str(kind.hint), 13, color = R.color.muted), gap = 3)
+            put(label(str(kind.hint), 13, color = R.color.muted), gap = 1)
         }, 1f, 12)
     }.tap(action)
 }
