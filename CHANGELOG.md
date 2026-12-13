@@ -37,6 +37,9 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Changed
 
+- Durante o arrasto horizontal, o conteúdo da aba vizinha acompanha o dedo e cada aba mantém a posição de leitura. A distância e a velocidade determinam a conclusão ou o regresso. Nos extremos existe resistência sem passagem cíclica. A barra e o fundo permanecem fixos.
+- Testes de navegação com início do gesto afastado das margens, verificação das duas páginas a meio do arrasto e confirmação do regresso após cancelamento.
+
 - O Início substitui o destino provisório da etapa A. Ficheiros, Criar, Actividade e Definições permanecem provisórios.
 
 - Substituição do ecrã inicial de exemplo por destinos provisórios sem acesso a documentos ou serviços.

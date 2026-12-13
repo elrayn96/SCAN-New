@@ -95,6 +95,13 @@ O titular aceitou a etapa A com ressalvas visuais e autorizou o avanço. O PR #2
 - Dez testes JVM aprovados, incluindo quatro de gestos. Análise local de 48 XML. O Wrapper continua sem acesso à distribuição Gradle.
 - [ ] No telefone, executar os dez testes instrumentados, confirmar a pesquisa, Voltar após recriação, os limites do gesto, a deslocação vertical, o fundo nos dois temas e o realce sem rectângulos.
 
+#### Transição interactiva — revisão de F01-12
+
+- O titular instalou o Debug anterior em 36 s no SM-A065F. Passaram 7/10 testes. Duas verificações do Início não encontraram uma actividade retomada. No teste de deslize, o Início permaneceu seleccionado. A causa exacta continua por confirmar. O aviso CXX5304 persiste.
+- O arrasto agora revela a aba adjacente em tempo real. O gesto normal requer 28% da largura, com mínimo de 56 dp. Um movimento rápido a partir de 800 dp/s pode completar ou cancelar a troca. Nos extremos, a deslocação fica abaixo de 6% e regressa sem mudar de aba. Estes parâmetros são escolhas de implementação sujeitas à avaliação no telefone.
+- Linux — 13 testes JVM aprovados e 49 XML analisados. Sem compilação Android, Lint ou testes instrumentados por indisponibilidade da distribuição Gradle.
+- [ ] Executar os 11 testes instrumentados no Galaxy A06. Confirmar meio deslize, inversão, cancelamento, limites, deslocação vertical independente, retorno à pesquisa e ausência de activação acidental de cartões. Repetir com animações desactivadas.
+
 ## Requisitos funcionais — matriz A.2
 
 Todos os estados D/I/T/V começam sem registo de validação neste checklist. Consultar as fichas originais para evidências e propostas.
