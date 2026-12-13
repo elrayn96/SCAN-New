@@ -12,6 +12,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SCANNew">
         <activity
+            android:name=".CreateActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".MainActivity"
             android:theme="@style/Theme.SCANNew.Start"
             android:exported="true"

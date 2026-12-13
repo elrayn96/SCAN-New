@@ -11,6 +11,11 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Added
 
+- Etapa D — orientação horizontal explícita do cabeçalho de criação para corrigir o erro Orientation do Lint.
+- Etapa D — setas verticais de ordenação com áreas de toque sem rotação e teste dos dois sentidos.
+- Etapa D — painel Criar translúcido com expansão e cinco cartões. Scanear abre o visor simulado. Formato e cinco tamanhos de PDF na exportação demonstrativa.
+- Selecção de PDFs fictícios, grelha com miniaturas ilustrativas, arrasto animado e setas por identificador, progresso cancelável e resultado demonstrativo. Nove testes JVM e cinco testes instrumentados adicionais.
+
 - Etapa C — explorador de exemplos em memória, com caminhos navegáveis, vistas de lista, grelha e detalhes, pesquisa por nome, ordenação, favoritos e propriedades.
 - Selecção múltipla e simulações de criação de pasta, renomeação, cópia, movimentação e eliminação com confirmação. Sete testes JVM e três testes instrumentados adicionais.
 
@@ -22,7 +27,7 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 - Fase 02, etapa A — paletas diurna e nocturna, tipografia nativa, superfícies reutilizáveis e ícones vectoriais.
 - Janela de arranque nativa com o ícone oficial, sem espera artificial.
-- Barra flutuante com Início, Ficheiros, Actividade e Definições e botão central para o painel provisório Criar. A navegação conserva a aba e posições de leitura no estado da actividade.
+- Barra flutuante com Início, Ficheiros, Actividade e Definições e botão central para o painel Criar. A navegação conserva a aba e posições de leitura no estado da actividade.
 - Testes instrumentados de selecção, regresso, fecho do painel e recriação, ainda por executar.
 
 - Criação do repositório privado SCAN-New.
@@ -40,13 +45,16 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Changed
 
+- Os atalhos do Início abrem os mesmos percursos de Criar. O selector reflecte os exemplos disponíveis no explorador ao iniciar a junção.
+- Etapa C integrada pelo PR #4 após aprovação dos 15 testes instrumentados no Galaxy A06.
+
 - Ver todos abre os Recentes do explorador demonstrativo. Voltar sai primeiro da selecção e permite subir na hierarquia antes do regresso ao Início.
 - O titular confirmou 11/11 testes instrumentados da etapa B no Galaxy A06, com compilação Debug e execução conjunta de Lint e testes unitários bem-sucedidas.
 
 - Durante o arrasto horizontal, o conteúdo da aba vizinha acompanha o dedo e cada aba mantém a posição de leitura. A distância e a velocidade determinam a conclusão ou o regresso. Nos extremos existe resistência sem passagem cíclica. A barra e o fundo permanecem fixos.
 - Testes de navegação com início do gesto afastado das margens, verificação das duas páginas a meio do arrasto e confirmação do regresso após cancelamento.
 
-- O Início substitui o destino provisório da etapa A. Criar, Actividade e Definições permanecem provisórios.
+- O Início substitui o destino provisório da etapa A. Actividade e Definições permanecem provisórios.
 
 - Substituição do ecrã inicial de exemplo por destinos provisórios sem acesso a documentos ou serviços.
 
@@ -103,7 +111,7 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Known Issues
 
-- Etapa C instalada no Galaxy A06 com 13/14 testes instrumentados aprovados antes da revisão da grelha. Revalidação pendente. Os exemplos do Início e do explorador são independentes. O estado dos exemplos é temporário.
+- Etapa D por compilar e validar no Galaxy A06. Os exemplos do Início e do explorador são independentes. O estado dos exemplos é temporário.
 
 - A validação da etapa A no telefone foi parcial. O Wrapper encontrou a rede indisponível ao tentar obter o Gradle 9.3.1 ausente da cache Linux. A fidelidade visual e o impacto no APK continuam por medir.
 

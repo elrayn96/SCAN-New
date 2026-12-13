@@ -1,0 +1,75 @@
+<resources>
+    <string name="create_title">Criar documento</string>
+    <string name="create_scan_hint">Abrir a câmara</string>
+    <string name="create_images_hint">Converter imagens em PDF</string>
+    <string name="create_pdf_hint">Adicionar PDFs existentes</string>
+    <string name="create_blank_hint">Criar um novo documento</string>
+    <string name="create_join_hint">Unir vários PDFs num só</string>
+    <string name="create_scan">Scanear</string>
+    <string name="create_demo">Demonstração · sem acesso aos teus ficheiros</string>
+    <string name="scan_guidance">Posiciona o documento na câmara traseira e captura com qualidade.</string>
+    <string name="scan_mode">Modo de captura</string>
+    <string name="scan_size">Tamanho do PDF</string>
+    <string name="scan_format">Formato</string>
+    <string name="scan_original">Filtro inicial · Original</string>
+    <string name="scan_start">Simular captura</string>
+    <string name="images_title">Selecciona imagens</string>
+    <string name="images_note">Escolhe uma ou mais imagens da galeria para converter em PDF.</string>
+    <string name="images_start">Escolher imagens</string>
+    <string name="pdf_title">Selecciona PDFs</string>
+    <string name="pdf_note">Escolhe um ou mais ficheiros PDF para adicionar à aplicação.</string>
+    <string name="pdf_start">Explorar ficheiros</string>
+    <string name="import_tips">Dicas</string>
+    <string name="images_tips">Formatos previstos: JPEG, PNG e WebP. HEIC depende do dispositivo. Podes seleccionar várias imagens.</string>
+    <string name="pdf_tips">Podes importar vários PDFs. Para unir as páginas num único PDF, usa Juntar documentos.</string>
+    <string name="blank_title">Novo documento</string>
+    <string name="blank_note">Prepara um PDF em branco para anotações ou edição posterior.</string>
+    <string name="blank_name">Nome do documento</string>
+    <string name="blank_default">Documento sem título</string>
+    <string name="blank_invalid">Indica um nome válido, sem barras.</string>
+    <string name="demo_camera">Câmara de demonstração · sem imagem real</string>
+    <string name="scan_export">Exportar</string>
+    <string name="scan_finish">Simular exportação</string>
+    <string name="scan_notice">Simulação concluída. Nenhum ficheiro foi guardado.</string>
+    <string name="demo_picker">O selector do dispositivo permanece fechado. Nenhum ficheiro foi importado.</string>
+    <string name="demo_blank">Pré-visualização de %s. Nenhum documento foi gravado.</string>
+    <string name="join_title">Unir documentos</string>
+    <string name="join_note">Selecciona dois ou mais PDFs de exemplo para juntar num único ficheiro.</string>
+    <string name="join_choose">Escolher documentos</string>
+    <string name="join_order">Ordem dos documentos</string>
+    <string name="join_manual">Manual</string>
+    <string name="join_pick">Seleccionar ficheiros</string>
+    <string name="join_sort">Ordenar documentos</string>
+    <string name="join_drag">Mantém um PDF premido e arrasta ou usa as setas. Miniaturas ilustrativas.</string>
+    <string name="join_up">Subir %s</string>
+    <string name="join_down">Descer %s</string>
+    <string name="join_handle">Reordenar %s</string>
+    <string name="join_next">Seguinte</string>
+    <string name="join_selected">%1$d seleccionados · %2$s</string>
+    <string name="join_empty">Sem PDFs de exemplo nesta categoria.</string>
+    <string name="join_preparing">A preparar documentos…</string>
+    <string name="join_count">Simulação com %d ficheiros PDF</string>
+    <string name="join_percent">%d%%</string>
+    <string name="join_done">Simulação concluída</string>
+    <string name="join_result">Resultado ilustrativo. Nenhum PDF foi criado ou guardado.</string>
+    <string name="join_file">Documentos unidos.pdf</string>
+    <string name="join_open">Abrir documento</string>
+    <string name="join_location">Ver localização</string>
+    <string name="join_finish">Concluir</string>
+    <string name="join_unavailable">Este resultado é fictício. Não existe um ficheiro para localizar ou partilhar.</string>
+    <string-array name="capture_modes">
+        <item>Automático</item><item>Manual</item>
+    </string-array>
+    <string-array name="create_sizes">
+        <item>Muito pequeno</item><item>Pequeno</item><item>Médio</item><item>Grande</item><item>Muito grande</item>
+    </string-array>
+    <string-array name="create_formats">
+        <item>PDF</item><item>JPEG</item><item>PNG</item><item>WebP</item>
+    </string-array>
+    <string-array name="join_groups">
+        <item>Recentes</item><item>Documentos</item><item>Outros</item>
+    </string-array>
+    <string-array name="join_steps">
+        <item>A validar documentos</item><item>A juntar conteúdos</item><item>A preparar o resultado</item>
+    </string-array>
+</resources>

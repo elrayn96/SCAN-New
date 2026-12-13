@@ -24,8 +24,9 @@ internal class DemoFiles : Serializable {
     var favouritesOnly = false
     val selected = linkedSetOf<Int>()
 
+    private val docs = add(0, "Documentos")
+
     init {
-        val docs = add(0, "Documentos")
         val personal = add(0, "Pessoais")
         val work = add(0, "Trabalho")
         val study = add(0, "Estudo")
@@ -48,6 +49,10 @@ internal class DemoFiles : Serializable {
         nodes[id] = DemoEntry(id, parent, name, kind, kb, pages, LocalDate.now().minusDays(age))
         return id
     }
+
+    fun inDocuments(id: Int) = path(id).firstOrNull()?.id == docs
+
+    fun pdfExamples() = nodes.values.filter { it.kind == FileKind.PDF }.sortedByDescending { it.modified }
 
     operator fun get(id: Int) = nodes.getValue(id)
     fun children(id: Int) = nodes.values.filter { it.parent == id }

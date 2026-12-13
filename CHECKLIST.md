@@ -120,7 +120,24 @@ No Galaxy A06 SM-A065F com Android 16, o APK Debug foi instalado offline em 27 s
 - Em `568317a`, o titular instalou o Debug no Galaxy A06 em 33 s. Passaram 13/14 testes instrumentados. Em `gridAndListKeepTheFolder`, o título Contratos foi medido com 292 × 0 px na grelha. O aviso CXX5304 voltou a surgir.
 - A linha mede primeiro os cartões pelo conteúdo e só depois iguala as alturas. O teste original mantém a verificação de visibilidade e abrange também a segunda coluna, a última linha e o regresso à lista. Novo teste de medição de cartões com textos de alturas distintas.
 - Revisão Linux — 20 testes JVM aprovados e 59 XML analisados. Gradle sem distribuição local e sem acesso à rede para a obter.
-- [ ] Repetir os 15 testes instrumentados no Galaxy A06 e confirmar títulos, metadados e alinhamento na grelha de Ficheiros e nos Recentes do Início.
+- [x] Repetir os 15 testes instrumentados no Galaxy A06.
+- [ ] Confirmar títulos, metadados e alinhamento na grelha de Ficheiros e nos Recentes do Início.
+
+### Etapa C — evidência do titular em 9ac14b2
+
+O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes instrumentados no SM-A065F com Android 16. A execução conjunta de testes unitários, Lint e testes instrumentados terminou com sucesso em 57 s. O relatório HTML do Lint foi gerado. Não se presume ausência de avisos. Integração no PR #4 com o commit de merge `dce171a`.
+
+### Fase 02 — Etapa D em validação visual
+
+- Revisão do titular — o painel Criar cresce a partir da base e apresenta cinco cartões sobre fundo translúcido. Scanear abre directamente um visor ilustrativo. Simular captura conduz à exportação com formato e tamanho (apenas PDF). Sem acesso à câmara ou armazenamento.
+- Juntar documentos usa uma cópia dos metadados dos PDFs fictícios do explorador. Recentes apresenta até quatro exemplos. Documentos acompanha a árvore dessa pasta e Outros reúne os restantes. A selecção exige pelo menos dois itens distintos. A grelha de duas colunas apresenta miniaturas ilustrativas. Premir e arrastar um cartão desloca os restantes. As setas usam o identificador do documento. O progresso e o resultado são simulados. Nenhum ficheiro é gravado ou partilhado.
+- Galaxy A06 (Android 16), antes da revisão — instalação concluída, 18 de 19 testes passaram. Subir Recibo.pdf permaneceu activo após recriação. Na revisão, verificar o estado das setas antes e depois da recriação.
+- Galaxy A06 (3e8709e) — 19 de 20 passaram. A linha 91 falhou antes da recriação. Substituída a rotação dos botões por vectores verticais. Validar Subir e Descer no dispositivo.
+- Linux — 29 testes JVM aprovados e 70 XML verificados estaticamente. Gradle 9.3.1 indisponível sem rede. Compilação Android, Lint e testes no dispositivo pendentes.
+- [x] Galaxy A06 com Android 16 (50df528) — instalação e 20 testes instrumentados aprovados. Lint indicou um erro de orientação e 19 avisos. Orientação do cabeçalho declarada. Repetir Lint.
+- [ ] Em modo avião, testar as cinco entradas a partir de cada aba e do Início, Voltar, rotação, teclado, texto ampliado, TalkBack, temas, orientação e animações desligadas.
+- [ ] Testar selecção entre categorias, arrasto, setas, cancelamento e conclusão. Confirmar que a lista de ficheiros se mantém intacta e comparar as capturas com a referência 03.
+- [ ] Aguardar validação do titular antes de abrir o PR da etapa D ou avançar para Actividade.
 
 ## Requisitos funcionais — matriz A.2
 

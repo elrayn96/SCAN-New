@@ -4,7 +4,7 @@
     <string name="unavailable">%1$s está indisponível nesta demonstração.</string>
     <string name="search_docs">Pesquisar documentos</string>
     <string name="search_title">Pesquisar</string>
-    <string name="scan_doc">Digitalizar documento</string>
+    <string name="scan_doc">Scanear</string>
     <string name="scan_note">Transforma documentos físicos em PDF.</string>
     <string name="images_import">Importar imagens</string>
     <string name="pdf_import">Importar PDFs</string>
