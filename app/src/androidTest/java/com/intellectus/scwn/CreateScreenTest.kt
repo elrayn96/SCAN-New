@@ -1,0 +1,91 @@
+package com.intellectus.scwn
+
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.Espresso.pressBack
+import androidx.test.espresso.UiController
+import androidx.test.espresso.ViewAction
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
+import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.action.ViewActions.scrollTo
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.*
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import android.os.SystemClock
+import android.view.View
+import android.widget.TextView
+import org.hamcrest.Matchers.not
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class CreateScreenTest {
+    private fun launch(action: Creation) = ActivityScenario.launch<CreateActivity>(
+        CreateActivity.intent(ApplicationProvider.getApplicationContext(), action, DemoFiles().pdfExamples())
+    )
+
+    @Test fun everyMenuEntryReturnsToFiles() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.tab_files)).perform(click())
+            for (kind in Creation.entries) {
+                onView(withId(R.id.create)).perform(click())
+                onView(withText(kind.title)).inRoot(isDialog()).perform(scrollTo(), click())
+                val title = if (kind == Creation.SCAN) R.string.create_scan else kind.title
+                onView(withId(R.id.creation_heading)).check(matches(withText(title)))
+                pressBack()
+                onView(withId(R.id.tab_files)).check(matches(isSelected()))
+            }
+        }
+    }
+
+    @Test fun blankNameSurvivesRecreation() {
+        launch(Creation.BLANK).use { scenario ->
+            onView(withId(R.id.creation_name)).perform(scrollTo(), replaceText("Aula"), closeSoftKeyboard())
+            scenario.recreate()
+            onView(withId(R.id.creation_name)).check(matches(withText("Aula")))
+        }
+    }
+
+    @Test fun captureAndImportStopAtDemoNotice() {
+        for (kind in listOf(Creation.SCAN, Creation.IMAGES, Creation.PDF)) {
+            launch(kind).use {
+                if (kind != Creation.SCAN) onView(withId(R.id.creation_primary)).perform(scrollTo())
+                onView(withId(R.id.creation_primary)).perform(click())
+                val notice = if (kind == Creation.SCAN) R.string.demo_camera else R.string.demo_picker
+                onView(withText(notice)).inRoot(isDialog()).check(matches(isDisplayed()))
+                onView(withText(R.string.close)).inRoot(isDialog()).perform(click())
+            }
+        }
+    }
+
+    @Test fun twoPdfsCanBeReorderedAndSimulated() {
+        launch(Creation.JOIN).use { scenario ->
+            val next = onView(withId(R.id.creation_primary))
+            next.perform(click())
+            onView(withText("Documento 01.pdf")).perform(scrollTo(), click())
+            next.check(matches(not(isEnabled())))
+            onView(withText("Recibo.pdf")).perform(scrollTo(), click())
+            next.check(matches(isEnabled())).perform(click())
+            onView(withContentDescription("Subir Recibo.pdf")).perform(scrollTo(), click())
+            scenario.recreate()
+            onView(withContentDescription("Subir Recibo.pdf")).check(matches(not(isEnabled())))
+            next.perform(click())
+            onView(withId(R.id.creation_root)).perform(object : ViewAction {
+                override fun getDescription() = "Wait for the simulated result"
+                override fun getConstraints() = isDisplayed()
+                override fun perform(controller: UiController, view: View) {
+                    val deadline = SystemClock.uptimeMillis() + 30000
+                    val done = view.context.getString(R.string.join_finish)
+                    while (view.findViewById<TextView>(R.id.creation_primary)?.text != done) {
+                        check(SystemClock.uptimeMillis() < deadline) { "Missing simulation result" }
+                        controller.loopMainThreadForAtLeast(50)
+                    }
+                }
+            })
+            onView(withText(R.string.join_result)).perform(scrollTo()).check(matches(isDisplayed()))
+        }
+    }
+}
