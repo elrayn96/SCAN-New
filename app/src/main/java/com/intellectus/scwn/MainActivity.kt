@@ -22,10 +22,14 @@ private enum class Tab(val viewId: Int, val label: Int, val icon: Int) {
 
 class MainActivity : AppCompatActivity() {
     private lateinit var homeScreen: HomeScreen
+    private lateinit var explorer: FilesScreen
     private var current = Tab.HOME
     private lateinit var pager: TabPage
     private val backToHome = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() = select(Tab.HOME)
+        override fun handleOnBackPressed() {
+            if (current == Tab.FILES && explorer.back()) return
+            select(Tab.HOME)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,9 +46,21 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         onBackPressedDispatcher.addCallback(this, backToHome)
-        homeScreen = HomeScreen(this, savedInstanceState?.getBundle("home")) { select(Tab.FILES) }
+        homeScreen = HomeScreen(this, savedInstanceState?.getBundle("home")) {
+            explorer.recent()
+            select(Tab.FILES)
+        }
         pager = findViewById(R.id.page)
-        Tab.entries.drop(1).forEach { tab ->
+        @Suppress("DEPRECATION")
+        val files = savedInstanceState?.getSerializable("files") as? DemoFiles ?: DemoFiles()
+        explorer = FilesScreen(this, files) { selecting ->
+            findViewById<View>(R.id.files_actions).isVisible = selecting
+            if (current == Tab.FILES || selecting) {
+                findViewById<View>(R.id.dock_holder).isVisible = !selecting
+            }
+        }
+        pager.addView(explorer.page)
+        Tab.entries.drop(2).forEach { tab ->
             val content = layoutInflater.inflate(R.layout.tab_placeholder, pager, false)
             content.findViewById<TextView>(R.id.other_title).setText(tab.label)
             pager.addView(content)
@@ -99,6 +115,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        explorer.save(outState)
         outState.putBundle("home", homeScreen.save())
         outState.putIntArray("pageOffsets", IntArray(pager.childCount) { pager.getChildAt(it).scrollY })
         outState.putString("tab", current.name)
