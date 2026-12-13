@@ -71,6 +71,16 @@ Verificação posterior em Linux pelo Codex — referências XML e recursos veri
 - [ ] No Galaxy A06, comparar arranque e barra com as referências, em modo avião, nos dois temas, com gestos e três botões. Testar rotação, recriação, texto ampliado, TalkBack, contraste, animações desactivadas e fecho de Criar em cada aba.
 - [ ] Obter validação visual do titular antes de avançar. A personalização interactiva pertence à etapa F.
 
+### Fase 02 — Etapa B em validação visual
+
+O titular aceitou a etapa A com ressalvas visuais e autorizou o avanço. O PR #2 integrou a etapa A em `46023fa`. A validação técnica do dispositivo permanece por documentar.
+
+- Referência 01 — Início com lista e grelha de exemplos, pesquisa por nome, filtros por tipo e período, intervalo de datas, ordenação e estado vazio. O menu de três pontos permite consultar detalhes, retirar um exemplo dos recentes ou visualizar o estado vazio. Repor exemplos recupera os sete registos fictícios.
+- Apenas demonstração de F02. Sem leitura, alteração ou eliminação de ficheiros do dispositivo. Ver todos abre o destino provisório Ficheiros. As acções de criação e as notificações indicam indisponibilidade.
+- Linux — cinco testes de pesquisa e filtros e o teste de soma passaram directamente na JVM com Kotlin 2.2.21, alvo 17 e JUnit 4.13.2. Verificação estática de 47 XML e referências locais. O Wrapper não conseguiu descarregar o Gradle 9.3.1. Sem compilação Android, Lint, medição dos APKs ou execução dos testes instrumentados nesta sessão.
+- [ ] Galaxy A06 em modo avião — comparar os cinco estados com a referência 01, pesquisar «recibo», cancelar e aplicar filtros, testar intervalo inválido, grelha, rotação, Voltar, remoção e reposição. Rever contraste, fontes ampliadas, teclado, TalkBack e modo nocturno.
+- [ ] Aguardar validação visual do titular antes da etapa C.
+
 ## Requisitos funcionais — matriz A.2
 
 Todos os estados D/I/T/V começam sem registo de validação neste checklist. Consultar as fichas originais para evidências e propostas.
