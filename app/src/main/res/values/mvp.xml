@@ -55,4 +55,7 @@
     <string-array name="page_effects"><item>Original</item><item>Cinzento</item><item>Preto e branco</item><item>Cor intensa</item></string-array>
     <string-array name="papers"><item>A4</item><item>A5</item><item>Letter</item><item>Proporcional</item></string-array>
     <string-array name="orientations"><item>Automática</item><item>Retrato</item><item>Paisagem</item></string-array>
+    <string name="zoom_less">Reduzir</string>
+    <string name="zoom_more">Ampliar</string>
+    <string name="external_open">Abrir com</string>
 </resources>
