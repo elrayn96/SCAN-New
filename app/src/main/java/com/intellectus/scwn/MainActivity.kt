@@ -13,14 +13,14 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 
-private enum class Tab(val viewId: Int, val label: Int, val icon: Int) {
+internal enum class Tab(val viewId: Int, val label: Int, val icon: Int) {
     HOME(R.id.tab_home, R.string.home, R.drawable.ic_home),
     FILES(R.id.tab_files, R.string.files, R.drawable.ic_files),
     ACTIVITY(R.id.tab_activity, R.string.activity_label, R.drawable.ic_activity),
     SETTINGS(R.id.tab_settings, R.string.settings, R.drawable.ic_settings)
 }
 
-class MainActivity : AppCompatActivity() {
+class DemoActivity : AppCompatActivity() {
     private lateinit var homeScreen: HomeScreen
     private lateinit var filesModel: DemoFiles
     private lateinit var explorer: FilesScreen

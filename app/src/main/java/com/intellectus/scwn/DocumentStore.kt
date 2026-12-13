@@ -14,7 +14,8 @@ import java.util.concurrent.Executors
 
 internal val scanWorker = Executors.newSingleThreadExecutor()
 internal fun uniqueId() = UUID.randomUUID().toString()
-internal data class StoredPdf(val id: String, val file: File, val count: Int, val star: Boolean)
+internal data class StoredPdf(val id: String, val file: File, val count: Int, val star: Boolean,
+                             val bytes: Long = file.length(), val modified: Long = file.lastModified())
 
 internal fun pageCount(file: File): Int =
     ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
@@ -90,7 +91,7 @@ internal class DocumentStore(context: Context) {
             ?: return@mapNotNull null
         StoredPdf(dir.name, file, prefs.getInt("pages:${dir.name}", 0),
             prefs.getBoolean("star:${dir.name}", false))
-    }.sortedByDescending { it.file.lastModified() }
+    }.sortedByDescending { it.modified }
 
     fun commit(temp: File, requested: String, expected: Int): StoredPdf {
         val count = pageCount(temp)

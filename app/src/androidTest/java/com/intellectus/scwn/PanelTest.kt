@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class PanelTest {
-    private fun launch(tab: Int) = ActivityScenario.launch(MainActivity::class.java).also {
+    private fun launch(tab: Int) = ActivityScenario.launch(DemoActivity::class.java).also {
         onView(withId(tab)).perform(click())
     }
 

@@ -88,7 +88,7 @@ class NavigationShellTest {
 
     @Test
     fun homeIsDefaultAndBackReturnsHome() {
-        ActivityScenario.launch(MainActivity::class.java).use {
+        ActivityScenario.launch(DemoActivity::class.java).use {
             checkTab(R.id.tab_home)
             for ((id, _) in tabs.drop(1)) {
                 onView(withId(id)).perform(click())
@@ -101,7 +101,7 @@ class NavigationShellTest {
 
     @Test
     fun closeCreationFromEveryTab() {
-        ActivityScenario.launch(MainActivity::class.java).use {
+        ActivityScenario.launch(DemoActivity::class.java).use {
             for ((id, _) in tabs) {
                 onView(withId(id)).perform(click())
                 onView(withId(R.id.create)).perform(click())
@@ -115,7 +115,7 @@ class NavigationShellTest {
 
     @Test
     fun recreateWithSheetAndDismissToPreviousTab() {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        ActivityScenario.launch(DemoActivity::class.java).use { scenario ->
             onView(withId(R.id.tab_activity)).perform(click())
             onView(withId(R.id.create)).perform(click())
             onView(withId(R.id.close_create)).inRoot(isDialog()).check(matches(isDisplayed()))
@@ -135,7 +135,7 @@ class NavigationShellTest {
 
     @Test
     fun swipesSkipCreateAndStopAtBothEnds() {
-        ActivityScenario.launch(MainActivity::class.java).use {
+        ActivityScenario.launch(DemoActivity::class.java).use {
             for (index in listOf(1, 2, 3, 3)) {
                 onView(withId(R.id.page)).perform(drag(0.8f, 0.2f))
                 checkTab(tabs[index].first)
@@ -149,7 +149,7 @@ class NavigationShellTest {
 
     @Test
     fun adjacentPageTracksFingerAndCancelRestoresHome() {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        ActivityScenario.launch(DemoActivity::class.java).use { scenario ->
             checkTab(R.id.tab_home)
             scenario.onActivity { activity ->
                 val pager = activity.findViewById<TabPage>(R.id.page)

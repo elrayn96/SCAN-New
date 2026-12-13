@@ -27,13 +27,15 @@ class CreateSheet : BottomSheetDialogFragment() {
                     .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
             }
         }
+        if (activity is MainActivity) view.findViewById<View>(R.id.create_hint).visibility = View.GONE
         val menu = view.findViewById<LinearLayout>(R.id.create_options)
         with(CreateViews(requireContext())) {
             Creation.entries.forEach { kind ->
                 menu.put(menuItem(kind) {
-                    val host = requireActivity() as MainActivity
+                    val host = requireActivity()
                     dismiss()
-                    host.openCreation(kind)
+                    if (host is DemoActivity) host.openCreation(kind)
+                    else (host as MainActivity).startEditor(kind.name)
                 }, gap = 8)
             }
         }

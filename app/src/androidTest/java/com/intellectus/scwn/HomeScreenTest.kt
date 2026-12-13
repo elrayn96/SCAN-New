@@ -26,7 +26,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class HomeScreenTest {
-    private fun launchHome() = ActivityScenario.launch(MainActivity::class.java)
+    private fun launchHome() = ActivityScenario.launch(DemoActivity::class.java)
         .moveToState(Lifecycle.State.RESUMED)
 
     @Test fun gridSurvivesRecreationAndSeeAllOpensFiles() {

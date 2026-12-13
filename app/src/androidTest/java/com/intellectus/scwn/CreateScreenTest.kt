@@ -33,7 +33,7 @@ class CreateScreenTest {
     }
 
     @Test fun everyMenuEntryReturnsToFiles() {
-        ActivityScenario.launch(MainActivity::class.java).use {
+        ActivityScenario.launch(DemoActivity::class.java).use {
             onView(withId(R.id.tab_files)).perform(click())
             for (kind in Creation.entries) {
                 onView(withId(R.id.create)).perform(click())

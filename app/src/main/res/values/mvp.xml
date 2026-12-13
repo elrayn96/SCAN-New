@@ -58,4 +58,17 @@
     <string name="zoom_less">Reduzir</string>
     <string name="zoom_more">Ampliar</string>
     <string name="external_open">Abrir com</string>
+    <string name="receive_files">Importar %d ficheiro(s) para a área privada?</string>
+    <string name="private_properties">%1$s · %2$d página(s) · %3$d bytes. Biblioteca privada.</string>
+    <string name="trash_warning">Mover a cópia privada para a reciclagem? Os originais e as cópias externas não serão alterados.</string>
+    <string name="trash_title">Reciclagem</string>
+    <string name="restore_pdf">Restaurar PDF</string>
+    <string name="resume_work">Continuar rascunho</string>
+    <string name="local_library">Biblioteca privada</string>
+    <string name="incomplete_copy">Cópia externa por verificar</string>
+    <string name="copy_checked">Cópia verificada na exportação</string>
+    <string name="offline_help">Ajuda offline</string>
+    <string name="usage">Captura ou importa páginas. Cada nova página é acrescentada ao rascunho. Desliza as filas de comandos para editar e ordenar. Gera o PDF, guarda uma cópia externa e limpa o rascunho antes de iniciar outro documento.</string>
+    <string name="unsupported_mvp">Versão experimental em português. Sem OCR, captura automática, cifragem, autenticação, edição estrutural de PDFs ou serviços online. A pasta externa recebe cópias independentes.</string>
+    <string-array name="live_colours"><item>Azul</item><item>Verde</item><item>Violeta</item><item>Vermelho</item></string-array>
 </resources>

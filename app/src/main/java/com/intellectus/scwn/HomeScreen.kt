@@ -18,7 +18,7 @@ import java.util.Locale
 private enum class Screen { HOME, SEARCH, FILTERS, PREVIEW, ALERTS }
 
 internal class HomeScreen(
-    private val host: MainActivity, private val library: DemoFiles,
+    private val host: DemoActivity, private val library: DemoFiles,
     private val explorer: FilesScreen, state: Bundle?, private val seeAll: () -> Unit
 ) : HomeViews(host) {
     private val page = host.findViewById<ScrollView>(R.id.home_scroll)

@@ -23,7 +23,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class FilesScreenTest {
-    private fun launchFiles() = ActivityScenario.launch(MainActivity::class.java).also {
+    private fun launchFiles() = ActivityScenario.launch(DemoActivity::class.java).also {
         onView(withId(R.id.tab_files)).perform(click())
         onView(withId(R.id.files_title)).check(matches(withText(R.string.files)))
     }
