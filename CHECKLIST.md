@@ -62,6 +62,15 @@ Resultados do titular em Windows, antes da substituição do ícone, para `com.i
 
 Verificação posterior em Linux pelo Codex — referências XML e recursos verificados localmente. A distribuição Gradle 9.3.1 estava ausente da cache e a rede impediu o download pelo Wrapper antes da execução das tarefas.
 
+### Fase 02 — Etapa A em validação visual
+
+- O titular aprovou os seis conjuntos visuais em 13/12/2026. O âmbito desta etapa cobre a base visual de F01 e F20 e os acessos provisórios a F02, F03, F15, F17 e F20. A matriz funcional mantém os estados anteriores.
+- Implementados recursos claros e escuros conforme o sistema, arranque nativo com o ícone oficial, quatro abas flutuantes e painel provisório Criar. Início é a entrada inicial. Voltar fecha o painel ou regressa ao Início a partir de outra aba.
+- Verificação local em Linux sobre a base `0795216` — 30 XML analisados, referências locais resolvidas estaticamente, Gradle, JNI, ícones oficiais e ABIs preservados. Sem novas permissões. Esta verificação não substitui a compilação Android.
+- Três testes instrumentados preparados em `NavigationShellTest`. A distribuição Gradle 9.3.1 não estava em cache e o Wrapper não conseguiu descarregá-la. Compilação, testes, Lint, capturas e medições dos APKs pendentes. Medir também a base após o ícone.
+- [ ] No Galaxy A06, comparar arranque e barra com as referências, em modo avião, nos dois temas, com gestos e três botões. Testar rotação, recriação, texto ampliado, TalkBack, contraste, animações desactivadas e fecho de Criar em cada aba.
+- [ ] Obter validação visual do titular antes de avançar. A personalização interactiva pertence à etapa F.
+
 ## Requisitos funcionais — matriz A.2
 
 Todos os estados D/I/T/V começam sem registo de validação neste checklist. Consultar as fichas originais para evidências e propostas.
