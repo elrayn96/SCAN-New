@@ -1,0 +1,6 @@
+<resources>
+    <item type="id" name="tab_home" />
+    <item type="id" name="tab_files" />
+    <item type="id" name="tab_activity" />
+    <item type="id" name="tab_settings" />
+</resources>
