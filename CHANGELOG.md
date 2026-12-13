@@ -11,8 +11,8 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Added
 
-- Etapa D — painel Criar com cinco ecrãs de entrada e ilustrações vectoriais. Opções temporárias de captura, cinco tamanhos de PDF, formato, nome e avisos de demonstração.
-- Selecção de PDFs fictícios, ordenação manual por arrasto ou setas, progresso cancelável e resultado demonstrativo. Sete testes JVM e quatro testes instrumentados adicionais.
+- Etapa D — painel Criar translúcido com expansão e cinco cartões. Scanear abre o visor simulado. Formato e cinco tamanhos de PDF na exportação demonstrativa.
+- Selecção de PDFs fictícios, grelha com miniaturas ilustrativas, arrasto animado e setas por identificador, progresso cancelável e resultado demonstrativo. Nove testes JVM e cinco testes instrumentados adicionais.
 
 - Etapa C — explorador de exemplos em memória, com caminhos navegáveis, vistas de lista, grelha e detalhes, pesquisa por nome, ordenação, favoritos e propriedades.
 - Selecção múltipla e simulações de criação de pasta, renomeação, cópia, movimentação e eliminação com confirmação. Sete testes JVM e três testes instrumentados adicionais.
