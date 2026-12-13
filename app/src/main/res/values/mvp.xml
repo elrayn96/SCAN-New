@@ -1,0 +1,11 @@
+<resources>
+    <string name="take_page">Capturar página</string>
+    <string name="camera_error">Câmara traseira indisponível. Verifica a permissão, o espaço e outras aplicações.</string>
+    <string name="torch">Lanterna</string>
+    <string name="flash_off">Sem flash</string>
+    <string name="flash_auto">Flash automático</string>
+    <string name="flash_on">Com flash</string>
+    <string name="darker">Exposição −</string>
+    <string name="lighter">Exposição +</string>
+    <string name="unsupported_control">Este controlo não está disponível neste dispositivo.</string>
+</resources>
