@@ -6,6 +6,7 @@ import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isSelected
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -68,8 +69,10 @@ class NavigationShellTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             onView(withId(R.id.tab_activity)).perform(click())
             onView(withId(R.id.create)).perform(click())
+            onView(withId(R.id.close_create)).inRoot(isDialog()).check(matches(isDisplayed()))
             scenario.recreate()
-            onView(withId(R.id.close_create)).check(matches(isDisplayed()))
+            // The restored sheet owns focus while the activity window is behind it.
+            onView(withId(R.id.close_create)).inRoot(isDialog()).check(matches(isDisplayed()))
             pressBack()
             checkTab(R.id.tab_activity)
             scenario.recreate()
