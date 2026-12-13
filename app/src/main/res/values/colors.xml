@@ -1,5 +1,11 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="canvas_base">#F2F5FC</color>
+    <color name="canvas_glow">#E6E7FF</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#172033</color>
+    <color name="muted">#475569</color>
+    <color name="accent">#2563EB</color>
+    <color name="selection">#E1EBFF</color>
+    <color name="action_start">#008FF0</color>
+    <color name="action_end">#0649E8</color>
 </resources>

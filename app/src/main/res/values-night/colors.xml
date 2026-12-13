@@ -1,0 +1,11 @@
+<resources>
+    <color name="canvas_base">#101827</color>
+    <color name="canvas_glow">#1C2945</color>
+    <color name="surface">#202D40</color>
+    <color name="ink">#F1F5F9</color>
+    <color name="muted">#C7D3E4</color>
+    <color name="accent">#8FC8FF</color>
+    <color name="selection">#173F69</color>
+    <color name="action_start">#008FF0</color>
+    <color name="action_end">#0649E8</color>
+</resources>
