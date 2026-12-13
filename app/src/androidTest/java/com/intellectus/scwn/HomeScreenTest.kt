@@ -25,13 +25,16 @@ class HomeScreenTest {
 
     @Test fun gridSurvivesRecreationAndSeeAllOpensFiles() {
         launchHome().use { scenario ->
-            onView(withContentDescription(R.string.grid_mode)).perform(scrollTo(), click())
+            onView(withId(R.id.home_grid_toggle)).perform(scrollTo(), click())
             scenario.recreate()
-            onView(withContentDescription(R.string.grid_mode)).check(matches(isSelected()))
+            onView(withId(R.id.home_grid_toggle)).check(matches(isSelected()))
             onView(withText(R.string.see_all)).perform(scrollTo(), click())
             onView(withId(R.id.tab_files)).check(matches(isSelected()))
+            onView(withId(R.id.files_title)).check(matches(withText(R.string.recents)))
             pressBack()
-            onView(withContentDescription(R.string.grid_mode)).check(matches(isSelected()))
+            onView(withId(R.id.files_title)).check(matches(withText(R.string.files)))
+            pressBack()
+            onView(withId(R.id.home_grid_toggle)).check(matches(isSelected()))
         }
     }
 

@@ -11,6 +11,9 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Added
 
+- Etapa C — explorador de exemplos em memória, com caminhos navegáveis, vistas de lista, grelha e detalhes, pesquisa por nome, ordenação, favoritos e propriedades.
+- Selecção múltipla e simulações de criação de pasta, renomeação, cópia, movimentação e eliminação com confirmação. Sete testes JVM e três testes instrumentados adicionais.
+
 - Navegação horizontal limitada às quatro abas principais com transição direccional, testes de gestos e fundo vectorial com curvas nos temas claro e escuro.
 
 - Etapa B — Início demonstrativo com atalhos, recentes em lista ou grelha, menu por documento, ilustração de estado vazio e reposição de exemplos.
@@ -37,10 +40,13 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Changed
 
+- Ver todos abre os Recentes do explorador demonstrativo. Voltar sai primeiro da selecção e permite subir na hierarquia antes do regresso ao Início.
+- O titular confirmou 11/11 testes instrumentados da etapa B no Galaxy A06, com compilação Debug e execução conjunta de Lint e testes unitários bem-sucedidas.
+
 - Durante o arrasto horizontal, o conteúdo da aba vizinha acompanha o dedo e cada aba mantém a posição de leitura. A distância e a velocidade determinam a conclusão ou o regresso. Nos extremos existe resistência sem passagem cíclica. A barra e o fundo permanecem fixos.
 - Testes de navegação com início do gesto afastado das margens, verificação das duas páginas a meio do arrasto e confirmação do regresso após cancelamento.
 
-- O Início substitui o destino provisório da etapa A. Ficheiros, Criar, Actividade e Definições permanecem provisórios.
+- O Início substitui o destino provisório da etapa A. Criar, Actividade e Definições permanecem provisórios.
 
 - Substituição do ecrã inicial de exemplo por destinos provisórios sem acesso a documentos ou serviços.
 
@@ -48,10 +54,12 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Fixed
 
+- Medição dos cartões de Ficheiros e Início pelo conteúdo antes de igualar alturas, para evitar títulos com altura nula na grelha.
+
 - Realce de toque e foco restrito ao ícone arredondado na barra inferior. Testes de pesquisa e de regresso do painel Criar ajustados após a segunda execução no Galaxy A06.
 
 - Ajuste do espaço antes de Recentes, alinhamento dos cartões da grelha e correcção do recorte das sombras dos cartões e da barra inferior.
-- O teste de recriação identifica explicitamente a janela do painel Criar. Repetição pendente no Galaxy A06.
+- O teste de recriação identifica explicitamente a janela do painel Criar. Repetição aprovada na suite de 11 testes.
 
 - Substituição dos ícones predefinidos e remoção de pixels residuais fora da área segura da variante temática.
 
@@ -95,7 +103,7 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Known Issues
 
-- Etapa B com validação parcial no Galaxy A06. Falta confirmar as correcções visuais e de teste. O estado dos exemplos é temporário.
+- Etapa C instalada no Galaxy A06 com 13/14 testes instrumentados aprovados antes da revisão da grelha. Revalidação pendente. Os exemplos do Início e do explorador são independentes. O estado dos exemplos é temporário.
 
 - A validação da etapa A no telefone foi parcial. O Wrapper encontrou a rede indisponível ao tentar obter o Gradle 9.3.1 ausente da cache Linux. A fidelidade visual e o impacto no APK continuam por medir.
 

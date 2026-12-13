@@ -67,13 +67,21 @@ class NavigationShellTest {
         for ((id, title) in tabs) {
             if (id == selected) {
                 onView(withId(id)).check(matches(isSelected()))
-                val titleId = if (id == R.id.tab_home) R.id.title_text else R.id.other_title
+                val titleId = when (id) {
+                    R.id.tab_home -> R.id.title_text
+                    R.id.tab_files -> R.id.files_title
+                    else -> R.id.other_title
+                }
                 onView(allOf(withId(titleId), isDisplayed())).check(matches(withText(title)))
             } else {
                 onView(withId(id)).check(matches(not(isSelected())))
             }
         }
-        val body = if (selected == R.id.tab_home) R.string.documents_demo else R.string.placeholder
+        val body = when (selected) {
+            R.id.tab_home -> R.string.documents_demo
+            R.id.tab_files -> R.string.demo
+            else -> R.string.placeholder
+        }
         onView(allOf(withText(body), isDisplayed())).check(matches(isDisplayed()))
     }
 

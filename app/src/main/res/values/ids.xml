@@ -7,4 +7,9 @@
     <item type="id" name="home_results" />
     <item type="id" name="title_text" />
     <item type="id" name="open_search" />
+    <item type="id" name="files_title" />
+    <item type="id" name="files_actions" />
+    <item type="id" name="files_grid" />
+    <item type="id" name="files_list" />
+    <item type="id" name="home_grid_toggle" />
 </resources>

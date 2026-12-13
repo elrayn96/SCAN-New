@@ -1,0 +1,53 @@
+<resources>
+    <string name="files_options">Opções de ficheiros</string>
+    <string name="files_search">Pesquisar por nome</string>
+    <string name="files_new">Nova pasta</string>
+    <string name="files_name">Nome</string>
+    <string name="files_view">Ver como</string>
+    <string name="files_open">Abrir</string>
+    <string name="files_select">Seleccionar</string>
+    <string name="files_all">Seleccionar todos</string>
+    <string name="files_selected">%d seleccionados</string>
+    <string name="files_copy">Copiar</string>
+    <string name="files_move">Mover</string>
+    <string name="files_copy_to">Copiar para</string>
+    <string name="files_move_to">Mover para</string>
+    <string name="files_share">Partilhar</string>
+    <string name="files_delete">Eliminar</string>
+    <string name="files_rename">Renomear</string>
+    <string name="files_cancel">Cancelar</string>
+    <string name="files_properties">Propriedades</string>
+    <string name="files_favourites">Favoritos</string>
+    <string name="files_like">Adicionar aos favoritos</string>
+    <string name="files_unlike">Remover dos favoritos</string>
+    <string name="files_folder">Pasta</string>
+    <string name="files_empty">Esta pasta está vazia.</string>
+    <string name="files_invalid">Usa um nome válido e único. O limite é de 128 itens de demonstração.</string>
+    <string name="files_conflict">Destino inválido, nome repetido ou limite de exemplos atingido. Escolhe outra pasta.</string>
+    <string name="files_confirm">Eliminar da demonstração os itens seleccionados e o seu conteúdo? Nenhum ficheiro do telefone será alterado.</string>
+    <string name="files_storage">Armazenamento interno · Demonstração</string>
+    <string name="files_capacity">52,3 GB de 128 GB</string>
+    <string name="files_info">%1$s · %2$s</string>
+    <string name="files_location">Localização</string>
+    <string name="files_size">Tamanho</string>
+    <string name="files_created">Criação</string>
+    <string name="files_modified">Modificação</string>
+    <string name="files_type">Tipo</string>
+    <string name="files_kb">%d KB</string>
+    <string name="files_mb">%.1f MB</string>
+    <string name="files_new_target">Criar e usar esta pasta</string>
+    <string name="files_path">%1$s  ›  %2$s</string>
+    <string name="files_star">Favorito</string>
+    <plurals name="files_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d itens</item>
+    </plurals>
+    <string-array name="files_views">
+        <item>Lista</item><item>Grelha</item><item>Detalhes</item>
+    </string-array>
+    <string-array name="files_orders">
+        <item>Nome (A–Z)</item><item>Nome (Z–A)</item>
+        <item>Data (mais recente)</item><item>Data (mais antiga)</item>
+        <item>Tamanho (maior)</item><item>Tamanho (menor)</item>
+    </string-array>
+</resources>

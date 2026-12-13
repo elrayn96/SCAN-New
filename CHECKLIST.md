@@ -100,7 +100,27 @@ O titular aceitou a etapa A com ressalvas visuais e autorizou o avanço. O PR #2
 - O titular instalou o Debug anterior em 36 s no SM-A065F. Passaram 7/10 testes. Duas verificações do Início não encontraram uma actividade retomada. No teste de deslize, o Início permaneceu seleccionado. A causa exacta continua por confirmar. O aviso CXX5304 persiste.
 - O arrasto agora revela a aba adjacente em tempo real. O gesto normal requer 28% da largura, com mínimo de 56 dp. Um movimento rápido a partir de 800 dp/s pode completar ou cancelar a troca. Nos extremos, a deslocação fica abaixo de 6% e regressa sem mudar de aba. Estes parâmetros são escolhas de implementação sujeitas à avaliação no telefone.
 - Linux — 13 testes JVM aprovados e 49 XML analisados. Sem compilação Android, Lint ou testes instrumentados por indisponibilidade da distribuição Gradle.
-- [ ] Executar os 11 testes instrumentados no Galaxy A06. Confirmar meio deslize, inversão, cancelamento, limites, deslocação vertical independente, retorno à pesquisa e ausência de activação acidental de cartões. Repetir com animações desactivadas.
+- [x] Executar os 11 testes instrumentados no Galaxy A06.
+- [ ] Confirmar meio deslize, inversão, cancelamento, limites, deslocação vertical independente, retorno à pesquisa e ausência de activação acidental de cartões. Repetir com animações desactivadas.
+
+### Etapa B — evidência do titular em 6f10dfd
+
+No Galaxy A06 SM-A065F com Android 16, o APK Debug foi instalado offline em 27 s. A execução conjunta de testes unitários, Lint e testes instrumentados terminou com sucesso em 43 s, com 11/11 testes instrumentados aprovados. O Lint produziu relatório HTML. Não se presume ausência de avisos. O titular autorizou a etapa C.
+
+### Fase 02 — Etapa C em validação visual
+
+- Referência 02 e F15 — explorador demonstrativo com pastas, caminho navegável, pesquisa por nome, categorias, ordenação, favoritos, lista, grelha, detalhes, propriedades, selecção e acções em lote. A partilha indica indisponibilidade. Sem acesso ao armazenamento do telefone.
+- As operações afectam exclusivamente exemplos em memória e estado guardado da actividade, até 128 registos. Os dados de capacidade são ilustrativos. Os exemplos do Início são independentes. Não há sincronização nem persistência de ficheiros.
+- Linux — 20 testes JVM aprovados, incluindo sete da árvore de exemplos. Análise estática de 59 XML. Distribuição Gradle 9.3.1 ausente da cache e rede indisponível. Compilação Android, Lint, tamanhos, comparação visual e 14 testes instrumentados desta etapa pendentes.
+- [ ] Testar Documentos → Recibos → Arquivo, regressar pelo caminho, comparar modos e testar selecção prolongada, rotação, cancelamento, cópia, movimentação e eliminação de exemplos. Confirmar Voltar e os gestos em ambas as direcções.
+- [ ] Repetir com modo avião, texto ampliado, tema nocturno, TalkBack e ecrã horizontal. Solicitar validação visual antes de avançar para Criar.
+
+#### Etapa C — revisão da altura dos cartões
+
+- Em `568317a`, o titular instalou o Debug no Galaxy A06 em 33 s. Passaram 13/14 testes instrumentados. Em `gridAndListKeepTheFolder`, o título Contratos foi medido com 292 × 0 px na grelha. O aviso CXX5304 voltou a surgir.
+- A linha mede primeiro os cartões pelo conteúdo e só depois iguala as alturas. O teste original mantém a verificação de visibilidade e abrange também a segunda coluna, a última linha e o regresso à lista. Novo teste de medição de cartões com textos de alturas distintas.
+- Revisão Linux — 20 testes JVM aprovados e 59 XML analisados. Gradle sem distribuição local e sem acesso à rede para a obter.
+- [ ] Repetir os 15 testes instrumentados no Galaxy A06 e confirmar títulos, metadados e alinhamento na grelha de Ficheiros e nos Recentes do Início.
 
 ## Requisitos funcionais — matriz A.2
 
