@@ -11,6 +11,11 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Added
 
+- Fase 02, etapa A — paletas diurna e nocturna, tipografia nativa, superfícies reutilizáveis e ícones vectoriais.
+- Janela de arranque nativa com o ícone oficial, sem espera artificial.
+- Barra flutuante com Início, Ficheiros, Actividade e Definições e botão central para o painel provisório Criar. A navegação conserva a aba e posições de leitura no estado da actividade.
+- Testes instrumentados de selecção, regresso, fecho do painel e recriação, ainda por executar.
+
 - Criação do repositório privado SCAN-New.
 - Definição da identidade e dos objectivos gerais do projecto.
 - Criação do ficheiro `README.md`.
@@ -25,6 +30,8 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 - Logótipo oficial no README e recursos adaptativos normal, circular e monocromático em cinco densidades.
 
 ### Changed
+
+- Substituição do ecrã inicial de exemplo por destinos provisórios sem acesso a documentos ou serviços.
 
 - Separação das camadas de cor e monocromática, com fundo azul comum e máscaras aplicadas pelo launcher.
 
@@ -71,6 +78,8 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 - Adopção de um sistema de acompanhamento de documentação, implementação, testes e validação.
 
 ### Known Issues
+
+- Etapa A por compilar e validar no telefone. O Wrapper encontrou a rede indisponível ao tentar obter o Gradle 9.3.1 ausente da cache Linux. A fidelidade visual e o impacto no APK continuam por medir.
 
 - A viabilidade de todos os requisitos funcionais ainda não foi demonstrada.
 - Os motores OCR e PDF ainda não foram seleccionados definitivamente.
