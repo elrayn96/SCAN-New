@@ -134,7 +134,8 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 - Galaxy A06 (Android 16), antes da revisão — instalação concluída, 18 de 19 testes passaram. Subir Recibo.pdf permaneceu activo após recriação. Na revisão, verificar o estado das setas antes e depois da recriação.
 - Galaxy A06 (3e8709e) — 19 de 20 passaram. A linha 91 falhou antes da recriação. Substituída a rotação dos botões por vectores verticais. Validar Subir e Descer no dispositivo.
 - Linux — 29 testes JVM aprovados e 70 XML verificados estaticamente. Gradle 9.3.1 indisponível sem rede. Compilação Android, Lint e testes no dispositivo pendentes.
-- [ ] Executar 20 testes instrumentados no Galaxy A06. Em modo avião, testar as cinco entradas a partir de cada aba e do Início, Voltar, rotação, teclado, texto ampliado, TalkBack, temas, orientação e animações desligadas.
+- [x] Galaxy A06 com Android 16 (50df528) — instalação e 20 testes instrumentados aprovados. Lint indicou um erro de orientação e 19 avisos. Orientação do cabeçalho declarada. Repetir Lint.
+- [ ] Em modo avião, testar as cinco entradas a partir de cada aba e do Início, Voltar, rotação, teclado, texto ampliado, TalkBack, temas, orientação e animações desligadas.
 - [ ] Testar selecção entre categorias, arrasto, setas, cancelamento e conclusão. Confirmar que a lista de ficheiros se mantém intacta e comparar as capturas com a referência 03.
 - [ ] Aguardar validação do titular antes de abrir o PR da etapa D ou avançar para Actividade.
 

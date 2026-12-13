@@ -11,6 +11,7 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Added
 
+- Etapa D — orientação horizontal explícita do cabeçalho de criação para corrigir o erro Orientation do Lint.
 - Etapa D — setas verticais de ordenação com áreas de toque sem rotação e teste dos dois sentidos.
 - Etapa D — painel Criar translúcido com expansão e cinco cartões. Scanear abre o visor simulado. Formato e cinco tamanhos de PDF na exportação demonstrativa.
 - Selecção de PDFs fictícios, grelha com miniaturas ilustrativas, arrasto animado e setas por identificador, progresso cancelável e resultado demonstrativo. Nove testes JVM e cinco testes instrumentados adicionais.
