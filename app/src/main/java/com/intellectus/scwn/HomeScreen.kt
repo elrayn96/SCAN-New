@@ -121,8 +121,12 @@ internal class HomeScreen(
         val content = column()
         body.put(content, gap = 12)
         if (filters) search.filters(content) { navigate(Screen.SEARCH) }
-        else search.search(content, items, { navigate(Screen.FILTERS) }) { parent, item ->
-            parent.put(document(item, false), gap = 8)
+        else search.search(content, items, { navigate(Screen.FILTERS) }) { parent, matches ->
+            parent.put(row().apply {
+                put(label(str(R.string.results_count, matches.size), 18, true), 1f)
+                modes(this)
+            })
+            documents(parent, matches)
         }
     }
 
@@ -179,14 +183,27 @@ internal class HomeScreen(
         body.put(row().apply {
             put(label(str(R.string.recents), 19, true), 1f)
             if (!compact) put(link(R.string.see_all, seeAll))
-            put(tool(R.drawable.home_list, str(R.string.list_mode), !grid) { grid = false; render() })
-            put(tool(R.drawable.home_grid, str(R.string.grid_mode), grid) { grid = true; render() }.apply { id = R.id.home_grid_toggle })
+            modes(this)
         }, gap = if (grid) 12 else 16)
         if (compact) body.put(link(R.string.see_all, seeAll))
-        items.chunked(if (grid && !compact) 2 else 1).forEach { group ->
-            body.put(cardRow().apply {
-                group.forEachIndexed { i, item -> put(document(item, grid), 1f, i * 10) }
-                if (grid && !compact && group.size == 1) put(View(context), 1f, 10)
+        documents(body, items)
+    }
+
+    private fun modes(parent: LinearLayout) {
+        parent.put(tool(R.drawable.home_list, str(R.string.list_mode), !grid) {
+            if (grid) { grid = false; render() }
+        }.apply { id = R.id.home_list_toggle })
+        parent.put(tool(R.drawable.home_grid, str(R.string.grid_mode), grid) {
+            if (!grid) { grid = true; render() }
+        }.apply { id = R.id.home_grid_toggle })
+    }
+
+    private fun documents(parent: LinearLayout, items: List<Sample>) {
+        val columns = if (!grid || compact) 1 else (resources.configuration.screenWidthDp / 176).coerceIn(2, 4)
+        items.chunked(columns).forEach { group ->
+            parent.put(cardRow().apply {
+                group.forEachIndexed { i, item -> put(document(item, grid), 1f, if (i == 0) 0 else 10) }
+                repeat(columns - group.size) { put(View(context), 1f, 10) }
             }, gap = 8)
         }
     }
