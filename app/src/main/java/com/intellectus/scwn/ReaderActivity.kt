@@ -25,6 +25,22 @@ internal class ReaderActivity : StudioBase() {
         }
     }
 
+    private fun jump(doc: StoredPdf) {
+        val field = EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText((index+1).toString())
+            selectAll()
+        }
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this).setTitle(R.string.jump_to)
+            .setView(field).setNegativeButton(R.string.files_cancel,null)
+            .setPositiveButton(R.string.confirm_demo,null).show()
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val value = field.text.toString().toIntOrNull()
+            if (value == null || value !in 1..doc.count) field.error = getString(R.string.page_range,doc.count)
+            else { dialog.dismiss(); index = value-1; redraw() }
+        }
+    }
+
     override fun redraw() {
         val doc = pdf ?: return
         val request = ++token
@@ -50,6 +66,22 @@ internal class ReaderActivity : StudioBase() {
                 put(link(R.string.zoom_less) { zoom = maxOf(1f,zoom-0.5f); redraw() },1f)
                 put(link(R.string.zoom_more) { zoom = minOf(3f,zoom+0.5f); redraw() },1f)
                 put(link(R.string.external_open) { send(doc,true) },1f)
+            })
+            val key = "bookmark:" + doc.id
+            val saved = prefs.getInt(key,-1)
+            body.put(row().apply {
+                put(link(R.string.jump_to) { jump(doc) },1f)
+                put(link(if (saved == position) R.string.unmark_page else R.string.mark_page) {
+                    prefs.edit().putInt(key,if (saved == position) -1 else position).apply()
+                    redraw()
+                },1f)
+                if (saved in 0 until doc.count) put(link(R.string.to_mark) { index = saved; redraw() },1f)
+            })
+            body.put(link(R.string.edit_copy) {
+                confirm(R.string.edit_copy,str(R.string.raster_warning)) {
+                    startActivity(android.content.Intent(this@ReaderActivity,StudioActivity::class.java)
+                        .putExtra("privatePdf",doc.id))
+                }
             })
             val image = ImageView(context).apply {
                 adjustViewBounds = true

@@ -84,4 +84,10 @@
     <string name="tree_import">Importar cópia · %1$s</string>
     <string name="no_tree_pdfs">Sem pastas ou PDFs visíveis</string>
     <string name="new_directory">Criar pasta</string>
+    <string name="jump_to">Ir à página</string>
+    <string name="page_range">Indica uma página entre 1 e %1$d.</string>
+    <string name="mark_page">Marcar página</string>
+    <string name="unmark_page">Retirar marcador</string>
+    <string name="to_mark">Ir ao marcador</string>
+    <string name="edit_copy">Adicionar cópia ao rascunho para editar</string>
 </resources>

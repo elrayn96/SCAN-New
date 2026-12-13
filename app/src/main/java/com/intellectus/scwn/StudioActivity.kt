@@ -77,7 +77,9 @@ internal class StudioActivity : StudioBase() {
             if (pending != null) pending() else if (launch) {
                 @Suppress("DEPRECATION")
                 val streams = intent.getParcelableArrayListExtra<Uri>("input")
-                if (!streams.isNullOrEmpty()) accept(streams)
+                val id = intent.getStringExtra("privatePdf")
+                if (id != null) appendPrivateCopy(id)
+                else if (!streams.isNullOrEmpty()) accept(streams)
                 else when (mode) {
                     "SCAN" -> capture()
                     "BLANK" -> add(listOf(ScanPage("blank")))
@@ -85,6 +87,36 @@ internal class StudioActivity : StudioBase() {
                 }
             }
         }
+    }
+
+    private fun appendPrivateCopy(id: String) {
+        val repo = store
+        val prior = pages
+        job(R.string.edit_copy,{ stop ->
+            val file = repo.list().single { it.id == id }.file
+            val copy = repo.source(uniqueId())
+            try {
+                file.inputStream().use { input ->
+                    copy.outputStream().use { output ->
+                        val buffer = ByteArray(65536)
+                        while (true) {
+                            if (stop()) throw InterruptedIOException()
+                            val n = input.read(buffer)
+                            if (n < 0) break
+                            output.write(buffer,0,n)
+                        }
+                        output.fd.sync()
+                    }
+                }
+                val added = List(pageCount(copy)) { ScanPage(copy.name,it) }
+                if (stop()) throw InterruptedIOException()
+                repo.save(prior + added)
+                added
+            } catch (failure: Throwable) {
+                copy.delete()
+                throw failure
+            }
+        }) { add(it,false) }
     }
 
     private fun capture() = camera.launch(Intent(this, CaptureActivity::class.java))
