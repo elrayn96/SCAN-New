@@ -9,4 +9,5 @@
     <string name="demo">Demonstração</string>
     <string name="placeholder">Ecrã provisório. Apenas a navegação está disponível.</string>
     <string name="create_hint">Demonstração · escolhe uma opção</string>
+    <string name="home_share_demo">Demonstração de partilha de %s. Nenhum ficheiro será enviado.</string>
 </resources>

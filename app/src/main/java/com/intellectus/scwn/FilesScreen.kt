@@ -40,9 +40,12 @@ internal class FilesScreen(
     private val folder get() = model.folder
     private val order get() = if (model.sort >= 0) model.sort else if (model.recent) 2 else 0
 
+    var onLibraryRendered: (() -> Unit)? = null
+
     init { render() }
 
     fun save(out: Bundle) = out.putSerializable("files", model)
+    fun restoreRecents() { model.restoreRecents(); render() }
     fun recent() { model.navigate(0, true); render(true) }
     fun back(): Boolean {
         val wasSelecting = selecting
@@ -172,6 +175,7 @@ internal class FilesScreen(
             }, gap = 18)
         }
         selectionBar()
+        onLibraryRendered?.invoke()
         if (top) page.scrollTo(0, 0)
     }
 
@@ -300,13 +304,25 @@ internal class FilesScreen(
         }
     }
 
-    private fun contextMenu(entry: DemoEntry) {
+    fun contextMenu(entry: DemoEntry, recent: RecentActions? = null) {
         val keys = setOf(entry.id)
         sheet(entry.name) { dialog ->
             put(label(summary(entry), 13, color = R.color.muted), gap = 4)
-            option(dialog, R.string.files_open, R.drawable.ic_files) { open(entry) }
-            option(dialog, R.string.files_select, R.drawable.home_list) { toggle(entry.id) }
-            option(dialog, R.string.files_share, R.drawable.files_share) { shareNotice() }
+            option(dialog, R.string.files_open, R.drawable.ic_files) {
+                if (recent == null) open(entry) else recent.preview()
+            }
+            if (recent == null) {
+                option(dialog, R.string.files_select, R.drawable.home_list) { toggle(entry.id) }
+            } else {
+                option(dialog, R.string.empty_preview, R.drawable.home_grid) { recent.empty() }
+                option(dialog, R.string.remove_recent, R.drawable.ic_close) {
+                    model.hideRecent(entry.id)
+                    render()
+                }
+            }
+            option(dialog, R.string.files_share, R.drawable.files_share) {
+                if (recent == null) shareNotice() else recent.share()
+            }
             option(dialog, R.string.files_copy, R.drawable.files_copy) { destination(keys, true) }
             option(dialog, R.string.files_move, R.drawable.files_move) { destination(keys, false) }
             option(dialog, R.string.files_rename, R.drawable.files_edit) {

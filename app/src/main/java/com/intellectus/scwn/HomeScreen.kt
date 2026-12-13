@@ -12,7 +12,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -20,7 +19,8 @@ import java.util.Locale
 private enum class Screen { HOME, SEARCH, FILTERS }
 
 internal class HomeScreen(
-    private val host: MainActivity, state: Bundle?, private val seeAll: () -> Unit
+    private val host: MainActivity, private val library: DemoFiles,
+    private val explorer: FilesScreen, state: Bundle?, private val seeAll: () -> Unit
 ) : HomeViews(host) {
     private val page = host.findViewById<ScrollView>(R.id.home_scroll)
     private val body = host.findViewById<LinearLayout>(R.id.home_body)
@@ -30,7 +30,15 @@ internal class HomeScreen(
     private var directFilters = state?.getBoolean("directFilters") == true
     private var grid = state?.getBoolean("grid") == true
     private var previewEmpty = state?.getBoolean("empty") == true
-    private val removed = state?.getStringArrayList("removed") ?: arrayListOf<String>()
+    private var recent = library.homeItems()
+
+    fun refreshLibrary() {
+        val updated = library.homeItems()
+        if (updated != recent) {
+            recent = updated
+            render()
+        }
+    }
     private val positions = state?.getBundle("positions") ?: Bundle()
     private val back = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = goBack()
@@ -46,7 +54,6 @@ internal class HomeScreen(
         it.putBoolean("directFilters", directFilters)
         it.putBoolean("grid", grid)
         it.putBoolean("empty", previewEmpty)
-        it.putStringArrayList("removed", ArrayList(removed))
         it.putBundle("positions", positions)
         search.save(it)
     }
@@ -68,7 +75,7 @@ internal class HomeScreen(
         body.removeAllViews()
         back.isEnabled = screen != Screen.HOME
         dock.isVisible = !back.isEnabled
-        val items = if (previewEmpty) emptyList() else samples.filterNot { it.name in removed }
+        val items = if (previewEmpty) emptyList() else if (screen == Screen.HOME) recent else library.homeItems(includeHidden = true)
         if (screen == Screen.HOME) {
             home(items)
             return
@@ -185,9 +192,9 @@ internal class HomeScreen(
         body.put(label(str(R.string.import_files), 16, true).card().apply {
             gravity = Gravity.CENTER
         }.tap { host.showCreateMenu() }, gap = 12)
-        body.put(link(R.string.restore_samples) {
+        if (previewEmpty || library.homeItems(true).isNotEmpty()) body.put(link(R.string.restore_samples) {
             previewEmpty = false
-            removed.clear()
+            explorer.restoreRecents()
             render()
         }, gap = 12)
     }
@@ -218,7 +225,11 @@ internal class HomeScreen(
         }
         val more = tool(R.drawable.home_more, str(R.string.more_doc, item.name)) { menu(item) }
         val info = column().apply {
-            put(label(item.name, 15, true))
+            put(label(item.name, 15, true).apply {
+                maxLines = if (tile) 3 else 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            if (item.favourite) put(label(str(R.string.files_star), 12, true, R.color.accent))
             put(label(summary(item), 13, color = R.color.muted), gap = 4)
         }
         return (if (tile) column() else row()).card().apply {
@@ -242,25 +253,19 @@ internal class HomeScreen(
     }
 
     private fun menu(item: Sample) {
-        val dialog = BottomSheetDialog(host)
-        val panel = column().card(R.drawable.bg_dock).apply {
-            setPadding(dp(16))
-            put(label(item.name, 18, true))
-            put(label(str(R.string.demo), 13, color = R.color.muted))
-            put(link(R.string.details_doc) { dialog.dismiss(); details(item) })
-            put(link(R.string.remove_recent) {
-                dialog.dismiss()
-                removed.add(item.name)
-                render()
-            })
-            put(link(R.string.empty_preview) {
-                dialog.dismiss()
+        explorer.contextMenu(library[item.id], RecentActions(
+            preview = { details(item) },
+            empty = {
                 previewEmpty = true
                 navigate(Screen.HOME)
-            })
-            put(link(R.string.close) { dialog.dismiss() })
-        }
-        dialog.setContentView(panel)
-        dialog.show()
+            },
+            share = {
+                AlertDialog.Builder(host).setTitle(R.string.files_share)
+                    .setMessage(str(R.string.home_share_demo, item.name))
+                    .setPositiveButton(R.string.close, null).show()
+            }
+        ))
     }
 }
+
+internal class RecentActions(val preview: () -> Unit, val empty: () -> Unit, val share: () -> Unit)

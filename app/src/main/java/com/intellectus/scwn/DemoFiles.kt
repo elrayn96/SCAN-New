@@ -24,6 +24,18 @@ internal class DemoFiles : Serializable {
     var favouritesOnly = false
     val selected = linkedSetOf<Int>()
 
+    private val hiddenRecents = mutableSetOf<Int>()
+    fun hideRecent(id: Int) { hiddenRecents.add(id) }
+    fun restoreRecents() = hiddenRecents.clear()
+
+    fun homeItems(includeHidden: Boolean = false, today: LocalDate = LocalDate.now()) =
+        nodes.values.mapNotNull { entry ->
+            val kind = entry.kind ?: return@mapNotNull null
+            if (!includeHidden && entry.id in hiddenRecents) return@mapNotNull null
+            Sample(entry.name, entry.pages, entry.kb, today.toEpochDay() - entry.modified.toEpochDay(),
+                kind, entry.id, entry.favourite)
+        }.sortedBy { it.daysAgo }
+
     private val docs = add(0, "Documentos")
 
     init {
@@ -84,7 +96,7 @@ internal class DemoFiles : Serializable {
         val recursive = recent || favouritesOnly || type != 0 || query.isNotEmpty()
         val items = nodes.values.filter { e ->
             (e.parent == folder || (recursive && (folder == 0 || path(e.parent).any { it.id == folder }))) &&
-                (!recent || !e.folder) && (!favouritesOnly || e.favourite) &&
+                (!recent || (!e.folder && e.id !in hiddenRecents)) && (!favouritesOnly || e.favourite) &&
                 (type == 0 || e.kind?.ordinal == type - 1) && e.name.contains(query, true)
         }
         val byName = compareBy<DemoEntry> { it.name.lowercase() }
