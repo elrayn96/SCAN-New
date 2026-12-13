@@ -35,7 +35,7 @@ internal class HomeScreen(
 
     fun refreshLibrary() {
         val updated = library.homeItems()
-        if (updated != recent) {
+        if (updated != recent || screen == Screen.SEARCH) {
             recent = updated
             render()
         }
@@ -80,7 +80,11 @@ internal class HomeScreen(
         body.removeAllViews()
         back.isEnabled = screen != Screen.HOME
         dock.isVisible = !back.isEnabled
-        val items = if (previewEmpty) emptyList() else if (screen == Screen.HOME) recent else library.homeItems(includeHidden = true)
+        val items = when {
+            previewEmpty -> emptyList()
+            screen == Screen.HOME -> recent
+            else -> library.homeItems(includeHidden = true)
+        }
         if (screen == Screen.HOME) {
             home(items)
             return

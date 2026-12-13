@@ -25,7 +25,9 @@ internal class DemoFiles : Serializable {
     val selected = linkedSetOf<Int>()
 
     private val hiddenRecents = mutableSetOf<Int>()
+    fun isRecent(id: Int) = id !in hiddenRecents
     fun hideRecent(id: Int) { hiddenRecents.add(id) }
+    fun showRecent(id: Int) { hiddenRecents.remove(id) }
     fun restoreRecents() = hiddenRecents.clear()
 
     fun homeItems(includeHidden: Boolean = false, today: LocalDate = LocalDate.now()) =
@@ -132,7 +134,7 @@ internal class DemoFiles : Serializable {
 
     fun remove(ids: Set<Int>) {
         val all = nodes.keys.filter { key -> path(key).any { it.id in ids } }
-        all.forEach { nodes.remove(it) }
+        all.forEach { nodes.remove(it); hiddenRecents.remove(it) }
         selected.clear()
     }
 

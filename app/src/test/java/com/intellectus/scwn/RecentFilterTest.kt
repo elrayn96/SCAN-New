@@ -64,6 +64,9 @@ class RecentFilterTest {
         assertEquals(false, tree.visible().any { it.id == item.id })
         assertEquals(false, tree.homeItems().contains(item))
         assertEquals(item, tree.homeItems(true).first { it.id == item.id })
+        tree.showRecent(item.id)
+        assertEquals(true, tree.isRecent(item.id))
+        tree.hideRecent(item.id)
         tree.restoreRecents()
         assertEquals(item, tree.homeItems().first())
     }

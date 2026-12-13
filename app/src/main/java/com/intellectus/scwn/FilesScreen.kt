@@ -315,8 +315,10 @@ internal class FilesScreen(
                 option(dialog, R.string.files_select, R.drawable.home_list) { toggle(entry.id) }
             } else {
                 option(dialog, R.string.empty_preview, R.drawable.home_grid) { recent.empty() }
-                option(dialog, R.string.remove_recent, R.drawable.ic_close) {
-                    model.hideRecent(entry.id)
+                val visible = model.isRecent(entry.id)
+                option(dialog, if (visible) R.string.remove_recent else R.string.home_restore_one,
+                    if (visible) R.drawable.ic_close else R.drawable.panel_retry) {
+                    if (visible) model.hideRecent(entry.id) else model.showRecent(entry.id)
                     render()
                 }
             }
