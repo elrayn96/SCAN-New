@@ -81,6 +81,13 @@ O titular aceitou a etapa A com ressalvas visuais e autorizou o avanço. O PR #2
 - [ ] Galaxy A06 em modo avião — comparar os cinco estados com a referência 01, pesquisar «recibo», cancelar e aplicar filtros, testar intervalo inválido, grelha, rotação, Voltar, remoção e reposição. Rever contraste, fontes ampliadas, teclado, TalkBack e modo nocturno.
 - [ ] Aguardar validação visual do titular antes da etapa C.
 
+#### Revisão no Galaxy A06 — Etapa B
+
+- O titular instalou o Debug de referência da etapa B no SM-A065F, Android 16, em 16 s. Passaram 8 dos 9 testes instrumentados. Em `recreateWithSheetAndDismissToPreviousTab`, o Espresso tentou verificar a janela da actividade sem foco após a recriação. A execução conjunta falhou. O excerto não confirma isoladamente o resultado do Lint.
+- As capturas mostram sombras truncadas nos cantos e pouco espaço antes de Recentes. Foram ajustados o recorte, a elevação e os intervalos. A fonte do sistema foi mantida. O teste procura agora o diálogo antes e depois da recriação.
+- Revisão local — seis testes JVM aprovados e 47 XML analisados. A distribuição Gradle continua indisponível no ambiente Linux.
+- [ ] Repetir os nove testes no telefone e inspeccionar os cantos dos atalhos, lista, grelha e barra inferior com a fonte Samsung.
+
 ## Requisitos funcionais — matriz A.2
 
 Todos os estados D/I/T/V começam sem registo de validação neste checklist. Consultar as fichas originais para evidências e propostas.

@@ -43,6 +43,9 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Fixed
 
+- Ajuste do espaço antes de Recentes, alinhamento dos cartões da grelha e correcção do recorte das sombras dos cartões e da barra inferior.
+- O teste de recriação identifica explicitamente a janela do painel Criar. Repetição pendente no Galaxy A06.
+
 - Substituição dos ícones predefinidos e remoção de pixels residuais fora da área segura da variante temática.
 
 ### Research
@@ -85,9 +88,9 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ### Known Issues
 
-- Etapa B sem validação Android ou comparação de capturas com a referência 01. O estado dos exemplos é temporário.
+- Etapa B com validação parcial no Galaxy A06. Falta confirmar as correcções visuais e de teste. O estado dos exemplos é temporário.
 
-- Etapa A por compilar e validar no telefone. O Wrapper encontrou a rede indisponível ao tentar obter o Gradle 9.3.1 ausente da cache Linux. A fidelidade visual e o impacto no APK continuam por medir.
+- A validação da etapa A no telefone foi parcial. O Wrapper encontrou a rede indisponível ao tentar obter o Gradle 9.3.1 ausente da cache Linux. A fidelidade visual e o impacto no APK continuam por medir.
 
 - A viabilidade de todos os requisitos funcionais ainda não foi demonstrada.
 - Os motores OCR e PDF ainda não foram seleccionados definitivamente.
