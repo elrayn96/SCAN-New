@@ -79,4 +79,9 @@
     <string name="order_pages">Arrasta para ordenar ou toca para seleccionar</string>
     <string name="extract_many">Extrair</string>
     <string name="need_selection">Selecciona pelo menos uma página.</string>
+    <string name="browse_directory">Explorar pasta autorizada</string>
+    <string name="tree_directory">Pasta · %1$s</string>
+    <string name="tree_import">Importar cópia · %1$s</string>
+    <string name="no_tree_pdfs">Sem pastas ou PDFs visíveis</string>
+    <string name="new_directory">Criar pasta</string>
 </resources>

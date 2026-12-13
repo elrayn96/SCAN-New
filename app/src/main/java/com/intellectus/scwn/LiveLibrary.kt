@@ -335,6 +335,10 @@ internal class MainActivity : StudioBase() {
             }
             library.put(label(str(R.string.files),23,true).apply { id=R.id.files_title })
             library.put(label(str(R.string.local_library),14,color=R.color.muted))
+            library.put(link(R.string.browse_directory) {
+                if (prefs.contains("tree")) startActivity(Intent(this@MainActivity,TreeActivity::class.java))
+                else chooseFolder()
+            })
             library.put(link(R.string.search_title) { searchMode=1; choose(0,false); redraw() })
             toolbar(library,str(R.string.documents_demo),false)
             val visible = items.filter { !starred || it.favourite }
