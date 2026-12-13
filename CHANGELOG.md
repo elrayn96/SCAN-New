@@ -9,6 +9,12 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+### Interfaces de demonstração — E, F e revisão integrada
+
+- Actividade com filtros, fila, rascunhos, detalhes e acções simuladas. Definições com pesquisa e oito categorias. Pré-visualização de temas e cores em memória.
+- Sete testes JVM e cinco instrumentados adicionais. A etapa D passou na validação comunicada pelo titular e foi integrada pelo PR #5.
+
+
 ### Added
 
 - Etapa D — orientação horizontal explícita do cabeçalho de criação para corrigir o erro Orientation do Lint.
