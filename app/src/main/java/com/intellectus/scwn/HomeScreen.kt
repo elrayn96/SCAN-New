@@ -88,7 +88,7 @@ internal class HomeScreen(
         body.put(content, gap = 12)
         if (filters) search.filters(content) { navigate(Screen.SEARCH) }
         else search.search(content, items, { navigate(Screen.FILTERS) }) { parent, item ->
-            parent.put(document(item, false), gap = 6)
+            parent.put(document(item, false), gap = 8)
         }
     }
 
@@ -147,16 +147,16 @@ internal class HomeScreen(
         }
         body.put(row().apply {
             put(label(str(R.string.recents), 19, true), 1f)
-            if (!grid && !compact) put(link(R.string.see_all, seeAll))
+            if (!compact) put(link(R.string.see_all, seeAll))
             put(tool(R.drawable.home_list, str(R.string.list_mode), !grid) { grid = false; render() })
             put(tool(R.drawable.home_grid, str(R.string.grid_mode), grid) { grid = true; render() })
-        }, gap = 8)
-        if (grid || compact) body.put(link(R.string.see_all, seeAll))
+        }, gap = if (grid) 12 else 16)
+        if (compact) body.put(link(R.string.see_all, seeAll))
         items.chunked(if (grid && !compact) 2 else 1).forEach { group ->
             body.put(row().apply {
                 group.forEachIndexed { i, item -> put(document(item, grid), 1f, i * 10) }
                 if (grid && !compact && group.size == 1) put(View(context), 1f, 10)
-            }, gap = 6)
+            }, gap = 8)
         }
     }
 

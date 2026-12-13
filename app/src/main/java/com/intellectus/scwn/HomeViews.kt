@@ -32,6 +32,10 @@ internal open class HomeViews(val context: Context) {
             else -> LinearLayout.LayoutParams.WRAP_CONTENT
         }
         addView(child, LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.WRAP_CONTENT, weight).apply {
+            // Match the tallest card when its neighbour wraps onto another line.
+            if (!vertical && child.background != null && weight > 0f) {
+                height = LinearLayout.LayoutParams.MATCH_PARENT
+            }
             if (vertical) topMargin = dp(gap) else marginStart = dp(gap)
         })
     }
