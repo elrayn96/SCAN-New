@@ -12,4 +12,8 @@
     <item type="id" name="files_grid" />
     <item type="id" name="files_list" />
     <item type="id" name="home_grid_toggle" />
+    <item type="id" name="creation_heading" />
+    <item type="id" name="creation_primary" />
+    <item type="id" name="creation_name" />
+    <item type="id" name="creation_summary" />
 </resources>
