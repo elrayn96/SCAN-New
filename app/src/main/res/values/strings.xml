@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">SCAN - New</string>
+    <string name="home">Início</string>
+    <string name="files">Ficheiros</string>
+    <string name="create">Criar</string>
+    <string name="activity_label">Actividade</string>
+    <string name="settings">Definições</string>
+    <string name="close">Fechar</string>
+    <string name="demo">Demonstração</string>
+    <string name="placeholder">Ecrã provisório. Apenas a navegação está disponível.</string>
+    <string name="create_hint">Painel provisório. As opções de criação ainda não estão disponíveis.</string>
 </resources>

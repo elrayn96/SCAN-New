@@ -13,6 +13,7 @@
         android:theme="@style/Theme.SCANNew">
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.SCANNew.Start"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

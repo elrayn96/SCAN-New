@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.SCANNew.Start" parent="Theme.SCANNew">
+        <item name="android:windowBackground">@drawable/start_window</item>
+    </style>
+</resources>
