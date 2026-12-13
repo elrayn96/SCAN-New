@@ -1,0 +1,155 @@
+package com.intellectus.scwn
+
+import java.io.Serializable
+import java.time.LocalDate
+
+internal data class DemoEntry(
+    val id: Int, val parent: Int, val name: String, val kind: FileKind? = null,
+    val kb: Long = 0, val pages: Int = 0, val created: LocalDate = LocalDate.now(),
+    val modified: LocalDate = created, val favourite: Boolean = false
+) : Serializable {
+    val folder get() = kind == null
+}
+
+/** Synthetic, bounded tree. No path in this model is a storage location. */
+internal class DemoFiles : Serializable {
+    private val nodes = linkedMapOf<Int, DemoEntry>()
+    private var next = 1
+    var folder = 0
+    var mode = 0
+    var sort = -1
+    var type = 0
+    var recent = false
+    var query = ""
+    var favouritesOnly = false
+    val selected = linkedSetOf<Int>()
+
+    init {
+        val docs = add(0, "Documentos")
+        val personal = add(0, "Pessoais")
+        val work = add(0, "Trabalho")
+        val study = add(0, "Estudo")
+        val contracts = add(docs, "Contratos")
+        val forms = add(docs, "Formulários")
+        val receipts = add(docs, "Recibos")
+        val archive = add(receipts, "Arquivo")
+        val parents = listOf(forms, receipts, docs, contracts, archive, personal, study)
+        val sizes = listOf(1200L, 240L, 3400L, 1900L, 560L, 820L, 8L)
+        samples.forEachIndexed { i, sample ->
+            add(parents[i], sample.name, sample.kind, sizes[i], sample.pages, sample.daysAgo)
+        }
+        add(docs, "Relatório.pdf", FileKind.PDF, 6700, 15, 10)
+        add(work, "Projecto.pdf", FileKind.PDF, 940, 4, 21)
+    }
+
+    private fun add(parent: Int, name: String, kind: FileKind? = null, kb: Long = 0,
+                    pages: Int = 0, age: Long = 0): Int {
+        val id = next++
+        nodes[id] = DemoEntry(id, parent, name, kind, kb, pages, LocalDate.now().minusDays(age))
+        return id
+    }
+
+    operator fun get(id: Int) = nodes.getValue(id)
+    fun children(id: Int) = nodes.values.filter { it.parent == id }
+    fun path(id: Int): List<DemoEntry> =
+        generateSequence(nodes[id]) { nodes[it.parent] }.toList().asReversed()
+    fun size(id: Int): Long = if (id != 0 && !get(id).folder) get(id).kb
+        else children(id).sumOf { size(it.id) }
+
+    fun navigate(id: Int, showRecent: Boolean = false) {
+        folder = id
+        recent = showRecent
+        query = ""
+        type = 0
+        favouritesOnly = false
+        selected.clear()
+    }
+
+    fun back(): Boolean {
+        when {
+            selected.isNotEmpty() -> selected.clear()
+            query.isNotEmpty() -> query = ""
+            recent || favouritesOnly || type != 0 -> navigate(folder)
+            folder != 0 -> navigate(get(folder).parent)
+            else -> return false
+        }
+        return true
+    }
+
+    fun visible(): List<DemoEntry> {
+        val recursive = recent || favouritesOnly || type != 0 || query.isNotEmpty()
+        val items = nodes.values.filter { e ->
+            (e.parent == folder || (recursive && (folder == 0 || path(e.parent).any { it.id == folder }))) &&
+                (!recent || !e.folder) && (!favouritesOnly || e.favourite) &&
+                (type == 0 || e.kind?.ordinal == type - 1) && e.name.contains(query, true)
+        }
+        val byName = compareBy<DemoEntry> { it.name.lowercase() }
+        val order = when (if (recent && sort == -1) 2 else sort) {
+            1 -> byName.reversed()
+            2 -> compareByDescending { it.modified }
+            3 -> compareBy { it.modified }
+            4 -> compareByDescending { size(it.id) }
+            5 -> compareBy { size(it.id) }
+            else -> byName
+        }
+        return items.sortedWith(compareByDescending<DemoEntry> { it.folder }.then(order))
+    }
+
+    fun favourite(id: Int) {
+        nodes[id] = get(id).copy(favourite = !get(id).favourite)
+    }
+
+    private fun validName(parent: Int, name: String, except: Int = -1) =
+        name.isNotBlank() && name.length <= 100 && name !in listOf(".", "..") &&
+            name.none { it == '/' || it == '\\' || it.isISOControl() } &&
+            children(parent).none { it.id != except && it.name.equals(name, true) }
+
+    fun edit(parent: Int, id: Int?, input: String): Boolean {
+        val name = input.trim()
+        if (!validName(parent, name, id ?: -1)) return false
+        if (id == null) {
+            if (nodes.size >= 128) return false
+            add(parent, name)
+        } else nodes[id] = get(id).copy(name = name, modified = LocalDate.now())
+        return true
+    }
+
+    fun remove(ids: Set<Int>) {
+        val all = nodes.keys.filter { key -> path(key).any { it.id in ids } }
+        all.forEach { nodes.remove(it) }
+        selected.clear()
+    }
+
+    fun allowed(ids: Set<Int>, target: Int) = (target == 0 || nodes[target]?.folder == true) &&
+        path(target).none { it.id in ids }
+
+    fun transferIntoNew(ids: Set<Int>, target: Int, name: String, copy: Boolean): Boolean {
+        if (!allowed(ids, target) || !edit(target, null, name)) return false
+        val created = next - 1
+        if (transfer(ids, created, copy)) return true
+        nodes.remove(created)
+        next--
+        return false
+    }
+
+    fun transfer(ids: Set<Int>, target: Int, copy: Boolean): Boolean {
+        if (ids.isEmpty() || !allowed(ids, target)) return false
+        // Selecting a parent and its child must not duplicate the child.
+        val roots = ids.map { get(it) }.filter { path(it.parent).none { p -> p.id in ids } }
+        if (roots.distinctBy { it.name.lowercase() }.size != roots.size ||
+            roots.any { !validName(target, it.name) }) return false
+        if (copy) {
+            val tree = nodes.values.filter { e -> path(e.id).any { it.id in ids } }
+                .sortedBy { path(it.id).size }
+            if (tree.size + nodes.size > 128) return false
+            val mapped = mutableMapOf<Int, Int>()
+            for (entry in tree) {
+                val id = next++
+                mapped[entry.id] = id
+                nodes[id] = entry.copy(id = id, parent = mapped[entry.parent] ?: target)
+            }
+        } else roots.forEach { nodes[it.id] = it.copy(parent = target) }
+        selected.clear()
+        return true
+    }
+}
