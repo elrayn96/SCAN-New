@@ -28,6 +28,7 @@ internal class FilesScreen(
         clipToPadding = false
     }
     val page = ScrollView(host).apply {
+        id = R.id.files_page
         isSaveEnabled = false
         addView(body)
     }

@@ -1,0 +1,171 @@
+<resources>
+  <string-array name="feed_tabs">
+    <item>Todas</item>
+    <item>Activas</item>
+    <item>Rascunhos</item>
+    <item>Concluídas</item>
+  </string-array>
+  <string-array name="stage_names">
+    <item>Em progresso</item>
+    <item>Fila de espera</item>
+    <item>Em pausa</item>
+    <item>Falhadas</item>
+    <item>Concluídas</item>
+    <item>Rascunhos</item>
+    <item>Canceladas</item>
+  </string-array>
+  <string-array name="task_names">
+    <item>Digitalização</item>
+    <item>Conversão para PDF</item>
+    <item>Juntar documentos</item>
+    <item>Exportação do PDF</item>
+    <item>Digitalização (rascunho)</item>
+    <item>Documento em edição</item>
+    <item>Juntar documentos</item>
+    <item>Digitalização</item>
+    <item>Conversão para PDF</item>
+    <item>Juntar documentos</item>
+    <item>Compressão de PDF</item>
+  </string-array>
+  <string-array name="task_files">
+    <item>Documento 01.pdf · 3 de 5 páginas</item>
+    <item>12 imagens</item>
+    <item>Relatório + Anexos</item>
+    <item>Documento 02.pdf · Falha simulada</item>
+    <item>5 páginas · Editado hoje, 10:21</item>
+    <item>2 páginas · Ontem, 16:47</item>
+    <item>3 ficheiros · Ontem, 09:30</item>
+    <item>Documento 03.pdf · 5 páginas</item>
+    <item>Facturas.pdf · 12 páginas</item>
+    <item>Relatório final.pdf · 3 ficheiros</item>
+    <item>Manual.pdf · 28 páginas</item>
+  </string-array>
+  <string-array name="task_commands">
+    <item>Pausar</item>
+    <item>Retomar</item>
+    <item>Cancelar</item>
+    <item>Tentar novamente</item>
+    <item>Iniciar</item>
+    <item>Simular conclusão</item>
+  </string-array>
+  <string-array name="categories">
+    <item>Aparência</item>
+    <item>Idioma</item>
+    <item>Documentos</item>
+    <item>Digitalização</item>
+    <item>Armazenamento</item>
+    <item>Segurança</item>
+    <item>Notificações</item>
+    <item>Sobre a aplicação</item>
+  </string-array>
+  <string-array name="summaries">
+    <item>Tema e cor principal</item>
+    <item>Idioma da aplicação</item>
+    <item>Formato e tamanho do PDF</item>
+    <item>Câmara, detecção e processamento</item>
+    <item>Espaço e localização</item>
+    <item>Bloqueio, permissões e privacidade</item>
+    <item>Alertas e actividade</item>
+    <item>Versão, licenças e contactos</item>
+  </string-array>
+  <string-array name="languages">
+    <item>Português (Moçambique)</item>
+    <item>Português (Portugal)</item>
+    <item>Inglês</item>
+    <item>Francês</item>
+    <item>Changana</item>
+    <item>Alemão</item>
+    <item>Mandarim</item>
+    <item>Espanhol</item>
+  </string-array>
+  <string-array name="themes">
+    <item>Claro</item>
+    <item>Escuro</item>
+    <item>Sistema</item>
+  </string-array>
+  <string-array name="colour_names">
+    <item>Azul</item>
+    <item>Turquesa</item>
+    <item>Verde</item>
+    <item>Violeta</item>
+    <item>Laranja</item>
+    <item>Vermelho</item>
+    <item>Rosa</item>
+    <item>Índigo</item>
+    <item>Ciano</item>
+    <item>Lima</item>
+    <item>Castanho</item>
+    <item>Grafite</item>
+  </string-array>
+  <string-array name="lock_methods">
+    <item>PIN</item>
+    <item>Biometria</item>
+  </string-array>
+  <string-array name="filters_demo">
+    <item>Original</item>
+    <item>Escala de cinzentos</item>
+    <item>Preto e branco</item>
+  </string-array>
+  <string-array name="alerts_demo">
+    <item>Notificações gerais</item>
+    <item>Actividade de documentos</item>
+    <item>Tarefas em curso</item>
+    <item>Lembretes</item>
+  </string-array>
+  <string-array name="about_demo">
+    <item>Novidades</item>
+    <item>Licenças e terceiros</item>
+    <item>Termos de utilização</item>
+    <item>Privacidade</item>
+    <item>Contactos e suporte</item>
+  </string-array>
+  <string name="temporary">Demonstração · alterações temporárias</string>
+  <string name="feed_detail">Detalhes da tarefa</string>
+  <string name="draft_detail">Pré-visualização do rascunho</string>
+  <string name="draft_notice">Este rascunho é um exemplo. A edição ainda não está disponível.</string>
+  <string name="task_cancel">Cancelar esta tarefa de demonstração?</string>
+  <string name="confirm_demo">Confirmar</string>
+  <string name="empty_feed">Sem tarefas neste filtro.</string>
+  <string name="alert_notice">Sem novos alertas de demonstração.</string>
+  <string name="section_count">%1$s (%2$d)</string>
+  <string name="task_state">Estado</string>
+  <string name="task_begin">Início</string>
+  <string name="task_clock">Hoje, 10:08</string>
+  <string name="task_elapsed">Tempo decorrido</string>
+  <string name="task_size">Tamanho de exemplo</string>
+  <string name="settings_search">Pesquisar definições</string>
+  <string name="pending_demo">Esta opção ainda não está disponível na demonstração.</string>
+  <string name="language_note">A selecção é ilustrativa. A interface continua em Português (Moçambique).</string>
+  <string name="appearance_theme">Tema</string>
+  <string name="appearance_colour">Cor principal</string>
+  <string name="colour_title">Escolher cor principal</string>
+  <string name="colour_apply">Aplicar</string>
+  <string name="preview_title">Pré-visualização · %s</string>
+  <string name="proposal">Densidade e estilos de ícones aguardam aprovação.</string>
+  <string name="default_format">Formato por omissão</string>
+  <string name="ocr_demo">OCR automático</string>
+  <string name="ocr_note">Apenas com 4 GB de RAM ou mais e recursos disponíveis. Nos restantes dispositivos, o modo previsto é manual. Sem processamento nesta demonstração.</string>
+  <string name="rear_camera">Câmara traseira</string>
+  <string name="edge_detect">Detecção de bordas</string>
+  <string name="perspective">Correcção de perspectiva</string>
+  <string name="initial_filter">Filtro inicial</string>
+  <string name="enhance_demo">Melhoria da imagem</string>
+  <string name="shadow_demo">Remoção de sombras</string>
+  <string name="storage_location">Localização prevista</string>
+  <string name="storage_note">Documents/SCAN - New/ · acesso futuro pelo selector do Android</string>
+  <string name="used_demo">Espaço de exemplo</string>
+  <string name="storage_manage">Gerir armazenamento</string>
+  <string name="lock_demo">Bloquear aplicação</string>
+  <string name="unlock_demo">Método de desbloqueio</string>
+  <string name="protect_demo">Proteger documentos e pastas</string>
+  <string name="security_note">Simulação sem protecção real. Nenhum dado é cifrado.</string>
+  <string name="permissions_demo">Permissões</string>
+  <string name="version_demo">Versão %1$s (%2$d)</string>
+  <string name="alerts_note">Nenhum alerta será enviado.</string>
+  <string name="theme_hint">Tema e cores apenas na pré-visualização.</string>
+  <string name="feed_mock">00:01:26</string>
+  <string name="feed_amount">8,4 MB</string>
+  <string name="space_mock">28,4 GB de 128 GB · 22%%</string>
+  <string name="feed_percent">%d%%</string>
+  <string name="draft_open">Ver rascunho</string>
+</resources>

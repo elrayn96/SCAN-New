@@ -127,7 +127,7 @@ No Galaxy A06 SM-A065F com Android 16, o APK Debug foi instalado offline em 27 s
 
 O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes instrumentados no SM-A065F com Android 16. A execução conjunta de testes unitários, Lint e testes instrumentados terminou com sucesso em 57 s. O relatório HTML do Lint foi gerado. Não se presume ausência de avisos. Integração no PR #4 com o commit de merge `dce171a`.
 
-### Fase 02 — Etapa D em validação visual
+### Fase 02 — Etapa D integrada pelo PR #5
 
 - Revisão do titular — o painel Criar cresce a partir da base e apresenta cinco cartões sobre fundo translúcido. Scanear abre directamente um visor ilustrativo. Simular captura conduz à exportação com formato e tamanho (apenas PDF). Sem acesso à câmara ou armazenamento.
 - Juntar documentos usa uma cópia dos metadados dos PDFs fictícios do explorador. Recentes apresenta até quatro exemplos. Documentos acompanha a árvore dessa pasta e Outros reúne os restantes. A selecção exige pelo menos dois itens distintos. A grelha de duas colunas apresenta miniaturas ilustrativas. Premir e arrastar um cartão desloca os restantes. As setas usam o identificador do documento. O progresso e o resultado são simulados. Nenhum ficheiro é gravado ou partilhado.
@@ -137,7 +137,17 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 - [x] Galaxy A06 com Android 16 (50df528) — instalação e 20 testes instrumentados aprovados. Lint indicou um erro de orientação e 19 avisos. Orientação do cabeçalho declarada. Repetir Lint.
 - [ ] Em modo avião, testar as cinco entradas a partir de cada aba e do Início, Voltar, rotação, teclado, texto ampliado, TalkBack, temas, orientação e animações desligadas.
 - [ ] Testar selecção entre categorias, arrasto, setas, cancelamento e conclusão. Confirmar que a lista de ficheiros se mantém intacta e comparar as capturas com a referência 03.
-- [ ] Aguardar validação do titular antes de abrir o PR da etapa D ou avançar para Actividade.
+- [x] O titular confirmou a passagem dos testes e do Lint após a correcção do cabeçalho. PR #5 integrado em 4e0dd3e. O número final de avisos não foi comunicado.
+
+### Fase 02 — Etapas E, F e G reunidas por indicação do titular
+
+- Referência 04 — quatro filtros, grupos recolhíveis, fila, falhas, rascunhos, detalhes e acções em memória. A conclusão é manual para permitir testar cada estado. Os filtros passam para duas linhas em ecrãs estreitos.
+- Referências 05 e 06 — oito categorias pesquisáveis, oito idiomas ilustrativos, tamanhos e formatos aprovados, tema claro, escuro ou do sistema e doze cores na pré-visualização. Sem persistência, traduções completas, acesso ao armazenamento, OCR, bloqueio ou notificações reais. Densidade e estilos de ícones aguardam decisão.
+- Linux — 36 testes JVM passaram no compilador autónomo. 83 XML verificados estaticamente. Distribuição Gradle 9.3.1 ausente e download bloqueado pela rede. Sem APK, medição de tamanho ou captura nova.
+- [ ] Compilar Debug, Release e testes. Repetir Lint e executar os 25 testes instrumentados no Galaxy A06.
+- [ ] Em modo avião, comparar as seis referências com capturas reais. Rever alvos de toque, rotação, texto ampliado, TalkBack, contraste, temas, navegação por gestos e três botões, incluindo limites do deslize e regresso do menu Criar.
+- [ ] Esvaziar Activas, cancelar e repetir tarefas, experimentar diálogos e pesquisa, sair da escolha de cor sem aplicar e confirmar recuperação das abas após rotação. Validar pré-visualização nos dois temas.
+- [ ] Aguardar aprovação visual e autorização do titular antes do próximo PR.
 
 ## Requisitos funcionais — matriz A.2
 
