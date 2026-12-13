@@ -8,4 +8,12 @@
     <string name="darker">Exposição −</string>
     <string name="lighter">Exposição +</string>
     <string name="unsupported_control">Este controlo não está disponível neste dispositivo.</string>
+    <string name="folder_failed">A pasta não está acessível ou a gravação não foi verificada. A cópia privada permanece disponível. Verifica se há uma cópia incompleta antes de escolher outra pasta.</string>
+    <string name="folder_advice">O PDF já está na biblioteca privada. Selecciona ou cria Documents/SCAN - New para guardar uma cópia externa. Os ficheiros privados são removidos ao desinstalar.</string>
+    <string name="export_folder">Guardar cópia na pasta</string>
+    <string name="verified_copy">Cópia verificada na pasta autorizada: %s</string>
+    <string name="no_handler">Não há uma aplicação disponível para esta acção.</string>
+    <string name="stopped_job">Operação interrompida. Verifica a pasta de destino antes de repetir.</string>
+    <string name="job_error">Não foi possível concluir. Verifica o formato, o espaço disponível e o acesso ao ficheiro.</string>
+    <string name="protected_input">Acesso recusado ou PDF protegido. Usa uma cópia desbloqueada com autorização.</string>
 </resources>
