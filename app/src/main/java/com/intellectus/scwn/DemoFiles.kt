@@ -49,6 +49,8 @@ internal class DemoFiles : Serializable {
         return id
     }
 
+    fun pdfExamples() = nodes.values.filter { it.kind == FileKind.PDF }.sortedByDescending { it.modified }
+
     operator fun get(id: Int) = nodes.getValue(id)
     fun children(id: Int) = nodes.values.filter { it.parent == id }
     fun path(id: Int): List<DemoEntry> =
