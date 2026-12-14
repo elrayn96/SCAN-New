@@ -158,6 +158,43 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 - [ ] Galaxy A06 em modo avião — comparar lista, grelha, pesquisa com e sem resultados, filtros, calendário, estado vazio, menu, renomeação e tema escuro com 01, 02 e 06. Conferir pesquisa de “recibo”, 2 resultados, Hoje sem resultados, intervalo invertido, cancelamento e reposição. Rodar com pesquisa e pré-visualização abertas. Verificar fonte ampliada, teclado, gestos, três botões e TalkBack.
 - [ ] Obter validação visual explícita do titular. Funcionalidades reais e respectivos estados de implementação, teste e validação continuam pendentes.
 
+### Fase 02-H — revisão integrada de 14 de Dezembro de 2026
+
+- **D** — Retoma do processo incremental. Base `main` em `be6b5555b1fb64d42e6bb2611aded4699f0b0c7a`, merge do PR #7. Trabalho em `feat/phase-02h`. A referência remota experimental `feat/mvp` permanece em `8d803e969d3db790b685460ec895a08641947ee5`. Nesta cópia nova não havia branch local MVP. Sem consulta do conteúdo experimental ou integração.
+- **I** — Ajustes exclusivamente demonstrativos em F01, F02, F03, F15 e F17. Gestos locais, regresso por níveis de filtro, estado vazio, descrição do cancelamento, partilha ilustrativa e contraste. Sem permissões, motores ou persistência novos.
+- **T** — Conferidos os seis SHA-256 das referências, 84 XML e referências locais, contraste em oito combinações de cores, matriz original e diferenças Git. Inventário inicial de 41 testes JVM e 30 instrumentados. Agora 45 e 33, respectivamente, com verificação adicional de partilha no teste de junção. Nenhum teste JVM ou Android executado nesta revisão.
+- **V** — Pendente no Galaxy A06. A aprovação das imagens e os resultados anteriores não encerram a Fase 02.
+
+#### Auditoria estática e ensaios pendentes
+
+| Área | Constatação no código e verificação no aparelho |
+|---|---|
+| Arranque e navegação | Logótipo, gradiente, barra flutuante e Criar preservados. Ensaiar arrasto, cancelamento, extremos sem ciclo, Voltar, deslocação e recriação. Uma faixa com conteúdo excedente deve deslocar-se sem mudar de aba. |
+| Início | Início e Ficheiros usam a mesma árvore DemoFiles. Testar grelha, pesquisa combinada, limites das datas, ordenação numérica, remoção e reposição individual, renomeação, eliminação, pré-visualização e notificações. |
+| Ficheiros | Regressar por selecção, pesquisa, tipo e contexto. Conferir pasta vazia, hierarquia, títulos na grelha, detalhes, menus e cancelamento de cópia, movimento e eliminação. |
+| Criar | Confirmar expansão e transparência, cinco entradas, visor simulado, setas e arrasto, formato e cinco tamanhos na exportação, progresso e conclusão. A partilha deve explicar a simulação. |
+| Actividade | Ensaiar fila, filtros, rascunhos, histórico, grupos vazios, detalhes, pausa, retoma, cancelamento e repetição. |
+| Definições | Verificar pesquisa, categorias, selectores, cancelamento e informação da aplicação. Segurança, notificações e armazenamento são ilustrativos. A escolha de idioma não traduz os ecrãs. |
+| Aparência | A amostra de tema e cor permanece localizada, conforme o aviso existente. Confirmar claro, escuro, sistema, aplicar, cancelar e recriar. As abas seguem os recursos do sistema. Não se activou um tema global novo. |
+
+As referências mostram também opções de densidade e estilo de ícones que continuam propostas. Mantêm-se as decisões sobre «Scanear», grelha de ordenação e tamanho na exportação. O resultado da junção coloca a partilha ao lado da localização. O vermelho para texto deixou de depender da cor do símbolo PDF. Contraste calculado entre 4,94 e 6,01 no tema claro e entre 6,81 e 8,70 no escuro sobre as cores base, superfície, luz e brilho. Falta comparar capturas reais com as seis referências, incluindo sombras, nomes longos, fonte ampliada, TalkBack, teclado, rotação, modo de avião, animações desligadas, gestos e três botões.
+
+#### Compilação e medição
+
+Linux com OpenJDK 21. O Wrapper sem bit executável foi chamado por `sh gradlew` sem alterar ficheiros. Gradle 9.3.1 ausente da cache. A descarga terminou com `Network is unreachable` antes de configurar o projecto. Tempos das tentativas pelo interpretador de 2,186 s na base e 1,484 s na revisão. Sem diagnóstico de avisos do compilador ou Lint.
+
+| Tarefa | Base | Revisão |
+|---|---|---|
+| clean | Não solicitada | Não iniciada |
+| assembleDebug | Não iniciada | Não iniciada |
+| assembleRelease | Não iniciada | Não iniciada |
+| assembleDebugAndroidTest | Não iniciada | Não iniciada |
+| testDebugUnitTest | Não iniciada | Não iniciada |
+| lintDebug | Não iniciada | Não iniciada |
+| connectedDebugAndroidTest | Sem dispositivo | Sem dispositivo |
+
+Sem SDK, adb, dispositivo, compilador Kotlin autónomo ou APK disponível para medição. Debug, Release e AndroidTest sem tamanho antes ou depois. Os 5,917, 4,739 e 0,590 MiB da fundação e os cerca de 8 MB indicados pelo titular são históricos. Manter os objectivos de 10 MB preferenciais e 20 MB máximos. Aguardar validação e aprovação do titular antes de integrar.
+
 ## Requisitos funcionais — matriz A.2
 
 Todos os estados D/I/T/V começam sem registo de validação neste checklist. Consultar as fichas originais para evidências e propostas.
