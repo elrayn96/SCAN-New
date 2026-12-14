@@ -9,6 +9,12 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+### Encerramento da Fase 02-H
+
+- O titular confirmou que todos os testes automatizados que executou após a correcção passaram e autorizou o encerramento e a integração no PR #8. Sem métricas adicionais comunicadas.
+- Os sete [casos manuais](docs/testing/PHASE-02H.md) aguardam resultados próprios. O AGENTS.md passa a exigir roteiro detalhado no relatório e no repositório, evidência por ID e integração autónoma após aprovação.
+- Mantida a experiência feat/mvp isolada. Sem início da Fase 03 ou publicação de versão.
+
 ### Fase 02-H — regressão visual integrada
 
 - Retomado o desenvolvimento incremental a partir do PR #7. A branch experimental permanece isolada.

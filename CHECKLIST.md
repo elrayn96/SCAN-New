@@ -162,8 +162,14 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 
 - **D** — Retoma do processo incremental. Base `main` em `be6b5555b1fb64d42e6bb2611aded4699f0b0c7a`, merge do PR #7. Trabalho em `feat/phase-02h`. A referência remota experimental `feat/mvp` permanece em `8d803e969d3db790b685460ec895a08641947ee5`. Nesta cópia nova não havia branch local MVP. Sem consulta do conteúdo experimental ou integração.
 - **I** — Ajustes exclusivamente demonstrativos em F01, F02, F03, F15 e F17. Gestos locais, regresso por níveis de filtro, estado vazio, descrição do cancelamento, partilha ilustrativa e contraste. Sem permissões, motores ou persistência novos.
-- **T** — Conferidos os seis SHA-256 das referências, 84 XML e referências locais, contraste em oito combinações de cores, matriz original e diferenças Git. Inventário inicial de 41 testes JVM e 30 instrumentados. Agora 45 e 33, respectivamente, com verificação adicional de partilha no teste de junção. Nenhum teste JVM ou Android executado nesta revisão.
-- **V** — Pendente no Galaxy A06. A aprovação das imagens e os resultados anteriores não encerram a Fase 02.
+- **T** — Conferidos os seis SHA-256 das referências, 84 XML e referências locais, contraste em oito combinações de cores, matriz original e diferenças Git. Inventário inicial de 41 testes JVM e 30 instrumentados. Agora 45 e 33, respectivamente, com verificação adicional de partilha no teste de junção. Nenhum teste JVM ou Android executado no ambiente Linux do agente nesta revisão.
+- **V** — Validação manual pendente no Galaxy A06. A aprovação das imagens e os resultados anteriores não encerram a Fase 02.
+
+#### Encerramento autorizado da 02-H
+
+O titular confirmou que todos os testes automatizados executados no seu ambiente após a correcção passaram e autorizou o encerramento e a integração pelo [PR #8](https://github.com/elrayn96/SCAN-New/pull/8). A contagem, duração, resultados por tarefa e hash da repetição não foram fornecidos. O inventário de testes preparados e o primeiro ensaio abaixo são históricos. As limitações Linux referem-se ao agente.
+
+**T** — Aprovados pelo titular os testes automatizados que executou. **V** — Encerramento da etapa autorizado. Os [casos manuais MAN-02H-001 a 007](docs/testing/PHASE-02H.md) continuam PENDENTES, sem confirmação individual. Não se atribui validação funcional à demonstração. A Fase 03 exige especificação e autorização próprias.
 
 #### Primeiro ensaio físico da 02-H
 
@@ -199,7 +205,7 @@ Linux com OpenJDK 21. O Wrapper sem bit executável foi chamado por `sh gradlew`
 | lintDebug | Não iniciada | Não iniciada |
 | connectedDebugAndroidTest | Sem dispositivo | Sem dispositivo |
 
-Sem SDK, adb, dispositivo, compilador Kotlin autónomo ou APK disponível para medição. Debug, Release e AndroidTest sem tamanho antes ou depois. Os 5,917, 4,739 e 0,590 MiB da fundação e os cerca de 8 MB indicados pelo titular são históricos. Manter os objectivos de 10 MB preferenciais e 20 MB máximos. Aguardar validação e aprovação do titular antes de integrar.
+Sem SDK, adb, dispositivo, compilador Kotlin autónomo ou APK disponível para medição. Debug, Release e AndroidTest sem tamanho antes ou depois. Os 5,917, 4,739 e 0,590 MiB da fundação e os cerca de 8 MB indicados pelo titular são históricos. Manter os objectivos de 10 MB preferenciais e 20 MB máximos. A condição de integração foi posteriormente satisfeita pela autorização de encerramento acima.
 
 ## Requisitos funcionais — matriz A.2
 

@@ -126,7 +126,7 @@ A criação do repositório público e a configuração dos workflows de publica
 
 ## 6. Phase 02 — Application Foundation
 
-**Estado:** em curso. A Etapa 02-H reúne a auditoria e as correcções das interfaces demonstrativas. A validação no dispositivo e a aprovação do titular continuam pendentes.
+**Estado:** Etapa 02-H encerrada por decisão do titular, com integração autorizada pelo PR #8. O titular confirmou a aprovação dos testes automatizados executados. A [validação manual](docs/testing/PHASE-02H.md) permanece pendente e as interfaces continuam demonstrativas.
 
 Retoma-se o ciclo incremental de especificação, aprovação, implementação, testes, validação, correcções, nova validação e integração. A experiência MVP permanece isolada. A Fase 03 requer especificação separada.
 
