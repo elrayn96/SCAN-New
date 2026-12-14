@@ -91,7 +91,8 @@ internal class PageEngine(private val store: DocumentStore) {
         require(pages.isNotEmpty())
         val temp = store.source(uniqueId())
         try {
-            PdfDocument().use { pdf ->
+            val pdf = PdfDocument()
+            try {
                 pages.forEachIndexed { index, page ->
                     if (cancelled()) throw InterruptedIOException()
                     val bitmap = render(page, settings.edge)
@@ -118,8 +119,11 @@ internal class PageEngine(private val store: DocumentStore) {
                 }
                 if (cancelled()) throw InterruptedIOException()
                 temp.outputStream().use { pdf.writeTo(it); it.fd.sync() }
+            } finally {
+                pdf.close()
             }
             if (cancelled()) throw InterruptedIOException()
+
             return store.commit(temp, name, pages.size)
         } finally { temp.delete() }
     }
