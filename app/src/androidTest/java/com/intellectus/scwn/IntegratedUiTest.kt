@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import androidx.core.graphics.ColorUtils
 import androidx.test.core.app.ActivityScenario
@@ -53,14 +54,22 @@ class IntegratedUiTest {
                 val pager = host.findViewById<TabPage>(R.id.page)
                 val first = pager.getChildAt(0)
                 val strip = HorizontalScrollView(host)
-                strip.addView(View(host),pager.width * 3,200)
+                // HorizontalScrollView measures its child with an unspecified width.
+                // Give the fixture intrinsic width, as a real row of chips would have.
+                val content = View(host).apply { minimumWidth = pager.width * 3 }
+                strip.addView(content, ViewGroup.LayoutParams.WRAP_CONTENT, 200)
                 pager.addView(strip)
                 try {
                     strip.measure(View.MeasureSpec.makeMeasureSpec(pager.width,View.MeasureSpec.EXACTLY),
                         View.MeasureSpec.makeMeasureSpec(200,View.MeasureSpec.EXACTLY))
                     strip.layout(0,0,pager.width,200)
                     pager.showPage(pager.childCount-1,false)
+                    assertTrue("The strip must overflow before the gesture", content.width > strip.width)
                     strip.scrollTo(pager.width,0)
+                    val initialScroll = strip.scrollX
+                    assertEquals(pager.width, initialScroll)
+                    assertTrue(strip.canScrollHorizontally(-1))
+                    assertTrue(strip.canScrollHorizontally(1))
                     val start = SystemClock.uptimeMillis()
                     fun send(action: Int, x: Float) {
                         val event = MotionEvent.obtain(start,SystemClock.uptimeMillis(),action,
@@ -71,7 +80,7 @@ class IntegratedUiTest {
                     send(MotionEvent.ACTION_MOVE,0.4f)
                     send(MotionEvent.ACTION_MOVE,0.8f)
                     assertEquals(0f,strip.translationX,0f)
-                    assertTrue(strip.scrollX < pager.width)
+                    assertTrue(strip.scrollX < initialScroll)
                     send(MotionEvent.ACTION_CANCEL,0.8f)
                 } finally {
                     pager.showPage(0,false)
