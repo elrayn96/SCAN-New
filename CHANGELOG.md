@@ -9,6 +9,13 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+### Fase 02-H — regressão visual integrada
+
+- Retomado o desenvolvimento incremental a partir do PR #7. A branch experimental permanece isolada.
+- As faixas horizontais com conteúdo excedente recebem o arrasto antes da navegação entre abas. Em Ficheiros, Voltar retira o tipo sem perder Recentes ou Favoritos. A raiz distingue biblioteca vazia de pesquisa sem resultados e o fecho da selecção tem descrição própria.
+- Partilha demonstrativa por ícone vectorial no resultado da junção. Contraste próprio para mensagens de falha, cancelamento e eliminação nos dois temas.
+- Quatro testes JVM e três testes instrumentados acrescentados e um percurso de junção reforçado. Verificações estáticas concluídas. Gradle indisponível antes das tarefas. Compilação, Lint, testes, medição e aceitação visual por confirmar.
+
 ### Revisão do Início — fase 02-B
 
 - Após a integração do PR #6, o Início reutiliza os dados de demonstração e o menu de Ficheiros. Renomear, copiar, mover, marcar como favorito e eliminar actuam em memória. Remover dos recentes permite reposição pela pesquisa.
