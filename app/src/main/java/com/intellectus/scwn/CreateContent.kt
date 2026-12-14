@@ -295,9 +295,11 @@ internal class CreateContent(
         body.put(primary(R.string.join_open) {
             notice(selected.mapIndexed { i, file -> "${i + 1}. ${file.name}" }.joinToString("\n"))
         }, gap = 16)
-        listOf(R.string.join_location, R.string.files_share).forEach { option ->
-            body.put(link(option) { notice(str(R.string.join_unavailable)) }.card(), gap = 10)
-        }
+        val unavailable = { notice(str(R.string.join_unavailable)) }
+        body.put(row().apply {
+            put(link(R.string.join_location, unavailable).card(), 1f)
+            put(tool(R.drawable.files_share, str(R.string.files_share), action = unavailable).card(), gap = 8)
+        }, gap = 10)
         button(R.string.join_finish) { host.finish() }
     }
 }
