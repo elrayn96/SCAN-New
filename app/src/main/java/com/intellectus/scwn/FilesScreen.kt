@@ -264,7 +264,7 @@ internal class FilesScreen(
     }
 
     private fun LinearLayout.option(dialog: BottomSheetDialog, name: Int, image: Int, action: () -> Unit) {
-        val tint = if (name == R.string.files_delete) R.color.pdf_icon else R.color.ink
+        val tint = if (name == R.string.files_delete) R.color.destructive_text else R.color.ink
         put(row().apply {
             put(icon(image, tint))
             put(label(str(name), color = tint), 1f, 16)
