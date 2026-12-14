@@ -7,6 +7,8 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
+import android.widget.HorizontalScrollView
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import androidx.core.animation.doOnEnd
@@ -81,6 +83,23 @@ class TabPage(context: Context, attrs: AttributeSet) : FrameLayout(context, attr
         }
     }
 
+    // A scrollable strip owns the whole drag, including reversals at its ends.
+    private fun insideStrip(view: View, x: Float, y: Float): Boolean {
+        if (view is HorizontalScrollView) {
+            return view.canScrollHorizontally(-1) || view.canScrollHorizontally(1)
+        }
+        if (view !is ViewGroup) return false
+        for (i in 0 until view.childCount) {
+            val child = view.getChildAt(i)
+            if (child.visibility != View.VISIBLE) continue
+            val localX = x + view.scrollX - child.x
+            val localY = y + view.scrollY - child.y
+            if (localX >= 0 && localX < child.width && localY >= 0 && localY < child.height &&
+                insideStrip(child, localX, localY)) return true
+        }
+        return false
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -90,7 +109,8 @@ class TabPage(context: Context, attrs: AttributeSet) : FrameLayout(context, attr
                 tracker?.recycle()
                 tracker = null
                 val edge = 24f * density
-                if (enabledForTabs() && event.x in edge..(width - edge)) {
+                if (enabledForTabs() && event.x in edge..(width - edge) &&
+                    !insideStrip(this, event.x, event.y)) {
                     swipe.start(event.x, event.y)
                     tracker = VelocityTracker.obtain().also { it.addMovement(event) }
                 }
