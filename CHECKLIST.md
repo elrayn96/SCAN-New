@@ -165,6 +165,12 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 - **T** — Conferidos os seis SHA-256 das referências, 84 XML e referências locais, contraste em oito combinações de cores, matriz original e diferenças Git. Inventário inicial de 41 testes JVM e 30 instrumentados. Agora 45 e 33, respectivamente, com verificação adicional de partilha no teste de junção. Nenhum teste JVM ou Android executado nesta revisão.
 - **V** — Pendente no Galaxy A06. A aprovação das imagens e os resultados anteriores não encerram a Fase 02.
 
+#### Primeiro ensaio físico da 02-H
+
+O titular reportou 32 de 33 testes instrumentados aprovados no SM-A065F com Android 16. Em IntegratedUiTest.overflowingStripConsumesDragBeforePager, a aba deslocou-se 432,00003 px em vez de zero. A faixa sintética passou a ter largura mínima explícita e a verificar o deslocamento possível nos dois sentidos antes do gesto. A aplicação permanece inalterada. Repetir o teste isolado e a bateria completa e experimentar filtros e caminhos longos no aparelho. V pendente.
+
+APKs locais reportados antes da correcção do teste, em MiB — Debug 6,219, Release sem assinatura 4,991 e AndroidTest 0,609. O aviso CXX5304 é independente da asserção. O registo não confirma o hash nem os resultados de Lint e JVM. As limitações Linux abaixo referem-se ao ambiente do agente.
+
 #### Auditoria estática e ensaios pendentes
 
 | Área | Constatação no código e verificação no aparelho |

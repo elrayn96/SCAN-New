@@ -16,6 +16,8 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 - Partilha demonstrativa por ícone vectorial no resultado da junção. Contraste próprio para mensagens de falha, cancelamento e eliminação nos dois temas.
 - Quatro testes JVM e três testes instrumentados acrescentados e um percurso de junção reforçado. Verificações estáticas concluídas. Gradle indisponível antes das tarefas. Compilação, Lint, testes, medição e aceitação visual por confirmar.
 
+- Após o primeiro ensaio no A06, corrigida a largura do conteúdo sintético no teste de arrasto horizontal. Mantida a exigência de deslocamento zero da aba. Nova execução pendente.
+
 ### Revisão do Início — fase 02-B
 
 - Após a integração do PR #6, o Início reutiliza os dados de demonstração e o menu de Ficheiros. Renomear, copiar, mover, marcar como favorito e eliminar actuam em memória. Remover dos recentes permite reposição pela pesquisa.
