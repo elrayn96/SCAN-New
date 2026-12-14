@@ -50,4 +50,5 @@
         <item>Data (mais recente)</item><item>Data (mais antiga)</item>
         <item>Tamanho (maior)</item><item>Tamanho (menor)</item>
     </string-array>
+    <string name="files_cancel_selection">Cancelar selecção</string>
 </resources>

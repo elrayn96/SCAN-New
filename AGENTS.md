@@ -488,6 +488,41 @@ Os agentes não deverão executar commits, pushes, merges, criação de tags ou 
 
 Operações destrutivas, incluindo force push, eliminação de branches e reescrita do histórico, exigem autorização expressa.
 
+### 19.1. Validação manual e integração incremental obrigatórias
+
+Em cada implementação, incluir o roteiro manual completo directamente no relatório final e guardá-lo na documentação da fase. Um link ou uma lista de áreas não basta. Identificar a revisão testada. Antes dos ensaios, fornecer comandos PowerShell exactos para obter a branch, verificar o commit, compilar, instalar, executar os testes automatizados, abrir a aplicação e recolher logs. Distinguir Internet de execução offline e indicar os pré-requisitos da cache e do dispositivo. Excluir comandos destrutivos sem justificação e autorização.
+
+Cada caso terá ID único MAN-<fase>-<número>, título, requisito, objectivo, pré-condições, dados, estado inicial, passos concretos numerados, resultado esperado, critérios explícitos de aprovação e reprovação, recuperação quando necessária, campo de resultado do titular e evidências a recolher. Usar os nomes exactos dos controlos, menus e ecrãs. Para ícones sem texto indicar símbolo, posição e descrição de acessibilidade. Conferir o roteiro contra a implementação entregue.
+
+Por funcionalidade, cobrir os cenários aplicáveis de uso normal, entradas inválidas, estados vazios, cancelamento, repetição, recuperação após falha, retrocesso, rotação, encerramento e reabertura, permissões concedidas e recusadas, modo offline, compatibilidade visual e regressões anteriores. Omitir casos irrelevantes. Encadear os ensaios, explicitar quando reiniciar, repor exemplos ou limpar estado temporário. Nunca exigir eliminação de documentos reais.
+
+| ID | Teste | Resultado | Observações |
+|---|---|---|---|
+| MAN-XX-001 | Nome do teste | PENDENTE | |
+
+Aceitar apenas PENDENTE, APROVADO, REPROVADO, BLOQUEADO e NÃO APLICÁVEL. Aceitar respostas por ID e estado, com passo e sintomas quando disponíveis. Após cada retorno, actualizar a tabela, corrigir os problemas e fornecer um novo roteiro de repetição dos IDs afectados e regressões relacionadas. Não transportar aprovações para comportamentos alterados sem nova confirmação.
+
+Distinguir testes automatizados preparados, executados e aprovados, testes manuais pendentes, testes manuais aprovados pelo titular e funcionalidades efectivamente validadas. Não inferir aprovação manual a partir de automatização ou autorização de merge. Sem confirmação explícita do titular, não marcar um caso manual como aprovado. Registar origem e limites da evidência, sem inventar métricas.
+
+Para cada próxima fase:
+
+1. Criar a branch a partir da main actualizada.
+2. Implementar exclusivamente o âmbito autorizado.
+3. Criar commits atómicos após revisão e git diff --check, com inclusão explícita dos ficheiros.
+4. Executar os testes disponíveis.
+5. Publicar a branch.
+6. Preparar o pull request.
+7. Entregar o roteiro detalhado de testes manuais.
+8. Aguardar resultados do titular.
+9. Corrigir problemas comunicados.
+10. Repetir testes afectados e regressões pertinentes.
+11. Obter aprovação final explícita.
+12. Actualizar documentação, evidências e pull request.
+13. Após confirmar a revisão, conflitos e verificações obrigatórias, retirar o estado de rascunho e integrar na main respeitando as protecções.
+14. Actualizar a main local por fast-forward e conferir hashes, conteúdo e estado final.
+
+A aprovação explícita da etapa autoriza executar autonomamente a integração acordada sem pedir confirmação de cada comando. Não contornar protecções, publicar releases ou iniciar outra fase sem a respectiva especificação e autorização. Preservar a branch experimental feat/mvp isolada.
+
 ## 20. Compilação e publicação
 
 As compilações de desenvolvimento deverão ser distinguidas das compilações oficiais.

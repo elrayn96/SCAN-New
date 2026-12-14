@@ -112,6 +112,11 @@ class CreateScreenTest {
                 }
             })
             onView(withText(R.string.join_result)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withContentDescription(R.string.files_share)).perform(scrollTo())
+                .check(matches(isClickable())).perform(click())
+            onView(withText(R.string.join_unavailable)).inRoot(isDialog()).check(matches(isDisplayed()))
+            pressBack()
+            onView(withId(R.id.creation_primary)).check(matches(withText(R.string.join_finish)))
         }
     }
 }

@@ -92,9 +92,9 @@ internal class FilesScreen(
         body.removeAllViews()
         val items = model.visible()
         body.put(row().apply {
-            if (selecting || folder != 0 || model.recent || model.favouritesOnly || model.query.isNotEmpty()) {
+            if (selecting || folder != 0 || model.recent || model.favouritesOnly || model.type != 0 || model.query.isNotEmpty()) {
                 put(tool(if (selecting) R.drawable.ic_close else R.drawable.home_back,
-                    str(R.string.back_home)) { back() })
+                    str(if (selecting) R.string.files_cancel_selection else R.string.back_home)) { back() })
             }
             val heading = when {
                 selecting -> str(R.string.files_selected, model.selected.size)
@@ -153,7 +153,7 @@ internal class FilesScreen(
             put(tool(R.drawable.home_grid, views[1], model.mode == 1) { viewMode(1) }.apply { id = R.id.files_grid })
         }, gap = 8)
         if (items.isEmpty()) {
-            val empty = folder != 0 && model.query.isEmpty() && !model.favouritesOnly
+            val empty = model.query.isEmpty() && !model.favouritesOnly && !model.recent && model.type == 0
             body.put(label(str(if (empty) R.string.files_empty else R.string.no_matches)), gap = 20)
         }
         val columns = if (model.mode == 1 && !compact) 2 else 1
@@ -264,7 +264,7 @@ internal class FilesScreen(
     }
 
     private fun LinearLayout.option(dialog: BottomSheetDialog, name: Int, image: Int, action: () -> Unit) {
-        val tint = if (name == R.string.files_delete) R.color.pdf_icon else R.color.ink
+        val tint = if (name == R.string.files_delete) R.color.destructive_text else R.color.ink
         put(row().apply {
             put(icon(image, tint))
             put(label(str(name), color = tint), 1f, 16)

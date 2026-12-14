@@ -16,4 +16,5 @@
     <color name="canvas_blue">#BBD9FF</color>
     <color name="create_glass">#EFE6EBFD</color>
     <color name="create_tile_fill">#D9FFFFFF</color>
+    <color name="destructive_text">#C51229</color>
 </resources>

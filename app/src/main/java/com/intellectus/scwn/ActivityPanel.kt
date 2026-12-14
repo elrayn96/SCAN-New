@@ -41,7 +41,7 @@ internal class ActivityPanel(context: Context, state: InterfaceState) :
             val hidden = stage in state.collapsed
             body.put(row().apply {
                 put(label(str(R.string.section_count, stages[stage.ordinal], tasks.size), 16, true,
-                    if (stage == Stage.FAILED) R.color.pdf_icon else R.color.ink), 1f)
+                    if (stage == Stage.FAILED) R.color.destructive_text else R.color.ink), 1f)
                 put(icon(if (hidden) R.drawable.home_next else R.drawable.home_down, size = 18))
             }.tap {
                 if (hidden) state.collapsed.remove(stage) else state.collapsed.add(stage)
@@ -131,7 +131,7 @@ internal class ActivityPanel(context: Context, state: InterfaceState) :
         line(str(R.string.task_size), str(R.string.feed_amount))
         task.actions.forEach { command ->
             body.put(label(commands[command.ordinal], 15, true,
-                if (command == TaskAction.CANCEL) R.color.pdf_icon else R.color.accent).apply {
+                if (command == TaskAction.CANCEL) R.color.destructive_text else R.color.accent).apply {
                 gravity = Gravity.CENTER
             }.card().tap { act(task, command) }, gap = 10)
         }

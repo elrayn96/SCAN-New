@@ -87,7 +87,8 @@ internal class DemoFiles : Serializable {
         when {
             selected.isNotEmpty() -> selected.clear()
             query.isNotEmpty() -> query = ""
-            recent || favouritesOnly || type != 0 -> navigate(folder)
+            type != 0 -> type = 0
+            recent || favouritesOnly -> navigate(folder)
             folder != 0 -> navigate(get(folder).parent)
             else -> return false
         }
