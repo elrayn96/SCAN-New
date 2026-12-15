@@ -143,7 +143,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
         }
         if (requestRange) {
             requestRange = false
-            chooseDate(0)
+            body.post { if (body.isShown) chooseDate(0) }
         }
         periods.indices.chunked(if (compact) 1 else 2).forEach { indices ->
             body.put(row().apply {

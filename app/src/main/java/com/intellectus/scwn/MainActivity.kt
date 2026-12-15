@@ -144,6 +144,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        homeScreen.dispose()
+        super.onDestroy()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         explorer.save(outState)
         outState.putSerializable("panels", panels)

@@ -28,7 +28,7 @@ internal class HomeScreen(
     private var screen = Screen.entries.getOrNull(state?.getInt("screen") ?: 0) ?: Screen.HOME
     private var previewId = state?.getInt("previewId") ?: 0
     private var fromSearch = state?.getBoolean("fromSearch") == true
-    private var filterOpen = false
+    private var filterDialog: com.google.android.material.bottomsheet.BottomSheetDialog? = null
     private var active = true
     private var grid = state?.getBoolean("grid") == true
     private var previewEmpty = state?.getBoolean("empty") == true
@@ -52,6 +52,10 @@ internal class HomeScreen(
         if (state?.getBoolean("filters") == true) page.post { filters() }
     }
 
+    fun dispose() {
+        filterDialog?.dismiss()
+    }
+
     fun setActive(value: Boolean) {
         active = value
         back.isEnabled = active && screen != Screen.HOME
@@ -59,9 +63,9 @@ internal class HomeScreen(
 
     private fun filters() {
         page.keyboard(false)
-        filterOpen = true
         val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(host)
-        dialog.setOnDismissListener { filterOpen = false }
+        filterDialog = dialog
+        dialog.setOnDismissListener { if (filterDialog === dialog) filterDialog = null }
         val panel = column().apply { setPadding(dp(16)) }
         val content = column()
         panel.put(row().apply {
@@ -81,7 +85,7 @@ internal class HomeScreen(
         it.putInt("screen", screen.ordinal)
         it.putInt("previewId", previewId)
         it.putBoolean("fromSearch", fromSearch)
-        it.putBoolean("filters", filterOpen)
+        it.putBoolean("filters", filterDialog?.isShowing == true)
         it.putBoolean("grid", grid)
         it.putBoolean("empty", previewEmpty)
         it.putBundle("positions", positions)
