@@ -164,27 +164,7 @@ internal class HomeScreen(
             empty()
             return
         }
-        body.put(scanButton(true), gap = 16)
-        if (!grid) {
-            val actions = listOf(
-                Triple(R.string.images_import, R.drawable.home_image, R.color.image_icon),
-                Triple(R.string.pdf_import, R.drawable.home_doc, R.color.pdf_icon),
-                Triple(R.string.blank_doc, R.drawable.home_doc, R.color.accent),
-                Triple(R.string.join_docs, R.drawable.home_stack, R.color.merge_icon)
-            )
-            actions.chunked(if (compact) 2 else 4).forEach { group ->
-                body.put(cardRow().apply {
-                    group.forEachIndexed { index, (name, image, tint) ->
-                        put(column().card(R.drawable.bg_badge).apply {
-                            elevation = 0f
-                            setPadding(dp(4), dp(10), dp(4), dp(10))
-                            put(icon(image, tint, 26))
-                            put(label(str(name), 12, true).apply { gravity = Gravity.CENTER }, gap = 4)
-                        }.tap { host.openCreation(Creation.entries.first { it.title == name }) }, 1f, if (index == 0) 0 else 6)
-                    }
-                }, gap = 10)
-            }
-        }
+        creationActions(body, host::openCreation)
         body.put(row().apply {
             put(label(str(R.string.recents), 19, true), 1f)
             if (!compact) put(link(R.string.see_all, seeAll))
@@ -213,20 +193,6 @@ internal class HomeScreen(
         }
     }
 
-    private fun scanButton(full: Boolean) = row().card(R.drawable.home_banner).apply {
-        val white = android.R.color.white
-        setPadding(dp(16), dp(14), dp(16), dp(14))
-        put(icon(R.drawable.home_scan, white, if (full) 38 else 24))
-        put(column().apply {
-            put(label(str(if (full) R.string.scan_doc else R.string.home_scan_empty), 16, true, white))
-            if (full) put(label(str(R.string.scan_note), 14, color = white), gap = 4)
-        }, 1f, 12)
-        if (full) put(icon(R.drawable.home_next, R.color.accent, 32).apply {
-            setBackgroundResource(R.drawable.bg_badge)
-            setPadding(dp(5))
-        }, gap = 6)
-    }.tap { host.openCreation(Creation.SCAN) }
-
     private fun empty() {
         body.put(android.widget.ImageView(context).apply {
             setImageResource(R.drawable.home_empty)
@@ -239,12 +205,14 @@ internal class HomeScreen(
         }
         body.put(label(str(R.string.empty_title), 19, true).apply { gravity = Gravity.CENTER }, gap = 20)
         body.put(label(str(R.string.empty_note)).apply { gravity = Gravity.CENTER }, gap = 10)
-        body.put(scanButton(false), gap = 28)
+        body.put(CreateViews(context).primary(R.string.home_scan_empty) {
+            host.openCreation(Creation.SCAN)
+        }, gap = 28)
         body.put(row().card().apply {
             gravity = Gravity.CENTER
             put(icon(R.drawable.ic_files))
             put(label(str(R.string.import_files), 16, true), gap = 10)
-        }.tap { host.showCreateMenu() }, gap = 12)
+        }.tap { importChoices(page, host::openCreation) }, gap = 12)
         if (previewEmpty) body.put(link(R.string.restore_samples) {
             previewEmpty = false
             explorer.restoreRecents()

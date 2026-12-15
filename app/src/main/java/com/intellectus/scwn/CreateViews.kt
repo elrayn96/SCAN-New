@@ -51,17 +51,46 @@ internal open class CreateViews(context: Context) : HomeViews(context) {
             setPadding(dp(6), dp(10), dp(6), dp(8))
             setBackgroundResource(R.drawable.home_pdf)
         }
-        Creation.BLANK -> icon(R.drawable.home_doc, R.color.ink, 36)
-        Creation.JOIN -> icon(R.drawable.home_stack, R.color.accent, 36)
+        Creation.BLANK -> icon(R.drawable.action_blank, R.color.ink, 36)
+        Creation.JOIN -> icon(R.drawable.action_merge, R.color.accent, 36)
     }
+}
 
-    fun menuItem(kind: Creation, action: () -> Unit): LinearLayout = row().card(R.drawable.create_tile).apply {
-        elevation = 0f
-        setPadding(dp(12), dp(8), dp(12), dp(8))
-        put(symbol(kind))
-        put(column().apply {
-            put(label(str(kind.title), 16, true))
-            put(label(str(kind.hint), 13, color = R.color.muted), gap = 1)
-        }, 1f, 12)
-    }.tap(action)
+internal fun HomeViews.importChoices(anchor: View, launch: (Creation) -> Unit) {
+    android.widget.PopupMenu(context, anchor).apply {
+        menu.add(0, 1, 0, R.string.import_images_choice)
+        menu.add(0, 2, 1, R.string.pdf_mark)
+        setOnMenuItemClickListener {
+            launch(if (it.itemId == 1) Creation.IMAGES else Creation.PDF)
+            true
+        }
+        show()
+    }
+}
+
+internal fun HomeViews.creationActions(parent: LinearLayout, launch: (Creation) -> Unit) {
+    val choices = listOf(
+        Triple(Creation.SCAN, R.drawable.home_scan, R.color.accent),
+        Triple(null, R.drawable.action_import, R.color.image_icon),
+        Triple(Creation.BLANK, R.drawable.action_blank, R.color.ink),
+        Triple(Creation.JOIN, R.drawable.action_merge, R.color.merge_icon)
+    )
+    choices.chunked(if (compact || resources.configuration.screenWidthDp < 380) 2 else 4).forEach { group ->
+        parent.put(cardRow().apply {
+            group.forEachIndexed { i, (action, image, tint) ->
+                val tile = column().card(R.drawable.create_tile).apply {
+                    elevation = 0f
+                    gravity = Gravity.CENTER
+                    setPadding(dp(4), dp(10), dp(4), dp(10))
+                    put(icon(image, tint, 26))
+                    put(label(str(action?.title ?: R.string.import_action), 12, true).apply {
+                        gravity = Gravity.CENTER
+                    }, gap = 5)
+                }
+                put(tile.tap {
+                    if (action == null) importChoices(tile, launch) else launch(action)
+                }, 1f, if (i == 0) 0 else 6)
+            }
+        }, gap = 10)
+    }
 }
