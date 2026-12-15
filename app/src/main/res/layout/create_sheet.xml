@@ -4,7 +4,7 @@
     android:background="@drawable/create_panel" android:paddingBottom="12dp">
     <com.google.android.material.bottomsheet.BottomSheetDragHandleView
         android:layout_width="match_parent" android:layout_height="wrap_content" />
-    <androidx.core.widget.NestedScrollView
+    <ScrollView android:nestedScrollingEnabled="true"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_weight="1">
         <LinearLayout
@@ -20,7 +20,7 @@
                 android:gravity="center" android:text="@string/create_hint"
                 android:textAppearance="@style/ScanBody" />
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </ScrollView>
     <ImageButton
         android:id="@+id/close_create"
         android:layout_width="52dp" android:layout_height="52dp"

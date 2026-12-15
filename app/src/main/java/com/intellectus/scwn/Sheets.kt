@@ -3,7 +3,7 @@ package com.intellectus.scwn
 import android.graphics.Color
 import android.view.View
 import android.widget.LinearLayout
-import androidx.core.widget.NestedScrollView
+import android.widget.ScrollView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDragHandleView
@@ -21,7 +21,7 @@ internal fun HomeViews.showPanel(dialog: BottomSheetDialog, panel: LinearLayout)
     dialog.setContentView(column().apply {
         setBackgroundResource(R.drawable.create_panel)
         put(BottomSheetDragHandleView(dialog.context))
-        addView(NestedScrollView(context).apply { addView(panel) },
+        addView(ScrollView(context).apply { isNestedScrollingEnabled = true; addView(panel) },
             LinearLayout.LayoutParams(-1, -2, 1f))
     })
     dialog.show()
