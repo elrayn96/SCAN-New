@@ -253,14 +253,11 @@ internal class FilesScreen(
         val dialog = BottomSheetDialog(host)
         val panel = column().apply {
             setPadding(dp(16))
-            setBackgroundResource(R.drawable.bg_dock)
             put(label(title, 19, true))
             put(label(str(R.string.demo), 12, color = R.color.muted), gap = 4)
             content(dialog)
         }
-        dialog.setContentView(ScrollView(host).apply { addView(panel) })
-        dialog.show()
-        dialog.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+        showPanel(dialog, panel)
     }
 
     private fun LinearLayout.option(dialog: BottomSheetDialog, name: Int, image: Int, action: () -> Unit) {
