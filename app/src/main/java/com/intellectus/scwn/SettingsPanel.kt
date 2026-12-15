@@ -2,9 +2,6 @@ package com.intellectus.scwn
 
 import android.content.Context
 import android.widget.ProgressBar
-import android.widget.EditText
-import android.widget.ArrayAdapter
-import androidx.core.widget.doAfterTextChanged
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
 
@@ -17,7 +14,10 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
         R.drawable.panel_shield, R.drawable.home_bell, R.drawable.files_info)
 
     override fun back(): Boolean {
-        if (!state.settingsBack()) return false
+        if (state.category < 0 && state.settingsQuery != null) {
+            state.settingsQuery = null
+            page.keyboard(false)
+        } else if (!state.settingsBack()) return false
         render()
         return true
     }
@@ -25,19 +25,29 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
     override fun render() {
         val category = state.category
         if (category < 0) {
-            heading(str(R.string.settings), R.id.settings_title, true,
-                tool(R.drawable.home_search, str(R.string.settings_search)) {
-                    searchCategories()
+            body.removeAllViews()
+            page.scrollTo(0, 0)
+            val query = state.settingsQuery
+            if (query == null) {
+                body.put(row().card(R.drawable.bg_dock).apply {
+                    id = R.id.settings_title
+                    contentDescription = str(R.string.settings_search)
+                    setPadding(dp(14), 0, dp(14), 0)
+                    put(icon(R.drawable.home_search))
+                    put(label(str(R.string.settings_search), color = R.color.muted), 1f, 10)
+                }.tap {
+                    state.settingsQuery = ""
+                    render()
+                    body.findViewById<android.view.View>(R.id.settings_query).keyboard(true)
                 })
-            categories.forEachIndexed { i, name ->
-                val tint = when (i) {
-                    5 -> R.color.pdf_icon
-                    6 -> R.color.merge_icon
-                    7 -> R.color.image_icon
-                    else -> R.color.accent
-                }
-                line(name, summaries[i], icons[i], tint) { open(i) }
+            } else {
+                searchBar(body, R.id.settings_query, R.string.settings_search, query, { back() }, {
+                    state.settingsQuery = it
+                    showCategories(it)
+                })
             }
+            body.put(label(str(R.string.temporary), 12, color = R.color.muted), gap = 8)
+            showCategories(query.orEmpty())
             return
         }
         heading(if (state.colourPicker) str(R.string.colour_title) else categories[category],
@@ -113,32 +123,25 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
         }
     }
 
-    private fun searchCategories() {
-        val field = EditText(context).apply {
-            hint = str(R.string.settings_search)
-            setSingleLine()
-        }
-        val adapter = ArrayAdapter<String>(context, android.R.layout.simple_list_item_1,
-            categories.toMutableList())
-        val dialog = AlertDialog.Builder(context).setCustomTitle(field)
-            .setAdapter(adapter) { _, position ->
-                val index = categories.indexOf(adapter.getItem(position).orEmpty())
-                if (index >= 0) open(index)
+    private fun showCategories(query: String) {
+        body.removeViews(2, body.childCount - 2)
+        val term = query.trim()
+        categories.forEachIndexed { i, name ->
+            if (name.contains(term, true) || summaries[i].contains(term, true)) {
+                val tint = when (i) {
+                    5 -> R.color.destructive_text
+                    6 -> R.color.merge_icon
+                    7 -> R.color.image_icon
+                    else -> R.color.accent
+                }
+                line(name, summaries[i], icons[i], tint) { open(i) }
             }
-            .setNegativeButton(R.string.close, null).create()
-        field.doAfterTextChanged { query ->
-            val text = query.toString().trim()
-            val results = categories.indices.filter {
-                categories[it].contains(text, true) || summaries[it].contains(text, true)
-            }
-            adapter.clear()
-            adapter.addAll(results.map { categories[it] })
-            field.error = if (results.isEmpty()) str(R.string.no_matches) else null
         }
-        dialog.show()
+        if (body.childCount == 2) body.put(label(str(R.string.no_matches)), gap = 16)
     }
 
     private fun open(index: Int) {
+        page.keyboard(false)
         state.category = index
         render()
     }

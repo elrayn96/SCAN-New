@@ -16,4 +16,5 @@
     <string name="storage_simulate">Simular pouco espaço</string>
     <string name="storage_restore">Repor espaço normal</string>
     <string name="feed_deferred">Em desenvolvimento</string>
+    <item type="id" name="settings_query" />
 </resources>
