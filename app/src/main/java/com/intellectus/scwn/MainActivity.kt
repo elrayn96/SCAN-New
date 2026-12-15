@@ -24,7 +24,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var filesModel: DemoFiles
     private lateinit var explorer: FilesScreen
     private lateinit var panels: InterfaceState
-    private lateinit var feed: ActivityPanel
+    internal lateinit var feed: ActivityPanel
+        private set
     private lateinit var settingsPanel: SettingsPanel
     private var current = Tab.HOME
     private lateinit var pager: TabPage
@@ -72,10 +73,12 @@ class MainActivity : AppCompatActivity() {
         panels = savedInstanceState?.getSerializable("panels") as? InterfaceState ?: InterfaceState()
         feed = ActivityPanel(this, panels)
         settingsPanel = SettingsPanel(this, panels)
-        listOf(feed, settingsPanel).forEach { panel ->
-            panel.render()
-            pager.addView(panel.page)
-        }
+        feed.body.put(feed.centered(getString(R.string.feed_deferred), true).apply {
+            id = R.id.feed_title
+        }, gap = 64)
+        pager.addView(feed.page)
+        settingsPanel.render()
+        pager.addView(settingsPanel.page)
         pager.enabledForTabs = { findViewById<View>(R.id.dock_holder).isVisible }
         pager.onSelected = { markSelected(Tab.entries[it]) }
         val dock = findViewById<LinearLayout>(R.id.dock)

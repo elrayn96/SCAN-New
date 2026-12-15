@@ -17,6 +17,8 @@ import org.junit.runner.RunWith
 class PanelTest {
     private fun launch(tab: Int) = ActivityScenario.launch(MainActivity::class.java).also {
         onView(withId(tab)).perform(click())
+        // Mount the deferred component only in its own regression fixture.
+        if (tab == R.id.tab_activity) it.onActivity { host -> host.feed.render() }
     }
 
     private fun child(page: Int, title: String) =
@@ -31,6 +33,7 @@ class PanelTest {
             feed("Conversão para PDF").perform(scrollTo(), click())
             feed("Pausar").perform(scrollTo(), click())
             scenario.recreate()
+            scenario.onActivity { it.feed.render() }
             feed("Em pausa").perform(scrollTo()).check(matches(isDisplayed()))
             feed("Retomar").perform(scrollTo(), click())
             feed("Cancelar").perform(scrollTo(), click())
