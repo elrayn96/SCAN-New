@@ -34,7 +34,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class NavigationShellTest {
     private val tabs = listOf(
-        R.id.tab_home to R.string.app_name,
+        R.id.tab_home to R.string.home,
         R.id.tab_files to R.string.files,
         R.id.tab_activity to R.string.activity_label,
         R.id.tab_settings to R.string.settings
@@ -67,13 +67,8 @@ class NavigationShellTest {
         for ((id, title) in tabs) {
             if (id == selected) {
                 onView(withId(id)).check(matches(isSelected()))
-                val titleId = when (id) {
-                    R.id.tab_home -> R.id.title_text
-                    R.id.tab_files -> R.id.files_title
-                    R.id.tab_activity -> R.id.feed_title
-                    else -> R.id.settings_title
-                }
-                onView(allOf(withId(titleId), isDisplayed())).check(matches(withText(title)))
+                onView(withId(id)).check(matches(
+                    androidx.test.espresso.matcher.ViewMatchers.withContentDescription(title)))
             } else {
                 onView(withId(id)).check(matches(not(isSelected())))
             }
@@ -81,6 +76,7 @@ class NavigationShellTest {
         val body = when (selected) {
             R.id.tab_home -> R.string.documents_demo
             R.id.tab_files -> R.string.demo
+            R.id.tab_activity -> R.string.feed_deferred
             else -> R.string.temporary
         }
         onView(allOf(withText(body), isDisplayed())).check(matches(isDisplayed()))

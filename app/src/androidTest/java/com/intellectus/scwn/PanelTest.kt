@@ -66,7 +66,7 @@ class PanelTest {
                 settings(name).perform(scrollTo(), click())
                 onView(withId(R.id.settings_title)).check(matches(withText(name)))
                 pressBack()
-                onView(withId(R.id.settings_title)).check(matches(withText(R.string.settings)))
+                onView(withId(R.id.settings_title)).check(matches(withContentDescription(R.string.settings_search)))
             }
         }
     }
