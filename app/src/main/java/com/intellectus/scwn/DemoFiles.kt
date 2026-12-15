@@ -20,6 +20,7 @@ internal class DemoFiles : Serializable {
     var sort = -1
     var type = 0
     var recent = false
+    var searching = false
     var query = ""
     var favouritesOnly = false
     val selected = linkedSetOf<Int>()
@@ -76,6 +77,7 @@ internal class DemoFiles : Serializable {
 
     fun navigate(id: Int, showRecent: Boolean = false) {
         folder = id
+        searching = false
         recent = showRecent
         query = ""
         type = 0
@@ -86,7 +88,7 @@ internal class DemoFiles : Serializable {
     fun back(): Boolean {
         when {
             selected.isNotEmpty() -> selected.clear()
-            query.isNotEmpty() -> query = ""
+            searching || query.isNotEmpty() -> { searching = false; query = "" }
             type != 0 -> type = 0
             recent || favouritesOnly -> navigate(folder)
             folder != 0 -> navigate(get(folder).parent)
