@@ -126,7 +126,9 @@ A criação do repositório público e a configuração dos workflows de publica
 
 ## 6. Phase 02 — Application Foundation
 
-**Estado:** Etapa 02-H encerrada por decisão do titular, com integração autorizada pelo PR #8. O titular confirmou a aprovação dos testes automatizados executados. A [validação manual](docs/testing/PHASE-02H.md) permanece pendente e as interfaces continuam demonstrativas.
+**Estado actual da 02-I** — [Refinamento integrado](docs/testing/PHASE-02I.md) em avaliação. A Actividade fica adiada. A captura real continua fora desta etapa.
+
+**Histórico:** Etapa 02-H encerrada por decisão do titular, com integração autorizada pelo PR #8. O titular confirmou a aprovação dos testes automatizados executados. A [validação manual](docs/testing/PHASE-02H.md) permanece pendente e as interfaces continuam demonstrativas.
 
 Retoma-se o ciclo incremental de especificação, aprovação, implementação, testes, validação, correcções, nova validação e integração. A experiência MVP permanece isolada. A Fase 03 requer especificação separada.
 
@@ -806,9 +808,9 @@ As alterações aprovadas deverão ser reflectidas no roadmap, no checklist e na
 
 ## 24. Estado actual
 
-**Fase actual:** Phase 01 — Project Foundation.
+**Fase actual:** Fase 02-I — Refinamento integrado da UI/UX.
 
-**Próxima actividade:** preparação e consolidação dos documentos fundamentais.
+**Próxima actividade:** compilação no Galaxy A06, avaliação do titular e correcções antes da integração.
 
 **Responsável pelo projecto:** Armando Alberto Massingue.
 

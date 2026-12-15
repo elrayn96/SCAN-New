@@ -9,6 +9,14 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+### Fase 02-I — Refinamento em avaliação
+
+- Identificação textual no arranque, barra flutuante sem legendas, ícones seleccionados preenchidos e relógio de Actividade.
+- Início e Criar partilham quatro atalhos. Importar abre Imagens ou PDF. Painéis com pega, rotação do botão central e filtros compactos.
+- Pesquisa na própria aba, aviso junto do sino, cartões translúcidos e cabeçalhos simplificados.
+- Ficheiros com miniaturas fictícias, filtros sublinhados, menus ancorados, nova pasta e dois exemplos de armazenamento. Nenhum acesso a ficheiros reais.
+- Actividade mostra temporariamente «Em desenvolvimento». Câmara e captura continuam simuladas. Avaliação livre do titular separada da automatização. Compilação e execução pendentes por indisponibilidade do Gradle no ambiente Linux.
+
 ### Encerramento da Fase 02-H
 
 - O titular confirmou que todos os testes automatizados que executou após a correcção passaram e autorizou o encerramento e a integração no PR #8. Sem métricas adicionais comunicadas.
