@@ -135,7 +135,7 @@ internal class FilesScreen(
             body.put(crumbs(folder) { openFolder(it) }, gap = 4)
         }
         if (!selecting && folder == 0) {
-            body.put(typeStrip(listOf(str(R.string.all_types)) + kinds, model.type) {
+            body.put(typeStrip(listOf(str(R.string.all_types)) + kinds, setOf(model.type)) {
                 model.type = it
                 update()
             })

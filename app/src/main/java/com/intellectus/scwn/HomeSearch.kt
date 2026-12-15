@@ -6,12 +6,10 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.widget.CheckBox
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.core.view.setPadding
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -81,30 +79,15 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
             query = it
             refresh()
         }) { beginFilters(); openFilters() }
-        val chips = row()
-        val controls = column()
+        val options = listOf(str(R.string.all_types)) + kinds
+        val selected = if (applied.types.isEmpty()) setOf(0) else applied.types.map { it.ordinal + 1 }.toSet()
+        body.put(typeStrip(options, selected) { index ->
+            applied = applied.copy(types = setOfNotNull(FileKind.entries.getOrNull(index - 1)))
+            refresh()
+        })
+        val controls = if (compact) column() else row()
+        val weight = if (compact) 0f else 1f
         fun updateControls() {
-            chips.removeAllViews()
-            val options = listOf(str(R.string.all_types)) + kinds
-            options.forEachIndexed { index, name ->
-                val kind = FileKind.entries.getOrNull(index - 1)
-                val active = if (kind == null) applied.types.isEmpty() else kind in applied.types
-                chips.put(label(name, 14, true, if (active) android.R.color.white else R.color.ink).apply {
-                    gravity = Gravity.CENTER
-                    setPadding(dp(12))
-                    isSelected = active
-                    if (active) {
-                        val check = context.getDrawable(R.drawable.panel_tick)?.mutate()
-                        check?.setBounds(0, 0, dp(16), dp(16))
-                        setCompoundDrawablesRelative(check, null, null, null)
-                        compoundDrawablePadding = dp(4)
-                    }
-                    setBackgroundResource(if (active) R.drawable.bg_action else R.drawable.bg_badge)
-                }.tap {
-                    applied = applied.copy(types = setOfNotNull(kind))
-                    updateControls()
-                }, gap = if (index == 0) 0 else 6)
-            }
             controls.removeAllViews()
             controls.put(selector(R.string.period, periods, applied.period) {
                 if (it == 4) {
@@ -115,14 +98,13 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
                     applied = applied.copy(period = it)
                     updateControls()
                 }
-            })
+            }, weight)
             controls.put(selector(R.string.order_by, orders, applied.order) {
                 applied = applied.copy(order = it)
                 updateControls()
-            }, gap = 6)
+            }, weight, gap = 6)
             refresh()
         }
-        body.put(HorizontalScrollView(context).apply { addView(chips) }, gap = 12)
         body.put(controls, gap = 12)
         body.put(results, gap = 20)
         updateControls()

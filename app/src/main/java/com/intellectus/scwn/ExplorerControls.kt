@@ -8,7 +8,7 @@ import android.widget.PopupMenu
 import androidx.core.view.doOnLayout
 
 internal fun HomeViews.typeStrip(
-    names: List<String>, initial: Int, choose: (Int) -> Unit
+    names: List<String>, initial: Set<Int>, choose: (Int) -> Unit
 ): View {
     val strip = HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false }
     val line = View(context).apply { setBackgroundResource(R.drawable.bg_action) }
@@ -19,11 +19,20 @@ internal fun HomeViews.typeStrip(
             setPadding(dp(8), 0, dp(8), 0)
         }
     }
-    fun select(index: Int, animate: Boolean) {
+    fun select(indices: Set<Int>, animate: Boolean) {
+        val index = indices.minOrNull() ?: 0
         labels.forEachIndexed { i, tab ->
-            tab.isSelected = i == index
+            tab.isSelected = i in indices
+            val check = if (indices.size > 1 && tab.isSelected) {
+                context.getDrawable(R.drawable.panel_tick)?.mutate()?.apply {
+                    setTint(context.getColor(R.color.accent))
+                    setBounds(0, 0, dp(16), dp(16))
+                }
+            } else null
+            tab.setCompoundDrawablesRelative(check, null, null, null)
             tab.setTextColor(context.getColor(if (tab.isSelected) R.color.accent else R.color.muted))
         }
+        line.visibility = if (indices.size == 1) View.VISIBLE else View.INVISIBLE
         val tab = labels[index]
         val target = tab.left + (tab.width - dp(36)) / 2f
         line.animate().cancel()
@@ -32,7 +41,7 @@ internal fun HomeViews.typeStrip(
         strip.smoothScrollTo((target - strip.width / 2 + dp(18)).toInt(), 0)
     }
     labels.forEachIndexed { i, tab ->
-        tabs.put(tab.tap { select(i, true); choose(i) })
+        tabs.put(tab.tap { select(setOf(i), true); choose(i) })
         tab.minimumWidth = dp(((resources.configuration.screenWidthDp - 32) / names.size).coerceAtLeast(64))
     }
     strip.addView(FrameLayout(context).apply {
