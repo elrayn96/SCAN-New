@@ -145,9 +145,13 @@ internal class HomeScreen(
             }, 1f, 10)
             val bell = tool(R.drawable.home_bell, str(R.string.notifications)) {}
             bell.setOnClickListener {
-                android.widget.PopupMenu(context, bell).apply {
-                    menu.add(R.string.home_alerts).isEnabled = false
-                    show()
+                val message = label(str(R.string.home_alerts), 14).apply { setPadding(dp(16)) }
+                android.widget.PopupWindow(message, minOf(dp(280), page.width - dp(32)), -2, true).apply {
+                    setBackgroundDrawable(host.getDrawable(R.drawable.bg_panel))
+                    elevation = dp(4).toFloat()
+                    isOutsideTouchable = true
+                    message.setOnClickListener { dismiss() }
+                    showAsDropDown(bell, 0, 0, Gravity.END)
                 }
             }
             put(bell)
@@ -225,11 +229,12 @@ internal class HomeScreen(
         body.put(CreateViews(context).primary(R.string.home_scan_empty) {
             host.openCreation(Creation.SCAN)
         }, gap = 28)
-        body.put(row().card().apply {
+        val importButton = row().card().apply {
             gravity = Gravity.CENTER
             put(icon(R.drawable.ic_files))
             put(label(str(R.string.import_files), 16, true), gap = 10)
-        }.tap { importChoices(page, host::openCreation) }, gap = 12)
+        }
+        body.put(importButton.tap { importChoices(importButton, host::openCreation) }, gap = 12)
         if (previewEmpty) body.put(link(R.string.restore_samples) {
             previewEmpty = false
             explorer.restoreRecents()
