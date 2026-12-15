@@ -62,3 +62,35 @@ internal fun HomeViews.orderPopup(anchor: View, order: Int, choose: (Int) -> Uni
     }
     popup.show()
 }
+
+internal fun HomeViews.storageCard(low: Boolean, toggle: () -> Unit) = column().card().apply {
+    setPadding(dp(14), dp(12), dp(14), dp(4))
+    put(row().apply {
+        put(icon(R.drawable.panel_disk, R.color.accent))
+        put(label(str(R.string.files_storage), 15, true), 1f, 8)
+    })
+    val free = if (low) 2 else 76
+    val other = 120 - free
+    val segments = listOf(
+        Triple(8, R.color.accent, str(R.string.storage_documents)),
+        Triple(other, R.color.muted, str(R.string.storage_other, other)),
+        Triple(free, if (low) R.color.destructive_text else R.color.image_icon,
+            if (low) str(R.string.storage_warning) else str(R.string.storage_free, free))
+    )
+    put(row().apply {
+        segments.forEach { (amount, tint, _) ->
+            put(View(context).apply {
+                minimumHeight = dp(8)
+                setBackgroundColor(context.getColor(tint))
+            }, amount.toFloat())
+        }
+    }, gap = 12)
+    segments.forEachIndexed { i, (_, tint, title) ->
+        put(row().apply {
+            addView(View(context).apply { setBackgroundColor(context.getColor(tint)) }, dp(10), dp(10))
+            val warn = low && i == 2
+            put(label(title, 13, warn, if (warn) tint else R.color.ink), 1f, 8)
+        }, gap = 6)
+    }
+    put(link(if (low) R.string.storage_restore else R.string.storage_simulate, toggle))
+}

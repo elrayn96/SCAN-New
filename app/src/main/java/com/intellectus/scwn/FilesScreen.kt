@@ -8,7 +8,6 @@ import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -180,16 +179,25 @@ internal class FilesScreen(
                 if (group.size < columns) put(View(host), 1f, 8)
             }, gap = if (model.mode == 1) 8 else 3)
         }
-        if (folder == 0 && !selecting && !model.recent) {
-            body.put(column().card().apply {
-                setPadding(dp(14))
-                put(label(str(R.string.files_storage), 15, true))
-                put(label(str(R.string.files_capacity), 13, color = R.color.muted), gap = 4)
-                put(ProgressBar(host, null, android.R.attr.progressBarStyleHorizontal).apply {
-                    max = 1280
-                    progress = 523
-                }, gap = 8)
+        if (folder == 0 && !selecting && !model.recent && !model.searching) {
+            body.put(storageCard(model.lowSpace) {
+                model.lowSpace = !model.lowSpace
+                render()
             }, gap = 18)
+        }
+    }
+
+    private fun preview(entry: DemoEntry): View = when (entry.kind) {
+        FileKind.PDF -> ExamplePage(host, entry)
+        else -> ImageView(host).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setImageResource(when (entry.kind) {
+                null -> R.drawable.files_folder
+                FileKind.IMAGE -> R.drawable.sample_landscape
+                else -> R.drawable.home_doc
+            })
+            if (entry.kind == FileKind.OTHER) setColorFilter(host.getColor(R.color.accent))
+            if (entry.kind != FileKind.IMAGE) setPadding(dp(24))
         }
     }
 
@@ -216,7 +224,12 @@ internal class FilesScreen(
             setPadding(dp(10), dp(8), dp(6), dp(8))
             isSelected = chosen
             if (tile) {
-                put(row().apply { put(mark(entry)); put(View(host), 1f); put(end) })
+                put(android.widget.FrameLayout(host).apply {
+                    addView(preview(entry), android.widget.FrameLayout.LayoutParams(-1, dp(144)))
+                    if (!selecting) end.setBackgroundResource(R.drawable.bg_dock)
+                    addView(end, android.widget.FrameLayout.LayoutParams(dp(48), dp(48),
+                        Gravity.TOP or Gravity.END))
+                })
                 put(info, gap = 4)
             } else {
                 if (selecting) put(end)

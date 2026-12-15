@@ -20,6 +20,7 @@ internal class DemoFiles : Serializable {
     var sort = -1
     var type = 0
     var recent = false
+    var lowSpace = false
     var searching = false
     var query = ""
     var favouritesOnly = false

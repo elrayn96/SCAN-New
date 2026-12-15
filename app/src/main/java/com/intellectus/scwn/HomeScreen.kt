@@ -123,7 +123,7 @@ internal class HomeScreen(
         body.put(label(item.name, 18, true), gap = 16)
         body.put(label(summary(item), 14, color = R.color.muted), gap = 6)
         if (item.kind == FileKind.IMAGE) {
-            body.put(icon(R.drawable.create_pictures, size = 180).apply { clearColorFilter() }, gap = 24)
+            body.put(icon(R.drawable.sample_landscape, size = 180).apply { clearColorFilter() }, gap = 24)
         } else {
             body.put(ExamplePage(context, library[item.id]).apply {
                 minimumHeight = dp(320)
