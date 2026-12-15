@@ -73,9 +73,11 @@ class MainActivity : AppCompatActivity() {
         panels = savedInstanceState?.getSerializable("panels") as? InterfaceState ?: InterfaceState()
         feed = ActivityPanel(this, panels)
         settingsPanel = SettingsPanel(this, panels)
-        feed.body.put(feed.centered(getString(R.string.feed_deferred), true).apply {
-            id = R.id.feed_title
-        }, gap = 64)
+        with(feed) {
+            body.put(centered(str(R.string.feed_deferred), true).apply {
+                id = R.id.feed_title
+            }, gap = 64)
+        }
         pager.addView(feed.page)
         settingsPanel.render()
         pager.addView(settingsPanel.page)
