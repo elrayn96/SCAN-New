@@ -5,17 +5,13 @@ import android.content.Context
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.view.inputmethod.EditorInfo
 import android.widget.CheckBox
-import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.setPadding
-import androidx.core.widget.doAfterTextChanged
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -49,6 +45,8 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
         out.putBundle("draft", draft.save())
     }
 
+    fun reset() { query = ""; applied = RecentFilter(); beginFilters() }
+
     fun beginFilters() { draft = applied }
 
     private fun selector(title: Int, values: Array<String>, index: Int, select: (Int) -> Unit) =
@@ -66,7 +64,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
         }
 
     fun search(
-        body: LinearLayout, items: List<Sample>, openFilters: () -> Unit,
+        body: LinearLayout, items: List<Sample>, openFilters: () -> Unit, cancel: () -> Unit,
         showResults: (LinearLayout, List<Sample>) -> Unit
     ) {
         val results = column().apply {
@@ -79,27 +77,10 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
             showResults(results, matches)
             if (matches.isEmpty()) results.put(label(str(R.string.no_matches)), gap = 16)
         }
-        val field = EditText(context).apply {
-            id = R.id.search_input
-            isSaveEnabled = false
-            hint = str(R.string.search_docs)
-            setSingleLine()
-            imeOptions = EditorInfo.IME_ACTION_SEARCH
-            background = null
-            minimumHeight = dp(48)
-            setText(query)
-            setSelection(text.length)
-            doAfterTextChanged {
-                query = it.toString()
-                refresh()
-            }
-        }
-        body.put(row().card().apply {
-            setPadding(dp(12), 0, 0, 0)
-            put(icon(R.drawable.home_search))
-            put(field, 1f, 8)
-            put(tool(R.drawable.ic_close, str(R.string.clear_home)) { field.text.clear() })
-        })
+        searchBar(body, R.id.search_input, R.string.search_docs, query, cancel, {
+            query = it
+            refresh()
+        }) { beginFilters(); openFilters() }
         val chips = row()
         val controls = column()
         fun updateControls() {
@@ -153,13 +134,17 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
             filters(body, done)
         }
         body.put(label(str(R.string.file_type), 17, true))
-        FileKind.entries.forEach { kind ->
-            body.put(CheckBox(context).apply {
-                text = kinds[kind.ordinal]
-                minHeight = dp(48)
-                isChecked = kind in draft.types
-                setOnCheckedChangeListener { _, checked ->
-                    draft = draft.copy(types = if (checked) draft.types + kind else draft.types - kind)
+        FileKind.entries.chunked(if (compact) 1 else 3).forEach { group ->
+            body.put(row().apply {
+                group.forEach { kind ->
+                    put(CheckBox(context).apply {
+                        text = kinds[kind.ordinal]
+                        minHeight = dp(48)
+                        isChecked = kind in draft.types
+                        setOnCheckedChangeListener { _, checked ->
+                            draft = draft.copy(types = if (checked) draft.types + kind else draft.types - kind)
+                        }
+                    }, 1f)
                 }
             })
         }
@@ -178,21 +163,22 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
             requestRange = false
             chooseDate(0)
         }
-        val group = RadioGroup(context)
-        periods.forEachIndexed { index, name ->
-            group.addView(RadioButton(context).apply {
-                id = View.generateViewId()
-                text = name
-                minHeight = dp(48)
-                isChecked = index == draft.period
-                setOnClickListener {
-                    draft = draft.copy(period = index)
-                    range.visibility = if (index == 4) View.VISIBLE else View.GONE
-                    if (index == 4) chooseDate(0)
+        periods.indices.chunked(if (compact) 1 else 2).forEach { indices ->
+            body.put(row().apply {
+                indices.forEach { index ->
+                    put(RadioButton(context).apply {
+                        text = periods[index]
+                        minHeight = dp(48)
+                        isChecked = index == draft.period
+                        setOnClickListener {
+                            draft = draft.copy(period = index)
+                            rebuild()
+                            if (index == 4) chooseDate(0)
+                        }
+                    }, 1f)
                 }
             })
         }
-        body.put(group)
         range.visibility = if (draft.period == 4) View.VISIBLE else View.GONE
         listOf(draft.start, draft.end).forEachIndexed { index, date ->
             val res = if (index == 0) R.string.range_start else R.string.range_end
@@ -215,7 +201,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
                 applied = draft
                 done()
             }
-        }, gap = 24)
+        }, gap = 12)
     }
 
     fun clearDraft() { draft = RecentFilter() }

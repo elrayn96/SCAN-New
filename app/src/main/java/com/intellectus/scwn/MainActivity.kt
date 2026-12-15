@@ -119,7 +119,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun markSelected(tab: Tab) {
+        if (current != tab) {
+            currentFocus?.let { it.keyboard(false); it.clearFocus() }
+        }
         current = tab
+        homeScreen.setActive(tab == Tab.HOME)
         backToHome.isEnabled = tab != Tab.HOME
         Tab.entries.forEach { target ->
             val button = findViewById<View>(target.viewId)
