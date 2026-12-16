@@ -14,11 +14,12 @@ internal fun awaitCreationSheet() {
         override fun getConstraints() = isDisplayed()
         override fun getDescription() = "Wait for the open creation panel and its handle"
         override fun perform(controller: UiController, view: View) {
+            check(view is CreateButton)
             val deadline = SystemClock.uptimeMillis() + 4000
-            while (view.rotation != 135f ||
+            while (view.iconAngle != 135f ||
                 !isDisplayed().matches(view.rootView.findViewById<View>(R.id.create_handle))) {
                 check(SystemClock.uptimeMillis() < deadline) {
-                    "Creation panel did not open, button rotation=${view.rotation}"
+                    "Creation panel did not open, button rotation=${view.iconAngle}"
                 }
                 controller.loopMainThreadForAtLeast(16)
             }

@@ -78,7 +78,7 @@ class RefinementTest {
                 val deadline = android.os.SystemClock.uptimeMillis() + 4000
                 var angle = Float.NaN
                 do {
-                    scenario.onActivity { angle = it.findViewById<android.view.View>(R.id.create).rotation }
+                    scenario.onActivity { angle = it.findViewById<CreateButton>(R.id.create).iconAngle }
                     if (angle == expected) return
                     android.os.SystemClock.sleep(16)
                 } while (android.os.SystemClock.uptimeMillis() < deadline)
@@ -141,6 +141,7 @@ class RefinementTest {
             scenario.onActivity { y = buttonTop(it) }
             onView(withId(R.id.create)).perform(click())
             awaitCreationSheet()
+            scenario.onActivity { org.junit.Assert.assertEquals(y, buttonTop(it)) }
             onView(withId(R.id.create_handle)).perform(swipeDown())
             scenario.onActivity { org.junit.Assert.assertEquals(y, buttonTop(it)) }
             onView(withId(R.id.create)).check(matches(withContentDescription(R.string.create)))
