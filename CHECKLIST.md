@@ -158,12 +158,19 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 - [ ] Galaxy A06 em modo avião — comparar lista, grelha, pesquisa com e sem resultados, filtros, calendário, estado vazio, menu, renomeação e tema escuro com 01, 02 e 06. Conferir pesquisa de “recibo”, 2 resultados, Hoje sem resultados, intervalo invertido, cancelamento e reposição. Rodar com pesquisa e pré-visualização abertas. Verificar fonte ampliada, teclado, gestos, três botões e TalkBack.
 - [ ] Obter validação visual explícita do titular. Funcionalidades reais e respectivos estados de implementação, teste e validação continuam pendentes.
 
+### Fase 02-J — 16 de Dezembro de 2026
+
+- [x] Interface demonstrativa, pesquisa local, cartões comuns e painel ancorado. [Âmbito, evidências e avaliação](docs/testing/PHASE-02J.md).
+- [x] Verificação estática de XML, referências e preservação da matriz.
+- [ ] Compilar, executar Lint, 56 testes JVM e 42 instrumentados inventariados. Wrapper sem distribuição em cache e Galaxy A06 inacessível.
+- [ ] Avaliação pelo titular e integração. Estados D/I/T/V funcionais preservados.
+
 ### Fase 02-I — 15 de Dezembro de 2026
 
 - [x] Refinamento demonstrativo do arranque, abas, Criar, Início, Ficheiros e Definições. Actividade temporariamente retirada, com componente e testes preservados.
 - [x] Conferência estática de recursos e preservação da matriz. [Registo e guia de experiência](docs/testing/PHASE-02I.md).
 - [ ] Compilação, Lint e execução dos 49 testes JVM e 39 instrumentados identificados no código. Gradle 9.3.1 indisponível neste ambiente.
-- [ ] Avaliação livre do titular, correcções, nova avaliação e aprovação para merge. Sem alteração de estados D/I/T/V dos requisitos funcionais.
+- [x] Aprovação explícita do titular e integração pelo PR #9 em 16 de Dezembro de 2026. Sem alteração de estados D/I/T/V dos requisitos funcionais.
 
 ### Fase 02-H — revisão integrada de 14 de Dezembro de 2026
 

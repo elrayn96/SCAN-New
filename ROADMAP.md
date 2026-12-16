@@ -126,7 +126,7 @@ A criação do repositório público e a configuração dos workflows de publica
 
 ## 6. Phase 02 — Application Foundation
 
-**Estado actual da 02-I** — [Refinamento integrado](docs/testing/PHASE-02I.md) em avaliação. A Actividade fica adiada. A captura real continua fora desta etapa.
+**02-I** — [Refinamento](docs/testing/PHASE-02I.md) aprovado e integrado pelo PR #9. [02-J](docs/testing/PHASE-02J.md) em avaliação antes da câmara. A Actividade fica adiada. A captura real continua fora desta etapa.
 
 **Histórico:** Etapa 02-H encerrada por decisão do titular, com integração autorizada pelo PR #8. O titular confirmou a aprovação dos testes automatizados executados. A [validação manual](docs/testing/PHASE-02H.md) permanece pendente e as interfaces continuam demonstrativas.
 
@@ -808,7 +808,7 @@ As alterações aprovadas deverão ser reflectidas no roadmap, no checklist e na
 
 ## 24. Estado actual
 
-**Fase actual:** Fase 02-I — Refinamento integrado da UI/UX.
+**Fase actual:** Fase 02-J — Correcções da experiência de utilização.
 
 **Próxima actividade:** compilação no Galaxy A06, avaliação do titular e correcções antes da integração.
 
