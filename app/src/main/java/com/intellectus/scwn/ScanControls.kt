@@ -13,6 +13,11 @@ import androidx.camera.view.PreviewView
 import androidx.core.view.doOnLayout
 import java.util.concurrent.Executors
 
+// A plain weighted View with WRAP_CONTENT height consumes the entire camera column.
+internal fun LinearLayout.cameraGap() {
+    addView(Space(context), LinearLayout.LayoutParams(0, 0, 1f))
+}
+
 internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     val root = column().apply {
         id = R.id.camera_root
@@ -89,9 +94,9 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         audio.setOnClickListener { audible = !audible; setSound(audible); refreshSound() }
         root.put(row().apply {
             put(control(R.drawable.ic_close, R.string.close, host::closeSession))
-            put(View(host), 1f)
+            cameraGap()
             put(flashButton)
-            put(View(host), 1f)
+            cameraGap()
             val prefs = host.getSharedPreferences("camera", android.content.Context.MODE_PRIVATE)
             val timer = control(R.drawable.cam_timer, R.string.auto_label) {}
             fun markTimer() {

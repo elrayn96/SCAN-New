@@ -23,6 +23,34 @@ class CameraPreviewTest {
         return null
     }
 
+    @Test fun cameraGapsLeaveHeightForPreviewWithoutCameraPermission() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                with(HomeViews(activity)) {
+                    val screen = column()
+                    val bar = row().apply {
+                        addView(View(activity), 90, 90)
+                        cameraGap()
+                        cameraGap()
+                    }
+                    screen.put(bar)
+                    val stage = android.widget.FrameLayout(activity)
+                    val finder = PreviewView(activity)
+                    stage.addView(finder, -1, -1)
+                    screen.addView(stage, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+                    for ((w, h) in listOf(720 to 1600, 1600 to 720)) {
+                        screen.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                        screen.layout(0, 0, w, h)
+                        org.junit.Assert.assertEquals(90, bar.height)
+                        org.junit.Assert.assertEquals(h - 90, finder.height)
+                        org.junit.Assert.assertEquals(w, finder.width)
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun grantedRearCameraStreamsAfterReopening() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         assumeTrue(context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
