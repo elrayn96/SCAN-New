@@ -14,6 +14,11 @@ internal fun Activity.brandLaunch() {
     val ui = HomeViews(this)
     fun decorate(layer: FrameLayout, remove: () -> Unit) = with(ui) {
         layer.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        if (layer.height > dp(256)) {
+            layer.addView(label(str(R.string.app_name), 21, true), FrameLayout.LayoutParams(
+                -2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            ).apply { topMargin = layer.height / 2 + dp(56) })
+        }
         val footer = label(str(R.string.intellectus), 14, true, R.color.muted)
         footer.gravity = Gravity.CENTER
         layer.addView(footer, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply {
