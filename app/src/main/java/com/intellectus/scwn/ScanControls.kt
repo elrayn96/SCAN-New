@@ -24,9 +24,11 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     lateinit var shutter: View
     private lateinit var flashButton: ImageView
     lateinit var stage: FrameLayout
+    private var updateThumb: ((List<Shot>) -> Unit)? = null
+    fun updateCounter(pages: List<Shot>) { updateThumb?.invoke(pages) }
     private lateinit var exposure: SeekBar
 
-    fun reset() { revision++; root.removeAllViews() }
+    fun reset() { updateThumb = null; revision++; root.removeAllViews() }
     fun dispose() { revision++; decoder.shutdownNow() }
 
     fun caption(value: String) = label(value, 15, true, android.R.color.white).apply {
@@ -44,31 +46,11 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         root.put(caption(str(R.string.close)).tap { host.closeSession() })
     }
 
-    fun review(pages: List<Shot>, index: Int) {
-        root.put(row().apply {
-            put(control(R.drawable.home_back, R.string.back_home) { host.review(-1) })
-            put(caption(str(R.string.cam_count, index + 1, pages.size)), 1f)
-            put(control(R.drawable.ic_close, R.string.close, host::closeSession))
-        })
-        val photo = ImageView(host).apply {
-            id = R.id.camera_review
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = str(R.string.cam_review)
-        }
-        root.addView(photo, LinearLayout.LayoutParams(-1, 0, 1f))
-        decode(pages[index], photo, false)
-        root.put(row().apply {
-            put(control(R.drawable.home_back, R.string.cam_prev) { host.review(index - 1) }.apply {
-                visibility = if (index > 0) View.VISIBLE else View.INVISIBLE
-            })
-            put(View(host), 1f)
-            put(control(R.drawable.add_page, R.string.cam_add) { host.review(-1) })
-            put(View(host), 1f)
-            put(control(R.drawable.home_next, R.string.cam_next) { host.review(index + 1) }.apply {
-                visibility = if (index < pages.lastIndex) View.VISIBLE else View.INVISIBLE
-            })
-        })
+    fun review(session: CaptureSession, index: Int) {
+        CropEditor(host, session, index, this, decoder).attach()
     }
+
+    fun thumbnail(page: Shot, target: ImageView) = decode(page, target, true)
 
     private fun decode(page: Shot, target: ImageView, small: Boolean) {
         val token = revision
@@ -191,6 +173,10 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
                 addView(image)
                 addView(caption(pages.size.toString()).apply { setBackgroundColor(0x66000000) })
                 tap { host.review(pages.lastIndex) }
+            }
+            updateThumb = { current ->
+                thumbnail(current.last(),image)
+                (thumb.getChildAt(1) as TextView).text = current.size.toString()
             }
             controls.addView(thumb, FrameLayout.LayoutParams(dp(54), dp(54), Gravity.END or Gravity.CENTER_VERTICAL).apply {
                 marginEnd = dp(20)

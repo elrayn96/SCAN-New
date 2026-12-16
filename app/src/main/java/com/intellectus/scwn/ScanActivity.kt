@@ -138,7 +138,7 @@ class ScanActivity : AppCompatActivity() {
             return
         }
         if (reviewing in pages.indices) {
-            ui.review(pages, reviewing)
+            ui.review(state.session, reviewing)
             return
         }
         reviewing = -1
@@ -214,6 +214,16 @@ class ScanActivity : AppCompatActivity() {
         ui.error(getString(R.string.cam_error, error.localizedMessage.orEmpty()), R.string.cam_retry, ::render)
     }
 
+    internal fun removePage(index: Int) {
+        val session = state.session
+        if (!session.remove(index)) {
+            Toast.makeText(this,R.string.cam_save_error,Toast.LENGTH_LONG).show()
+            return
+        }
+        prefs.edit().remove("draftPage").apply()
+        review(index.coerceAtMost(session.pages.lastIndex))
+    }
+
     internal fun review(index: Int) {
         if (state.busy) return
         reviewing = index
@@ -223,7 +233,14 @@ class ScanActivity : AppCompatActivity() {
     private fun receive() {
         val success = state.result
         state.result = null
-        if (success == true) reviewing = state.session.pages.lastIndex
+        if (success == true) {
+            if (state.session.batch && capture != null) {
+                ui.updateCounter(state.session.pages)
+                ui.shutter.isEnabled = true
+                return
+            }
+            reviewing = if (state.session.batch) -1 else state.session.pages.lastIndex
+        }
         else Toast.makeText(this, R.string.cam_save_error, Toast.LENGTH_LONG).show()
         render()
     }
