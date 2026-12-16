@@ -9,90 +9,164 @@ import kotlin.math.*
 internal class CropSurface(context: Context, private val commit: (PageEdit) -> Unit) :
     androidx.appcompat.widget.AppCompatImageView(context) {
     private val density = resources.displayMetrics.density
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val transform = Matrix()
+    private val inverse = Matrix()
     private var original: Bitmap? = null
     private var edit = PageEdit()
     private var handle = -1
-    private var x0 = 0f
-    private var y0 = 0f
+    private val down = FloatArray(2)
     private var initial = edit
-    init { id = R.id.camera_review; scaleType = ImageView.ScaleType.FIT_CENTER }
+    private var interactive = false
+    private val blue = Color.rgb(35,148,255)
 
-    fun display(photo: Bitmap, state: PageEdit, editing: Boolean) {
+    init { id = R.id.camera_review; scaleType = ImageView.ScaleType.MATRIX }
+
+    fun display(photo: Bitmap, state: PageEdit, editing: Boolean, draggable: Boolean = editing) {
         handle = -1
         original = if (editing) photo else null
+        interactive = draggable
         edit = state
-        setImageBitmap(photo)
+        if ((drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap !== photo) setImageBitmap(photo)
+        fit()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w,h,oldw,oldh)
+        fit()
+    }
+
+    private fun fit() {
+        val image = drawable ?: return
+        if (width == 0 || height == 0) return
+        val w = image.intrinsicWidth.toFloat()
+        val h = image.intrinsicHeight.toFloat()
+        transform.setTranslate(-w/2, -h/2)
+        if (original != null) {
+            if (edit.flip) transform.postScale(-1f,1f)
+            transform.postRotate(edit.angle.toFloat())
+        }
+        val bounds = RectF(0f,0f,w,h)
+        transform.mapRect(bounds)
+        val inset = if (original == null) 0f else 10*density
+        val scale = min(max(1f,width-2*inset)/bounds.width(),max(1f,height-2*inset)/bounds.height())
+        transform.postScale(scale,scale)
+        transform.postTranslate(width/2f,height/2f)
+        transform.invert(inverse)
+        imageMatrix = transform
         invalidate()
     }
 
-    private fun bounds(b: Bitmap) = RectF(0f,0f,b.width.toFloat(),b.height.toFloat()).also { imageMatrix.mapRect(it) }
-    private fun point(i: Int, r: RectF): PointF {
-        if (i>=4) {
-            val a = point(i-4,r)
-            val b = point((i-3)%4,r)
-            return PointF((a.x+b.x)/2,(a.y+b.y)/2)
+    private fun points(): FloatArray {
+        val image = requireNotNull(drawable)
+        val p = FloatArray(16)
+        for (i in 0..7) {
+            p[i] = edit.quad[i] * (if (i%2 == 0) image.intrinsicWidth else image.intrinsicHeight)
         }
-        return PointF(r.left+edit.quad[i*2]*r.width(),r.top+edit.quad[i*2+1]*r.height())
+        for (i in 0..7) p[i+8] = (p[i]+p[(i+2)%8])/2
+        transform.mapPoints(p)
+        return p
     }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val b = original ?: return super.onTouchEvent(event)
-        val r = bounds(b)
+        if (!interactive) return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                x0 = event.x
-                y0 = event.y
+                val p = points()
+                fun distance(i: Int) = hypot(p[2*i]-event.x,p[2*i+1]-event.y)
+                val target = (0..7).minBy { distance(it) }
+                if (distance(target)>28*density) return false
+                handle = target
                 initial = edit
-                fun distance(i: Int) = point(i,r).let { hypot(it.x-x0,it.y-y0) }
-                handle = (0..7).minBy { distance(it) }
-                if (distance(handle)>36*density) { handle = -1; return false }
+                down[0] = event.x
+                down[1] = event.y
+                inverse.mapPoints(down)
                 parent.requestDisallowInterceptTouchEvent(true)
             }
-            MotionEvent.ACTION_MOVE -> if (handle>=0)
-                edit = initial.move(handle,(event.x-x0)/r.width(),(event.y-y0)/r.height())
-            MotionEvent.ACTION_CANCEL -> { edit = initial; handle = -1 }
-            MotionEvent.ACTION_UP -> { handle = -1; commit(edit); performClick() }
+            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> if (handle >= 0) {
+                val v = floatArrayOf(event.x,event.y)
+                inverse.mapPoints(v)
+                val next = initial.move(handle,(v[0]-down[0])/requireNotNull(drawable).intrinsicWidth,
+                    (v[1]-down[1])/requireNotNull(drawable).intrinsicHeight,b.width.toFloat()/b.height)
+                if (next !== initial) edit = next
+                if (event.actionMasked == MotionEvent.ACTION_UP) {
+                    handle = -1
+                    parent.requestDisallowInterceptTouchEvent(false)
+                    if (edit != initial) commit(edit)
+                    performClick()
+                }
+            }
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> if (handle >= 0) {
+                edit = initial
+                handle = -1
+                parent.requestDisallowInterceptTouchEvent(false)
+            }
         }
         invalidate()
         return true
     }
+
     override fun performClick(): Boolean { super.performClick(); return true }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val b = original ?: return
-        val r = bounds(b)
-        val path = Path()
-        for (i in 0..3) {
-            val p = point(i,r)
-            if (i==0) path.moveTo(p.x,p.y) else path.lineTo(p.x,p.y)
+        val photo = original ?: return
+        val p = points()
+        val path = Path().apply {
+            moveTo(p[0],p[1])
+            for (i in 2..6 step 2) lineTo(p[i],p[i+1])
+            close()
         }
-        path.close()
         canvas.save()
         canvas.clipOutPath(path)
-        canvas.drawColor(0x88000000.toInt())
+        canvas.drawColor(0x70000000)
         canvas.restore()
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 2*density
-        paint.color = context.getColor(R.color.accent)
+        paint.strokeWidth = 1.6f*density
+        paint.color = blue
         canvas.drawPath(path,paint)
-        paint.style = Paint.Style.FILL
-        paint.color = Color.WHITE
-        for (i in 0..7) point(i,r).let { canvas.drawCircle(it.x,it.y,density * (if (i<4) 7 else 5),paint) }
-        if (handle<0) return
-        val p = point(handle,r)
-        val radius = min(52*density,min(width,height)/4f)
-        val x = if (p.x<width/2f) width-radius else radius
+        if (!interactive) return
+        for (i in 0..7) {
+            val j = i*2
+            canvas.save()
+            canvas.translate(p[j],p[j+1])
+            if (i >= 4) {
+                val k = j-8
+                val l = (k+2)%8
+                canvas.rotate(Math.toDegrees(atan2(p[l+1]-p[k+1],p[l]-p[k]).toDouble()).toFloat())
+            }
+            for (outline in listOf(false,true)) {
+                paint.color = if (outline) blue else Color.WHITE
+                paint.style = if (outline) Paint.Style.STROKE else Paint.Style.FILL
+                if (i < 4) canvas.drawCircle(0f,0f,6*density,paint)
+                else canvas.drawRoundRect(-12*density,-3*density,12*density,3*density,3*density,3*density,paint)
+            }
+            canvas.restore()
+        }
+        if (handle < 0) return
+        val px = p[2*handle]
+        val py = p[2*handle+1]
+        val r = min(52*density,min(width,height)/4f)
+        val x = if (px<width/2f) width-r-4*density else r+4*density
         canvas.save()
-        canvas.clipPath(Path().apply { addCircle(x,radius,radius,Path.Direction.CW) })
+        canvas.translate(x,r+3*density)
+        canvas.save()
+        canvas.clipPath(Path().apply { addCircle(0f,0f,r,Path.Direction.CW) })
         canvas.drawColor(Color.BLACK)
-        canvas.translate(x,radius)
         canvas.scale(2.5f,2.5f)
-        canvas.translate(-p.x,-p.y)
-        canvas.drawBitmap(b,null,r,paint)
-        canvas.drawCircle(p.x,p.y,2*density,paint)
+        canvas.translate(-px,-py)
+        canvas.concat(transform)
+        canvas.drawBitmap(photo,null,requireNotNull(drawable).bounds,paint)
         canvas.restore()
-        paint.style = Paint.Style.STROKE
-        canvas.drawCircle(x,radius,radius-2,paint)
+        paint.color = Color.WHITE
+        canvas.drawCircle(0f,0f,r,paint)
+        for (dark in listOf(true,false)) {
+            paint.color = if (dark) Color.BLACK else Color.WHITE
+            paint.strokeWidth = if (dark) 2*density else density
+            canvas.drawLine(-r/2,0f,r/2,0f,paint)
+            canvas.drawLine(0f,-r/2,0f,r/2,paint)
+        }
+        canvas.restore()
     }
 }
