@@ -5,9 +5,9 @@
     <string name="cam_error">Câmara indisponível. %1$s</string>
     <string name="cam_save_error">Não foi possível guardar a fotografia. Verifica o espaço livre e tenta novamente.</string>
     <string name="cam_review_error">Não foi possível mostrar esta fotografia.</string>
-    <string name="cam_close">Descartar as fotografias desta sessão?</string>
+    <string name="cam_close">O que pretendes fazer com esta sessão?</string>
     <string name="cam_discard">Descartar</string>
-    <string name="cam_keep">Continuar</string>
+    <string name="cam_keep">Cancelar</string>
     <string name="cam_capture">Fotografar</string>
     <string name="cam_add">Adicionar página</string>
     <string name="cam_review">Rever páginas</string>
@@ -29,4 +29,8 @@
     <item type="id" name="camera_root"/>
     <item type="id" name="camera_shutter"/>
     <item type="id" name="camera_review"/>
+    <string name="save_draft">Guardar como rascunho</string>
+    <string name="sound_off">Som desligado</string>
+    <string name="sound_on">Som ligado</string>
+    <string name="zoom_status">%1$.1f× / %2$.1f× · %3$d × %4$d</string>
 </resources>

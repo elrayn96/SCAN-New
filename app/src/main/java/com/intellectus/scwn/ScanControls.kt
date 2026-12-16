@@ -22,7 +22,8 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     private val decoder = Executors.newSingleThreadExecutor()
     private var revision = 0
     lateinit var shutter: View
-    private lateinit var flashButton: TextView
+    private lateinit var flashButton: ImageView
+    private lateinit var stage: FrameLayout
     private lateinit var exposure: SeekBar
 
     fun reset() { revision++; root.removeAllViews() }
@@ -60,7 +61,9 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             put(control(R.drawable.home_back, R.string.cam_prev) { host.review(index - 1) }.apply {
                 visibility = if (index > 0) View.VISIBLE else View.INVISIBLE
             })
-            put(caption(str(R.string.cam_add)).tap { host.review(-1) }, 1f)
+            put(View(host), 1f)
+            put(control(R.drawable.add_page, R.string.cam_add) { host.review(-1) })
+            put(View(host), 1f)
             put(control(R.drawable.home_next, R.string.cam_next) { host.review(index + 1) }.apply {
                 visibility = if (index < pages.lastIndex) View.VISIBLE else View.INVISIBLE
             })
@@ -92,18 +95,25 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
 
     fun viewfinder(preview: PreviewView, pages: List<Shot>, mode: Int, sound: Boolean,
         select: (Int) -> Unit, setSound: (Boolean) -> Unit) {
-        flashButton = caption("")
+        flashButton = control(R.drawable.flash_off, R.string.cam_no_flash) {}
+        var audible = sound
+        val audio = control(R.drawable.sound_on, R.string.cam_sound) {}
+        fun refreshSound() {
+            audio.setImageResource(if (audible) R.drawable.sound_on else R.drawable.sound_off)
+            audio.contentDescription = str(if (audible) R.string.sound_on else R.string.sound_off)
+            audio.tooltipText = audio.contentDescription
+        }
+        refreshSound()
+        audio.setOnClickListener { audible = !audible; setSound(audible); refreshSound() }
         root.put(row().apply {
             put(control(R.drawable.ic_close, R.string.close, host::closeSession))
-            put(flashButton, 1f)
-            put(CheckBox(host).apply {
-                setText(R.string.cam_sound)
-                setTextColor(Color.WHITE)
-                isChecked = sound
-                setOnCheckedChangeListener { _, checked -> setSound(checked) }
-            })
+            put(View(host), 1f)
+            put(flashButton)
+            put(View(host), 1f)
+            put(audio)
         })
-        root.addView(preview, LinearLayout.LayoutParams(-1, 0, 1f))
+        stage = FrameLayout(host).apply { addView(preview) }
+        root.addView(stage, LinearLayout.LayoutParams(-1, 0, 1f))
         exposure = SeekBar(host).apply {
             visibility = View.GONE
             contentDescription = str(R.string.cam_exposure)
@@ -161,25 +171,47 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         root.put(controls)
     }
 
-    fun connect(preview: PreviewView, camera: Camera, initial: Int, change: (Int) -> Unit) {
+    fun connect(preview: PreviewView, camera: Camera, shot: androidx.camera.core.ImageCapture, initial: Int, change: (Int) -> Unit) {
         val info = camera.cameraInfo
         val control = camera.cameraControl
         info.cameraState.observe(host) { status ->
             shutter.isEnabled = status.type == androidx.camera.core.CameraState.Type.OPEN
         }
         if (info.hasFlashUnit()) {
-            flashButton.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.cam_flash, 0, 0, 0)
             val names = resources.getStringArray(R.array.cam_flash)
-            fun choose(i: Int) { flashButton.text = names[i]; change(i) }
-            choose(initial.coerceIn(names.indices))
-            flashButton.tap {
-                PopupMenu(host, flashButton).apply {
-                    names.forEachIndexed { i, name -> menu.add(0, i, i, name) }
-                    setOnMenuItemClickListener { choose(it.itemId); true }
-                    show()
-                }
+            val icons = listOf(R.drawable.flash_off, R.drawable.cam_flash, R.drawable.flash_auto, R.drawable.torch)
+            var selected = initial.coerceIn(names.indices)
+            fun choose(i: Int) {
+                selected = i
+                flashButton.setImageResource(icons[i])
+                flashButton.contentDescription = names[i]
+                flashButton.tooltipText = names[i]
+                flashButton.setColorFilter(if (i == 0) Color.WHITE else Color.YELLOW)
+                change(i)
             }
-        } else flashButton.setText(R.string.cam_no_flash)
+            choose(selected)
+            flashButton.tap {
+                val options = row()
+                val popup = PopupWindow(options, -2, -2, true)
+                popup.setBackgroundDrawable(GradientDrawable().apply {
+                    setColor(0xE6323540.toInt())
+                    cornerRadius = dp(26).toFloat()
+                })
+                popup.elevation = dp(5).toFloat()
+                popup.isOutsideTouchable = true
+                icons.forEachIndexed { i, image ->
+                    options.put(tool(image, names[i]) { choose(i); popup.dismiss() }.apply {
+                        isSelected = selected == i
+                        setColorFilter(if (isSelected) Color.YELLOW else Color.WHITE)
+                    })
+                }
+                popup.showAsDropDown(flashButton, -dp(72), 0)
+            }
+        } else {
+            flashButton.setOnClickListener { Toast.makeText(host, R.string.cam_no_flash, Toast.LENGTH_SHORT).show() }
+            flashButton.alpha = 0.45f
+        }
+        val feedback = LensFeedback(host, stage, preview, camera, shot)
         val state = info.exposureState
         if (state.isExposureCompensationSupported) {
             val range = state.exposureCompensationRange
@@ -204,8 +236,9 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         val tapDetector = GestureDetector(host, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent) = true
             override fun onSingleTapUp(e: MotionEvent): Boolean {
+                feedback.focus(e.x, e.y)
                 val point = preview.meteringPointFactory.createPoint(e.x, e.y)
-                val action = FocusMeteringAction.Builder(point).build()
+                val action = FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE or FocusMeteringAction.FLAG_AWB).build()
                 if (info.isFocusMeteringSupported(action)) control.startFocusAndMetering(action)
                 preview.performClick()
                 return true

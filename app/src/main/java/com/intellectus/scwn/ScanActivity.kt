@@ -68,14 +68,14 @@ class ScanActivity : AppCompatActivity() {
             v.setPadding(safe.left, safe.top, safe.right, safe.bottom)
             insets
         }
-        reviewing = savedInstanceState?.getInt("page", -1) ?: -1
+        reviewing = savedInstanceState?.getInt("page", -1) ?: prefs.getInt("draftPage", -1)
         mode = savedInstanceState?.getInt("mode") ?: 0
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (reviewing >= 0) review(-1) else closeSession()
+                closeSession()
             }
         })
-        if (savedInstanceState == null && !permitted() && !getSharedPreferences("camera", MODE_PRIVATE).getBoolean("asked", false)) {
+        if (reviewing < 0 && savedInstanceState == null && !permitted() && !getSharedPreferences("camera", MODE_PRIVATE).getBoolean("asked", false)) {
             prefs.edit().putBoolean("asked", true).apply()
             asking = true
             permission.launch(Manifest.permission.CAMERA)
@@ -173,7 +173,7 @@ class ScanActivity : AppCompatActivity() {
                     }
                 }
                 if (token != generation) return@addListener
-                ui.connect(preview, bound, prefs.getInt("flash", 0)) { flash ->
+                ui.connect(preview, bound, shot, prefs.getInt("flash", 0)) { flash ->
                     prefs.edit().putInt("flash", flash).apply()
                     bound.cameraControl.enableTorch(flash == 3)
                     shot.flashMode = when (flash) {
@@ -257,11 +257,31 @@ class ScanActivity : AppCompatActivity() {
     internal fun closeSession() {
         if (state.busy) return
         if (!ready || state.session.pages.isEmpty()) { finish(); return }
-        AlertDialog.Builder(this).setMessage(R.string.cam_close)
-            .setNegativeButton(R.string.cam_keep, null)
-            .setPositiveButton(R.string.cam_discard) { _, _ ->
-                if (state.session.discard()) finish()
-                else Toast.makeText(this, R.string.cam_save_error, Toast.LENGTH_LONG).show()
-            }.show()
+        with(ui) {
+            val panel = column().card(R.drawable.alert_panel).apply {
+                setPadding(dp(20), dp(20), dp(20), dp(12))
+                put(label(str(R.string.cam_close), 18, true))
+            }
+            val dialog = AlertDialog.Builder(this@ScanActivity).setView(panel).create()
+            fun choice(iconId: Int, title: Int, tint: Int, action: () -> Unit) {
+                panel.put(row().apply {
+                    put(icon(iconId, tint))
+                    put(label(str(title), 16, true, tint), 1f, 12)
+                }.tap { dialog.dismiss(); action() }, gap = 8)
+            }
+            choice(R.drawable.panel_disk, R.string.save_draft, R.color.accent) {
+                prefs.edit().putInt("draftPage", if (reviewing >= 0) reviewing else state.session.pages.lastIndex).apply()
+                finish()
+            }
+            choice(R.drawable.ic_close, R.string.cam_discard, R.color.destructive_text) {
+                if (state.session.discard()) {
+                    prefs.edit().remove("draftPage").apply()
+                    finish()
+                } else Toast.makeText(this@ScanActivity, R.string.cam_save_error, Toast.LENGTH_LONG).show()
+            }
+            choice(R.drawable.home_back, R.string.cam_keep, R.color.ink) {}
+            dialog.show()
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        }
     }
 }
