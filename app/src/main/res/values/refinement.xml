@@ -10,7 +10,8 @@
     <string name="suggestions">Sugestões</string>
     <string name="erase_history">Limpar histórico</string>
     <string name="erase_term">Remover pesquisa %1$s</string>
-    <string name="intellectus">from Intellectus</string>
+    <string name="brand_from">from</string>
+    <string name="intellectus">Intellectus</string>
     <string name="brand_compact">%1$s · %2$s</string>
     <string name="import_action">Importar</string>
     <string name="import_images_choice">Imagens</string>

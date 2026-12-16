@@ -1,4 +1,5 @@
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:width="288dp" android:height="288dp" android:drawable="@android:color/transparent"/>
-    <item android:width="88dp" android:height="88dp" android:gravity="center" android:drawable="@mipmap/ic_launcher"/>
-</layer-list>
+<!-- The activity draws the logo and both labels together, without launcher scaling. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <size android:width="288dp" android:height="288dp" />
+    <solid android:color="@android:color/transparent" />
+</shape>
