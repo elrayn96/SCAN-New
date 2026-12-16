@@ -25,6 +25,8 @@ internal class LensFeedback(
         stage.addView(ring, FrameLayout.LayoutParams(dp(64), dp(64)))
         val title = label("", 13, true, android.R.color.white).apply { gravity = Gravity.CENTER }
         val slider = SeekBar(host).apply {
+            contentDescription = str(R.string.cam_zoom)
+            minimumHeight = dp(48)
             max = 100
             tickMark = GradientDrawable().apply {
                 setSize(dp(1), dp(9))

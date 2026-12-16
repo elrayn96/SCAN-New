@@ -1,9 +1,6 @@
 package com.intellectus.scwn
 
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Color
-import android.graphics.Matrix
 import android.graphics.drawable.GradientDrawable
 import android.view.*
 import android.widget.*
@@ -25,7 +22,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         gravity = Gravity.CENTER
     }
     private val decoder = Executors.newSingleThreadExecutor()
-    private var revision = 0
+    @Volatile private var revision = 0
     lateinit var shutter: View
     private lateinit var flashButton: ImageView
     lateinit var stage: FrameLayout
@@ -62,17 +59,8 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     private fun decode(page: Shot, target: ImageView, small: Boolean) {
         val token = revision
         decoder.execute {
-            val path = page.file.absolutePath
-            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(path, opts)
-            val limit = if (small) 24 else 144
-            while (maxOf(opts.outWidth, opts.outHeight) / opts.inSampleSize.coerceAtLeast(1) > limit)
-                opts.inSampleSize = opts.inSampleSize.coerceAtLeast(1) * 2
-            opts.inJustDecodeBounds = false
-            val result = BitmapFactory.decodeFile(path, opts)?.let { source ->
-                val angle = when (page.orientation) { 6 -> 90f; 3 -> 180f; 8 -> 270f; else -> 0f }
-                Bitmap.createBitmap(source, 0, 0, source.width, source.height, Matrix().apply { postRotate(angle) }, true)
-            }
+            if (token != revision) return@execute
+            val result = PageImage.read(page, if (small) 96 else 144)
             root.post {
                 if (token == revision) {
                     if (result != null) target.setImageBitmap(result)
@@ -95,7 +83,8 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         refreshSound()
         audio.setOnClickListener { audible = !audible; setSound(audible); refreshSound() }
         root.put(row().apply {
-            put(control(R.drawable.ic_close, R.string.close, host::closeSession))
+            put(control(R.drawable.edit_close, R.string.close, host::closeSession))
+            addView(Space(host),LinearLayout.LayoutParams(dp(48),0))
             cameraGap()
             put(flashButton)
             cameraGap()
@@ -141,6 +130,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             visibility = View.GONE
             contentDescription = str(R.string.cam_exposure)
         }
+        exposure.minimumHeight = dp(48)
         root.put(exposure)
         val strip = HorizontalScrollView(host).apply { isHorizontalScrollBarEnabled = false }
         val choices = row()
@@ -149,7 +139,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         fun highlight(index: Int) {
             labels.forEachIndexed { i, label ->
                 label.isSelected = i == index
-                label.setTextColor(if (label.isSelected) Color.CYAN else Color.WHITE)
+                label.setTextColor(if (label.isSelected) Color.rgb(109,191,255) else Color.WHITE)
             }
             val item = labels[index]
             strip.post { strip.smoothScrollTo(item.left + (item.width - strip.width) / 2, 0) }
@@ -170,23 +160,36 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             contentDescription = str(R.string.cam_capture)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.WHITE)
-                setStroke(dp(4), Color.LTGRAY)
+                setColor(Color.TRANSPARENT)
+                setStroke(dp(2), Color.WHITE)
             }
+            val disc = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.WHITE)
+            }
+            background = android.graphics.drawable.LayerDrawable(arrayOf(
+                requireNotNull(background), android.graphics.drawable.InsetDrawable(disc,dp(6))
+            ))
             tap(host::shoot)
             isEnabled = false
         }
         controls.addView(shutter, FrameLayout.LayoutParams(dp(68), dp(68), Gravity.CENTER))
         if (pages.isNotEmpty()) {
-            val image = ImageView(host).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+            val image = ImageView(host).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
             decode(pages.last(), image, true)
             val thumb = FrameLayout(host).apply {
-                contentDescription = str(R.string.cam_review)
+                contentDescription = str(R.string.review_count,pages.size)
+                background = GradientDrawable().apply {
+                    setColor(0xff191c24.toInt())
+                    cornerRadius = dp(10).toFloat()
+                }
+                clipToOutline = true
                 addView(image)
                 addView(caption(pages.size.toString()).apply { setBackgroundColor(0x66000000) })
                 tap { host.review(pages.lastIndex) }
             }
             updateThumb = { current ->
+                thumb.contentDescription = str(R.string.review_count,current.size)
                 decode(current.last(),image,true)
                 (thumb.getChildAt(1) as TextView).text = current.size.toString()
             }
