@@ -1,0 +1,21 @@
+<resources>
+    <string name="no_edges">Sem limites detectados · podes fotografar manualmente</string>
+    <string name="auto_label">Captura automática</string>
+    <string name="manual_only">Captura manual</string>
+    <string name="auto_time">Automática · %1$d s</string>
+    <string name="buzz">Vibração</string>
+    <string name="full_page">Página inteira</string>
+    <string name="redetect">Detectar novamente</string>
+    <string name="adjust_crop">Ajusta os limites manualmente</string>
+    <string name="crop_undo">Desfazer</string>
+    <string name="crop_redo">Refazer</string>
+    <string name="crop_rotate">Rodar 90 graus</string>
+    <string name="crop_flip">Espelhar</string>
+    <string name="crop_angle">Rotação livre</string>
+    <string name="crop_remove">Eliminar página</string>
+    <string name="crop_confirm">Eliminar apenas esta página da sessão?</string>
+    <string name="crop_review">Rever e editar</string>
+    <string name="crop_edit">Ajustar recorte</string>
+    <string name="scan_all">Mais páginas? Digitalizar todas</string>
+    <string name="crop_page">Página %1$d</string>
+</resources>

@@ -1,0 +1,126 @@
+package com.intellectus.scwn
+
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.os.SystemClock
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageProxy
+import com.intellectus.scwn.engine.NativeBridge
+import kotlin.math.abs
+
+internal fun upright(x: Float, y: Float, rotation: Int) = when (rotation) {
+    90 -> 1f-y to x
+    180 -> 1f-x to 1f-y
+    270 -> y to 1f-x
+    else -> x to y
+}
+
+internal class Stability {
+    private var since = 0L
+    private var last: FloatArray? = null
+    private var blocked: IntArray? = null
+    private var changed = 0
+    var signature: IntArray? = null
+    fun lock() { blocked = signature; changed = 0; last = null }
+    fun update(q: FloatArray?, sample: IntArray, good: Boolean, now: Long, delay: Int): Int? {
+        signature = sample
+        val prior = blocked
+        if (prior != null) {
+            val difference = sample.indices.sumOf { abs(sample[it]-prior[it]) } / sample.size
+            changed = if (difference >= 16) changed + 1 else 0
+            if (changed < 4) return null
+            blocked = null
+        }
+        if (q == null || !good) { last = null; return null }
+        val previous = last
+        if (previous == null || q.indices.any { abs(previous[it]-q[it]) > .018f }) {
+            since = now
+            last = q.copyOf()
+        }
+        val elapsed = now - since - 700
+        if (elapsed < 0) return null
+        return (delay - (elapsed / 1000).toInt()).coerceAtLeast(0)
+    }
+}
+
+internal class LivePage(
+    private val host: ScanActivity, stage: FrameLayout, private val gate: Stability,
+    private val delay: () -> Int, private val active: () -> Boolean
+) : View(host), ImageAnalysis.Analyzer {
+    private val status = TextView(host).apply {
+        setTextColor(android.graphics.Color.WHITE)
+        setBackgroundColor(0x99000000.toInt())
+        gravity = android.view.Gravity.CENTER
+    }
+    private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = host.getColor(R.color.accent)
+        strokeWidth = 3 * resources.displayMetrics.density
+        style = Paint.Style.STROKE
+    }
+    private var outline: FloatArray? = null
+    private var lastFrame = 0L
+    init {
+        stage.addView(this)
+        stage.addView(status, FrameLayout.LayoutParams(-1,-2))
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val q = outline ?: return
+        val path = Path()
+        path.moveTo(q[0]*width,q[1]*height)
+        for (i in 1..3) path.lineTo(q[2*i]*width,q[2*i+1]*height)
+        path.close()
+        canvas.drawPath(path, pen)
+    }
+
+    override fun analyze(image: ImageProxy) {
+        try {
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastFrame < 100) return
+            lastFrame = now
+            val crop = image.cropRect
+            val plane = image.planes[0]
+            val buf = plane.buffer
+            val step = (maxOf(crop.width(),crop.height()) + 287) / 288
+            val w = crop.width()/step
+            val h = crop.height()/step
+            if (minOf(w,h)<20) return
+            val data = ByteArray(w*h)
+            for (j in 0 until h) {
+                val row = (crop.top+j*step)*plane.rowStride + crop.left*plane.pixelStride
+                for (i in 0 until w) data[j*w+i] = buf.get(row+i*step*plane.pixelStride)
+            }
+            val result = NativeBridge.detect(data,w,h) ?: return
+            val signature = IntArray(144) { data[(it/12*h/12)*w + it%12*w/12].toInt() and 255 }
+            val rotation = image.imageInfo.rotationDegrees
+            val corners = if (result[8] < .60f) null else FloatArray(8).apply {
+                for (i in 0..3) {
+                    val (x,y) = upright(result[2*i],result[2*i+1],rotation)
+                    this[2*i] = x
+                    this[2*i+1] = y
+                }
+            }
+            host.runOnUiThread {
+                if (!active() || !isAttachedToWindow) return@runOnUiThread
+                val old = outline
+                outline = if (corners != null && old != null)
+                    FloatArray(8) { old[it]*.55f + corners[it]*.45f } else corners
+                invalidate()
+                val seconds = delay()
+                val count = gate.update(corners, signature, seconds >= 0 && result[8] >= .70f &&
+                    result[9] in 32f..244f && result[10] > 45f, now, seconds)
+                status.text = when {
+                    corners == null -> host.getString(R.string.no_edges)
+                    count != null && count > 0 -> count.toString()
+                    else -> ""
+                }
+                status.visibility = if (status.text.isEmpty()) GONE else VISIBLE
+                if (count == 0) host.shoot()
+            }
+        } finally { image.close() }
+    }
+}

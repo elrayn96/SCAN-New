@@ -27,6 +27,7 @@ import androidx.lifecycle.ViewModelProvider
 import java.io.File
 
 internal class ScanState : ViewModel() {
+    val gate = Stability()
     var busy = false
     var result: Boolean? = null
     var notifyResult: (() -> Unit)? = null
@@ -46,6 +47,7 @@ class ScanActivity : AppCompatActivity() {
     private val prefs by lazy { getSharedPreferences("camera", MODE_PRIVATE) }
     private val main by lazy { ContextCompat.getMainExecutor(this) }
     private val sound = MediaActionSound()
+    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
     private var provider: ProcessCameraProvider? = null
     private var camera: Camera? = null
     private var capture: ImageCapture? = null
@@ -114,6 +116,7 @@ class ScanActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        worker.shutdownNow()
         sound.release()
         ui.dispose()
         super.onDestroy()
@@ -158,13 +161,29 @@ class ScanActivity : AppCompatActivity() {
             unavailable(e)
             return
         }
+        preview.post {
+        if (token != generation) return@post
         future.addListener({
             if (token == generation) try {
                 val owner = future.get()
                 provider = owner
                 val stream = Preview.Builder().build().also { it.setSurfaceProvider(preview.surfaceProvider) }
                 val shot = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
-                val bound = owner.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, stream, shot)
+                val analysis = ImageAnalysis.Builder()
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+                val viewport = requireNotNull(preview.viewPort)
+                val group = UseCaseGroup.Builder().setViewPort(viewport)
+                    .addUseCase(stream).addUseCase(shot).addUseCase(analysis).build()
+                val bound = try {
+                    owner.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, group)
+                } catch (_: IllegalArgumentException) {
+                    owner.unbindAll()
+                    Toast.makeText(this, R.string.no_edges, Toast.LENGTH_LONG).show()
+                    owner.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, stream, shot)
+                }
+                if (owner.isBound(analysis)) analysis.setAnalyzer(worker,
+                    LivePage(this, ui.stage, state.gate, { prefs.getInt("auto", -1) },
+                        { generation == token && !state.busy }))
                 camera = bound
                 capture = shot
                 bound.cameraInfo.cameraState.observe(this) { status ->
@@ -186,6 +205,7 @@ class ScanActivity : AppCompatActivity() {
                 unavailable(e.cause ?: e)
             }
         }, main)
+        }
     }
 
     private fun unavailable(error: Throwable) {
@@ -218,6 +238,8 @@ class ScanActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.cam_save_error, Toast.LENGTH_LONG).show()
             return
         }
+        model.gate.lock()
+        if (prefs.getBoolean("buzz", false)) ui.shutter.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
         model.busy = true
         ui.shutter.isEnabled = false
         fun complete(ok: Boolean) {

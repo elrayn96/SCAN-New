@@ -23,7 +23,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     private var revision = 0
     lateinit var shutter: View
     private lateinit var flashButton: ImageView
-    private lateinit var stage: FrameLayout
+    lateinit var stage: FrameLayout
     private lateinit var exposure: SeekBar
 
     fun reset() { revision++; root.removeAllViews() }
@@ -110,6 +110,35 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             put(View(host), 1f)
             put(flashButton)
             put(View(host), 1f)
+            val prefs = host.getSharedPreferences("camera", android.content.Context.MODE_PRIVATE)
+            val timer = control(R.drawable.home_calendar, R.string.auto_label) {}
+            fun markTimer() {
+                val seconds = prefs.getInt("auto", -1)
+                timer.isSelected = seconds >= 0
+                timer.setColorFilter(if (seconds >= 0) Color.YELLOW else Color.WHITE)
+                timer.tooltipText = if (seconds >= 0) str(R.string.auto_time, seconds) else str(R.string.manual_only)
+            }
+            markTimer()
+            timer.setOnClickListener {
+                PopupMenu(host, timer).apply {
+                    menu.add(1, 0, 0, R.string.manual_only)
+                    for (seconds in 0..3) menu.add(1, seconds+1, seconds+1, str(R.string.auto_time, seconds))
+                    menu.setGroupCheckable(1,true,true)
+                    menu.findItem(prefs.getInt("auto",-1)+1).isChecked = true
+                    menu.add(2, 5, 5, R.string.buzz).apply {
+                        isCheckable = true
+                        isChecked = prefs.getBoolean("buzz",false)
+                    }
+                    setOnMenuItemClickListener {
+                        if (it.itemId == 5) prefs.edit().putBoolean("buzz", !it.isChecked).apply()
+                        else prefs.edit().putInt("auto",it.itemId-1).apply()
+                        markTimer()
+                        true
+                    }
+                    show()
+                }
+            }
+            put(timer)
             put(audio)
         })
         stage = FrameLayout(host).apply { addView(preview) }
