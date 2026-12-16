@@ -33,7 +33,7 @@ internal class Appearance(private val panel: SettingsPanel) {
                         gravity = Gravity.CENTER
                         isSelected = active
                         setPadding(dp(6))
-                        background = shape(context.getColor(R.color.surface), 14).apply {
+                        background = shape(context.getColor(R.color.card_glass), 14).apply {
                             if (active) setStroke(dp(2), accent)
                         }
                         put(icon(symbols[i], if (active) R.color.accent else R.color.ink, 26))
