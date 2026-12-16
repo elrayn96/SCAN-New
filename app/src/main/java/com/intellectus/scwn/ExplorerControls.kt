@@ -83,7 +83,7 @@ internal fun HomeViews.storageCard(low: Boolean, toggle: () -> Unit) = column().
     val segments = listOf(
         Triple(8, R.color.space_docs, str(R.string.storage_documents)),
         Triple(other, R.color.space_other, str(R.string.storage_other, other)),
-        Triple(free, if (low) R.color.destructive_text else R.color.space_free,
+        Triple(free, if (low) R.color.space_warning else R.color.space_free,
             if (low) str(R.string.storage_warning) else str(R.string.storage_free, free))
     )
     put(row().apply {
@@ -98,7 +98,7 @@ internal fun HomeViews.storageCard(low: Boolean, toggle: () -> Unit) = column().
         put(row().apply {
             addView(View(context).apply { setBackgroundColor(context.getColor(tint)) }, dp(10), dp(10))
             val warn = low && i == 2
-            put(label(title, 13, warn, if (warn) tint else R.color.ink), 1f, 8)
+            put(label(title, 13, warn, if (warn) R.color.destructive_text else R.color.ink), 1f, 8)
         }, gap = 6)
     }
     put(link(if (low) R.string.storage_restore else R.string.storage_simulate, toggle))

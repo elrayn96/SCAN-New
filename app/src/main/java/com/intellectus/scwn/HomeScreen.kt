@@ -151,22 +151,38 @@ internal class HomeScreen(
                 }, 1f, 10)
                 val bell = tool(R.drawable.home_bell, str(R.string.notifications)) {}
                 var sample = false
+                var unread = true
                 bell.setOnClickListener {
                     val message = column().apply {
                         setPadding(dp(16))
-                        val text = label(str(R.string.home_alerts), 14)
-                        put(text)
-                        if (host.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
-                            fun update() = text.setText(if (sample) R.string.sample_alert else R.string.home_alerts)
-                            update()
-                            put(link(R.string.toggle_alert) { sample = !sample; update() })
+                        put(label(str(R.string.notifications), 17, true))
+                        val content = column()
+                        put(content)
+                        fun update() {
+                            content.removeAllViews()
+                            if (!sample) {
+                                content.put(label(str(R.string.home_alerts), 14), gap = 10)
+                                return
+                            }
+                            listOf(R.string.sample_alert, R.string.alert_previous).forEachIndexed { index, title ->
+                                val fresh = index == 0 && unread
+                                content.put(column().apply {
+                                    put(label(str(if (fresh) R.string.alert_new else R.string.alert_read),
+                                        12, true, if (fresh) R.color.accent else R.color.muted))
+                                    put(label(str(title), 14, fresh))
+                                    if (fresh) tap { unread = false; update() }
+                                }, gap = 12)
+                            }
                         }
+                        update()
+                        if (host.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
+                            put(link(R.string.toggle_alert) { sample = !sample; update() })
                     }
                     android.widget.PopupWindow(message, minOf(dp(280), page.width - dp(32)), -2, true).apply {
-                        setBackgroundDrawable(host.getDrawable(R.drawable.bg_panel))
+                        setBackgroundDrawable(host.getDrawable(R.drawable.alert_panel))
                         elevation = dp(4).toFloat()
                         isOutsideTouchable = true
-                        message.setOnClickListener { dismiss() }
+
                         showAsDropDown(bell, 0, 0, Gravity.END)
                     }
                 }
