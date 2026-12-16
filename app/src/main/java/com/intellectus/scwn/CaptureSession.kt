@@ -14,9 +14,23 @@ internal class CaptureSession(private val dir: File) {
     var batch = false
         private set
     val offerBatch get() = pages.size == 2 && !decision.exists()
-    fun chooseBatch(value: Boolean) {
+    fun chooseBatch(value: Boolean): Boolean = try {
+        decision.replaceMetadata { it.writeText(value.toString()) }
         batch = value
-        runCatching { decision.writeText(value.toString()) }
+        true
+    } catch (_: IOException) {
+        false
+    }
+
+    fun saveDraft(): Boolean {
+        if (pages.isEmpty() || pages.any { it.file.length() == 0L }) return false
+        if (!edits.values.all { it.save() }) return false
+        return try {
+            writeIndex()
+            true
+        } catch (_: IOException) {
+            false
+        }
     }
     fun history(page: Shot) = edits.getOrPut(page.file) { EditHistory(File(page.file.path+".edit")) }
     fun remove(index: Int): Boolean {

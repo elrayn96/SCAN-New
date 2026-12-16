@@ -97,4 +97,47 @@ class CropTest {
         assertEquals(.2f, EditHistory(a).edit.quad.first())
         assertEquals(PageEdit(angle = 90), EditHistory(b).edit)
     }
+
+    @Test fun inclinedSideStopsAsOneAtBoundary() {
+        val q = listOf(.2f,.2f,.8f,.4f,.8f,.9f,.1f,.8f)
+        val edit = PageEdit(q)
+        for (dy in listOf(.1f, -5f)) {
+            val moved = edit.move(4,0f,dy,2f).quad
+            assertTrue(validQuad(moved))
+            assertNotEquals(q,moved)
+            assertEquals(q.drop(4), moved.drop(4))
+            assertEquals(.6f,moved[2]-moved[0],.00001f)
+            assertEquals(.2f,moved[3]-moved[1],.00001f)
+            assertEquals(0f,(moved[0]-.2f)*2*1.2f+(moved[1]-.2f)*.2f,.00001f)
+            if (dy < 0) assertEquals(0f,moved[1],.00001f)
+        }
+    }
+
+    @Test fun reflectionUsesDisplayAxes() {
+        val page = PageEdit(angle=37)
+        assertEquals(143,page.mirrored(true).angle)
+        assertEquals(323,page.mirrored(false).angle)
+        for (vertical in listOf(true,false)) assertEquals(page,page.mirrored(vertical).mirrored(vertical))
+    }
+
+    @Test fun dismissedBatchAndDraftAreDurable() {
+        val dir = tmp.newFolder()
+        val session = CaptureSession(dir)
+        repeat(2) { session.commit(session.reserve().apply { writeText("fixture") },it,6) }
+        assertTrue(session.chooseBatch(false))
+        session.history(session.pages.last()).apply(PageEdit(angle=17))
+        assertTrue(session.saveDraft())
+        val restored = CaptureSession(dir).apply { restore() }
+        assertFalse(restored.offerBatch)
+        assertFalse(restored.batch)
+        assertEquals(17,restored.history(restored.pages.last()).edit.angle)
+        assertTrue(restored.pages.last().file.delete())
+        assertFalse(restored.saveDraft())
+    }
+
+    @Test fun failedDecisionDoesNotEnableBatch() {
+        val session = CaptureSession(tmp.newFile())
+        assertFalse(session.chooseBatch(true))
+        assertFalse(session.batch)
+    }
 }
