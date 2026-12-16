@@ -1,0 +1,64 @@
+package com.intellectus.scwn
+
+import android.graphics.*
+import com.intellectus.scwn.engine.NativeBridge
+import kotlin.math.*
+
+internal object PageImage {
+    fun read(page: Shot, limit: Int): Bitmap? {
+        val path = page.file.absolutePath
+        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(path, opts)
+        opts.inSampleSize = 1
+        while (max(opts.outWidth,opts.outHeight)/opts.inSampleSize > limit) opts.inSampleSize *= 2
+        opts.inJustDecodeBounds = false
+        val raw = BitmapFactory.decodeFile(path, opts) ?: return null
+        val angle = when (page.orientation) { 6 -> 90f; 3 -> 180f; 8 -> 270f; else -> 0f }
+        if (angle == 0f) return raw
+        return Bitmap.createBitmap(raw,0,0,raw.width,raw.height,Matrix().apply { setRotate(angle) },true)
+    }
+
+    fun detect(bitmap: Bitmap): List<Float>? {
+        val scale = min(1f, 288f / max(bitmap.width, bitmap.height))
+        val w = (bitmap.width * scale).toInt()
+        val h = (bitmap.height * scale).toInt()
+        if (min(w,h)<20) return null
+        val small = Bitmap.createScaledBitmap(bitmap,w,h,true)
+        val pixels = IntArray(w*h)
+        small.getPixels(pixels,0,w,0,0,w,h)
+        val plane = ByteArray(pixels.size) {
+            val c = pixels[it]
+            ((Color.red(c)*77+Color.green(c)*150+Color.blue(c)*29) shr 8).toByte()
+        }
+        val result = NativeBridge.detect(plane,w,h) ?: return null
+        return result.take(8).takeIf { result[8] >= .70f && validQuad(it) }
+    }
+
+    // Always use the upright original, never the output of a previous edit.
+    fun rectify(source: Bitmap, edit: PageEdit): Bitmap {
+        val q = FloatArray(8) { edit.quad[it] * if (it%2 == 0) source.width else source.height }
+        fun side(a: Int,b: Int) = hypot(q[a]-q[b],q[a+1]-q[b+1])
+        val w = max(side(0,2),side(4,6)).coerceAtLeast(1f)
+        val h = max(side(2,4),side(6,0)).coerceAtLeast(1f)
+        val transform = Matrix()
+        require(transform.setPolyToPoly(q,0,floatArrayOf(0f,0f,w,0f,w,h,0f,h),0,4))
+        val rotate = Matrix().apply {
+            if (edit.flip) postScale(-1f,1f,w/2,h/2)
+            postRotate(edit.angle.toFloat(),w/2,h/2)
+        }
+        val bounds = RectF(0f,0f,w,h)
+        rotate.mapRect(bounds)
+        rotate.postTranslate(-bounds.left,-bounds.top)
+        val ratio = min(1f, sqrt(10000000f / (bounds.width()*bounds.height())))
+        rotate.postScale(ratio,ratio)
+        val result = Bitmap.createBitmap(ceil(bounds.width()*ratio).toInt().coerceAtLeast(1),
+            ceil(bounds.height()*ratio).toInt().coerceAtLeast(1),Bitmap.Config.ARGB_8888)
+        Canvas(result).apply {
+            drawColor(Color.WHITE)
+            concat(rotate)
+            clipRect(0f,0f,w,h)
+            drawBitmap(source,transform,Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+        }
+        return result
+    }
+}
