@@ -28,4 +28,20 @@ class SearchTermsTest {
         model.query = "FOTOGRAFÍA"
         assertEquals("Fotografia.jpg", model.visible().single().name)
     }
+
+    @Test fun suggestionsStayInsideFolderWithoutChangingQuery() {
+        val files = DemoFiles()
+        files.navigate(files.visible().single { it.name == "Documentos" }.id)
+        files.query = "RELATORIO"
+        val candidates = files.visible("", includeNested = true).map { it.name }
+        org.junit.Assert.assertTrue("Recibo.pdf" in candidates)
+        org.junit.Assert.assertFalse("Fotografia.jpg" in candidates)
+        assertEquals("Relatório.pdf", files.visible().single().name)
+        assertEquals("RELATORIO", files.query)
+    }
+
+    @Test fun spacesAloneDoNotExpandFolder() {
+        val files = DemoFiles()
+        assertEquals(files.visible(), files.visible("   "))
+    }
 }
