@@ -1,0 +1,64 @@
+package com.intellectus.scwn
+
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.IOException
+
+class SessionTest {
+    @get:Rule val temporary = TemporaryFolder()
+
+    @Test fun recoversOrderModeAndExifWithoutIndex() {
+        val dir = temporary.newFolder()
+        val session = CaptureSession(dir)
+        listOf(1, 6, 3, 8).forEachIndexed { i, angle ->
+            session.commit(session.reserve().apply { writeBytes(byteArrayOf(4)) }, i, angle)
+        }
+        assertTrue(dir.resolve("pages.tsv").delete())
+        val restored = CaptureSession(dir)
+        restored.restore()
+        restored.restore()
+        assertEquals(session.pages, restored.pages)
+        assertEquals(4, restored.pages.map { it.file }.distinct().size)
+        assertEquals(listOf(1, 6, 3, 8), restored.pages.map { it.orientation })
+    }
+
+    @Test fun incompleteCaptureIsNotACommittedPage() {
+        val dir = temporary.newFolder()
+        val session = CaptureSession(dir)
+        session.reserve().writeText("partial")
+        session.restore()
+        assertTrue(session.pages.isEmpty())
+    }
+
+    @Test fun emptyFileCannotAdvanceCount() {
+        val session = CaptureSession(temporary.newFolder())
+        assertThrows(IOException::class.java) { session.commit(session.reserve(), 0, 1) }
+        assertTrue(session.pages.isEmpty())
+    }
+
+    @Test fun discardOnlyDeletesSessionDirectory() {
+        val outside = temporary.newFile()
+        val session = CaptureSession(temporary.newFolder())
+        session.commit(session.reserve().apply { writeText("fixture") }, 0, 1)
+        assertTrue(session.discard())
+        session.restore()
+        assertTrue(session.pages.isEmpty())
+        assertTrue(outside.exists())
+    }
+
+    @Test fun fixedExtensionSurvivesPasteAndRename() {
+        assertEquals(".PDF", suffixOf("Aula.1.PDF", false))
+        assertEquals("Aula.PDF", fixedName(" Aula.pdf ", ".PDF"))
+        assertEquals("Aula.jpg.pdf", fixedName("Aula.jpg", ".pdf"))
+        assertEquals("", fixedName(" .pdf ", ".pdf"))
+    }
+
+    @Test fun foldersAndNamesWithoutSuffixRemainEditable() {
+        assertEquals("", suffixOf("Aula.1", true))
+        assertEquals("", suffixOf("Notas", false))
+        assertEquals("", suffixOf(".oculto", false))
+        assertEquals("Aula.1", fixedName("Aula.1", ""))
+    }
+}

@@ -35,7 +35,13 @@ class CreateScreenTest {
     @Test fun everyMenuEntryReturnsToFiles() {
         ActivityScenario.launch(MainActivity::class.java).use {
             onView(withId(R.id.tab_files)).perform(click())
-            for (kind in Creation.entries) {
+            val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+            val prefs = context.getSharedPreferences("camera", android.content.Context.MODE_PRIVATE)
+            val asked = prefs.getBoolean("asked", false)
+            // Exercise the denial screen without opening a system permission prompt.
+            prefs.edit().putBoolean("asked", true).apply()
+            try {
+            for (kind in Creation.entries.sortedBy { it == Creation.SCAN }) {
                 onView(withId(R.id.create)).perform(click())
                 if (kind == Creation.IMAGES || kind == Creation.PDF) {
                     onView(org.hamcrest.Matchers.allOf(withText(R.string.import_action), androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(R.id.create_options)))).perform(scrollTo(), click())
@@ -45,17 +51,31 @@ class CreateScreenTest {
                 } else {
                     onView(org.hamcrest.Matchers.allOf(withText(kind.title), androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(R.id.create_options)))).perform(scrollTo(), click())
                 }
-                val title = if (kind == Creation.SCAN) R.string.create_scan else kind.title
-                onView(withId(R.id.creation_heading)).check(matches(withText(title)))
+                if (kind == Creation.SCAN) {
+                    onView(withId(R.id.camera_root)).check(matches(isDisplayed()))
+                    if (context.checkSelfPermission(android.Manifest.permission.CAMERA) !=
+                        android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        onView(withText(R.string.cam_permission)).check(matches(isDisplayed()))
+                    }
+                } else onView(withId(R.id.creation_heading)).check(matches(withText(kind.title)))
                 if (kind == Creation.BLANK) androidx.test.espresso.Espresso.closeSoftKeyboard()
                 pressBack()
+                if (kind == Creation.SCAN && java.io.File(context.noBackupFilesDir, "manual-camera")
+                        .listFiles()?.any { it.extension == "jpg" } == true) {
+                    onView(withText(R.string.cam_keep)).inRoot(isDialog()).perform(click())
+                    return@use
+                }
                 onView(withId(R.id.tab_files)).check(matches(isSelected()))
+            }
+            } finally {
+                prefs.edit().putBoolean("asked", asked).apply()
             }
         }
     }
 
     @Test fun blankStartsWithSelectedNameAndA4Preview() {
         launch(Creation.BLANK).use { scenario ->
+            onView(withText(R.string.pdf_suffix)).perform(scrollTo()).check(matches(isDisplayed()))
             scenario.onActivity { activity ->
                 val name = activity.findViewById<android.widget.EditText>(R.id.creation_name)
                 org.junit.Assert.assertEquals(0, name.selectionStart)

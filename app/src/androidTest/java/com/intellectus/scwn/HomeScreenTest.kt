@@ -99,7 +99,9 @@ class HomeScreenTest {
                 isDescendantOfA(withId(R.id.home_scroll)))).perform(click())
             onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
             onView(withText(R.string.toggle_alert)).perform(click())
-            onView(withText(R.string.sample_alert)).check(matches(isDisplayed()))
+            onView(withText(R.string.alert_new)).check(matches(isDisplayed()))
+            onView(withText(R.string.sample_alert)).check(matches(isDisplayed())).perform(click())
+            onView(withText(R.string.alert_new)).check(androidx.test.espresso.assertion.ViewAssertions.doesNotExist())
             onView(withText(R.string.toggle_alert)).perform(click())
             onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
             pressBack()
@@ -114,6 +116,7 @@ class HomeScreenTest {
             }
             menu("Documento 01.pdf")
             onView(withText(R.string.files_rename)).inRoot(isDialog()).perform(scrollTo(), click())
+            onView(withText(R.string.pdf_suffix)).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(isAssignableFrom(EditText::class.java)).inRoot(isDialog())
                 .perform(replaceText("Aula.pdf"), closeSoftKeyboard())
             onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
