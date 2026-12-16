@@ -45,3 +45,17 @@ Nesta revisão passaram os 15 cenários C++ com UBSan e a verificação de 117 X
 - Toca em Scanear no Início ou em Criar e avalia o tempo até à imagem real e a fluidez ao enquadrar.
 - Fotografa uma folha inclinada com texto perto das margens. Avalia a passagem ao recorte e compara as letras e os cantos em Rever e editar.
 - No sino, usa Alternar exemplo na versão debug. Compara as duas linhas nos temas claro e escuro e toca na destacada para apreciar a mudança de tonalidade.
+
+## Diagnóstico v2 e comparação com a 03-A
+
+Na execução anterior à correcção, o relatório do titular confirma 71 testes JVM aprovados, 39 instrumentados aprovados, sete falhas e um ignorado. O teste de captura automática da suite exige autorização explícita por cameraFixture. O teste de transmissão ultrapassou a verificação de permissão e falhou na primeira abertura. ScanActivity.kt:185 registou Preview 720x0 no A06 antes de bindToLifecycle.
+
+A 03-A (8167959) ligava pré-visualização e fotografia directamente. A 03-B acrescentou a camada de análise e dois espaçadores na barra. Com altura WRAP_CONTENT, as vistas genéricas podiam esgotar a altura da coluna. Os dois Space agora têm altura zero e peso apenas na largura. Mantivemos o enquadramento partilhado e o detector. Uma regressão mede as duas orientações sem exigir autorização para a câmara.
+
+Três falhas envolveram a posição ou o toque no botão Criar durante a rotação. Apenas o símbolo roda agora. Os relatórios dos outros três testes mostraram Filtros e Nova pasta ainda seleccionados como janela do Espresso e o nome antigo após a tentativa de renomear. Os testes aguardam o teclado e o fecho real das janelas. A origem da falha de renomeação ainda requer confirmação.
+
+Após a alteração passaram 15 verificações C++ com UBSan, 117 XML e referências e git diff --check. Preservados os 449 IDs. Sem execução Gradle por falta da distribuição 9.3.1 na cache e rede inacessível. Sem ADB. Nenhum resultado anterior valida automaticamente esta revisão.
+
+### O que deves experimentar na aplicação
+
+Abre Scanear no Início e depois em Criar. Avalia o tempo até à imagem real e a fluidez ao enquadrar uma folha. Fotografa texto próximo das margens e compara o contorno com o recorte. Avalia se o botão central permanece no mesmo lugar ao abrir e fechar o painel.

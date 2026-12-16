@@ -10,6 +10,7 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 ## [Unreleased]
 
 ### Correcções da 03-B em avaliação
+- A barra da câmara reserva espaço horizontal sem ocupar a altura do visor. Mantidos os controlos, a análise e o recorte. O botão Criar roda apenas o símbolo. Reforçada a sincronização de testes dos diálogos e adicionada uma regressão de medição do visor.
 - Espresso verifica o conteúdo actual de Ficheiros e aguarda a abertura do painel Criar. O teste do visor identifica a tentativa, o estado da transmissão e o disparador em caso de falha.
 - Direcção do enquadramento do CameraX limitada às constantes LTR e RTL para corrigir WrongConstant, sem suprimir o Lint.
 - Substituição explícita do índice e dos recortes guardados, com isolamento das coordenadas no histórico.
