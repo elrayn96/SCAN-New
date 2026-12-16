@@ -59,12 +59,10 @@ internal class CaptureSession(private val dir: File) {
         writeIndex()
     }
 
-    private fun writeIndex() {
-        val pending = File(dir, "index.tmp")
+    private fun writeIndex() = index.replaceMetadata { pending ->
         pending.bufferedWriter().use { out ->
             pages.forEach { out.appendLine("${it.file.name}\t${it.mode}\t${it.orientation}") }
         }
-        if (!pending.renameTo(index)) throw IOException("index")
     }
 
     fun discard(): Boolean {
