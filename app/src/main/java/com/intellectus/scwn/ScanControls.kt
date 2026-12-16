@@ -93,7 +93,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             put(flashButton)
             put(View(host), 1f)
             val prefs = host.getSharedPreferences("camera", android.content.Context.MODE_PRIVATE)
-            val timer = control(R.drawable.home_calendar, R.string.auto_label) {}
+            val timer = control(R.drawable.cam_timer, R.string.auto_label) {}
             fun markTimer() {
                 val seconds = prefs.getInt("auto", -1)
                 timer.isSelected = seconds >= 0

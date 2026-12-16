@@ -21,6 +21,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -161,50 +162,50 @@ class ScanActivity : AppCompatActivity() {
             unavailable(e)
             return
         }
-        preview.post {
-        if (token != generation) return@post
-        future.addListener({
-            if (token == generation) try {
-                val owner = future.get()
-                provider = owner
-                val stream = Preview.Builder().build().also { it.setSurfaceProvider(preview.surfaceProvider) }
-                val shot = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
-                val analysis = ImageAnalysis.Builder()
-                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
-                val viewport = requireNotNull(preview.viewPort)
-                val group = UseCaseGroup.Builder().setViewPort(viewport)
-                    .addUseCase(stream).addUseCase(shot).addUseCase(analysis).build()
-                val bound = try {
-                    owner.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, group)
-                } catch (_: IllegalArgumentException) {
-                    owner.unbindAll()
-                    Toast.makeText(this, R.string.no_edges, Toast.LENGTH_LONG).show()
-                    owner.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, stream, shot)
-                }
-                if (owner.isBound(analysis)) analysis.setAnalyzer(worker,
-                    LivePage(this, ui.stage, state.gate, { prefs.getInt("auto", -1) },
-                        { generation == token && !state.busy && hasWindowFocus() }))
-                camera = bound
-                capture = shot
-                bound.cameraInfo.cameraState.observe(this) { status ->
-                    if (token == generation && status.error != null && status.type != CameraState.Type.CLOSING) {
-                        unavailable(status.error?.cause ?: IllegalStateException(status.error?.code.toString()))
+        preview.doOnLayout {
+            if (token != generation) return@doOnLayout
+            future.addListener({
+                if (token == generation) try {
+                    val owner = future.get()
+                    provider = owner
+                    val stream = Preview.Builder().build().also { it.setSurfaceProvider(preview.surfaceProvider) }
+                    val shot = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
+                    val analysis = ImageAnalysis.Builder()
+                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+                    val viewport = requireNotNull(preview.viewPort)
+                    val group = UseCaseGroup.Builder().setViewPort(viewport)
+                        .addUseCase(stream).addUseCase(shot).addUseCase(analysis).build()
+                    val bound = try {
+                        owner.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, group)
+                    } catch (_: IllegalArgumentException) {
+                        owner.unbindAll()
+                        Toast.makeText(this, R.string.no_edges, Toast.LENGTH_LONG).show()
+                        owner.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, stream, shot)
                     }
-                }
-                if (token != generation) return@addListener
-                ui.connect(preview, bound, shot, prefs.getInt("flash", 0)) { flash ->
-                    prefs.edit().putInt("flash", flash).apply()
-                    bound.cameraControl.enableTorch(flash == 3)
-                    shot.flashMode = when (flash) {
-                        1 -> ImageCapture.FLASH_MODE_ON
-                        2 -> ImageCapture.FLASH_MODE_AUTO
-                        else -> ImageCapture.FLASH_MODE_OFF
+                    if (owner.isBound(analysis)) analysis.setAnalyzer(worker,
+                        LivePage(this, ui.stage, state.gate, { prefs.getInt("auto", -1) },
+                            { generation == token && !state.busy && hasWindowFocus() }))
+                    camera = bound
+                    capture = shot
+                    bound.cameraInfo.cameraState.observe(this) { status ->
+                        if (token == generation && status.error != null && status.type != CameraState.Type.CLOSING) {
+                            unavailable(status.error?.cause ?: IllegalStateException(status.error?.code.toString()))
+                        }
                     }
+                    if (token != generation) return@addListener
+                    ui.connect(preview, bound, shot, prefs.getInt("flash", 0)) { flash ->
+                        prefs.edit().putInt("flash", flash).apply()
+                        bound.cameraControl.enableTorch(flash == 3)
+                        shot.flashMode = when (flash) {
+                            1 -> ImageCapture.FLASH_MODE_ON
+                            2 -> ImageCapture.FLASH_MODE_AUTO
+                            else -> ImageCapture.FLASH_MODE_OFF
+                        }
+                    }
+                } catch (e: Exception) {
+                    unavailable(e.cause ?: e)
                 }
-            } catch (e: Exception) {
-                unavailable(e.cause ?: e)
-            }
-        }, main)
+            }, main)
         }
     }
 
