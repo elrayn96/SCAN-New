@@ -16,7 +16,7 @@ internal fun View.keyboard(show: Boolean) {
 }
 
 internal fun HomeViews.searchBar(
-    parent: LinearLayout, fieldId: Int, prompt: Int, initial: String, candidates: List<String>,
+    parent: LinearLayout, fieldId: Int, prompt: Int, initial: String, candidates: () -> List<String>,
     cancel: () -> Unit, changed: (String) -> Unit, filters: (() -> Unit)? = null
 ): EditText {
     val field = EditText(context).apply {
@@ -49,7 +49,7 @@ internal fun HomeViews.searchBar(
         hints.removeAllViews()
         val term = value.searchKey()
         val recent = term.isEmpty()
-        val options = if (recent) history() else candidates.flatMap {
+        val options = if (recent) history() else candidates().flatMap {
             it.substringBeforeLast('.').split(' ', '_', '-')
         }.filter { it.searchKey().startsWith(term) && it.searchKey() != term }
             .distinctBy { it.searchKey() }.take(3)
@@ -60,7 +60,7 @@ internal fun HomeViews.searchBar(
         })
         options.forEach { option ->
             hints.put(row().apply {
-                put(label(option).tap { submit(option) }, 1f)
+                put(label(option).apply { contentDescription = str(R.string.use_term, option) }.tap { submit(option) }, 1f)
                 if (recent) put(tool(R.drawable.ic_close, str(R.string.erase_term, option)) {
                     save(history() - option)
                     suggest("")

@@ -7,7 +7,6 @@ import androidx.appcompat.widget.SwitchCompat
 
 internal class SettingsPanel(context: Context, state: InterfaceState) :
     DemoPanel(context, state, R.id.settings_page) {
-    private var previousScroll = 0
     private val categories = items(R.array.categories)
     private val summaries = items(R.array.summaries)
     private val icons = intArrayOf(R.drawable.panel_palette, R.drawable.panel_globe,
@@ -17,7 +16,7 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
     override fun back(): Boolean {
         if (state.category < 0 && state.settingsQuery != null) {
             state.settingsQuery = null
-            page.post { page.scrollTo(0, previousScroll) }
+            page.post { page.scrollTo(0, state.settingsOrigin) }
             page.keyboard(false)
         } else if (!state.settingsBack()) return false
         render()
@@ -38,13 +37,13 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
                     put(icon(R.drawable.home_search))
                     put(label(str(R.string.settings_search), color = R.color.muted), 1f, 10)
                 }.tap {
-                    previousScroll = page.scrollY
+                    state.settingsOrigin = page.scrollY
                     state.settingsQuery = ""
                     render()
                     body.findViewById<android.view.View>(R.id.settings_query).keyboard(true)
                 })
             } else {
-                searchBar(body, R.id.settings_query, R.string.settings_search, query, categories.toList(), { back() }, {
+                searchBar(body, R.id.settings_query, R.string.settings_search, query, { categories.toList() + summaries.toList() }, { back() }, {
                     state.settingsQuery = it
                     showCategories(it)
                 })
