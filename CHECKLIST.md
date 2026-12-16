@@ -159,6 +159,7 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 - [ ] Obter validação visual explícita do titular. Funcionalidades reais e respectivos estados de implementação, teste e validação continuam pendentes.
 
 ### Fase 03-B — 16 de Dezembro de 2026
+- [ ] Relatório Android de 16/12 às 18h03. 47 casos, 36 aprovados, 10 falhas e CameraDeviceTest ignorado. Falharam CameraPreviewTest (1), HomeScreenTest (2), NavigationShellTest (4) e RefinementTest (3). Aguardar detalhes por classe, Logcat e nova execução após os ajustes de teste.
 - [x] Instalação debug comunicada no SM-A065F com Android 16. Corrigida a passagem da direcção ao CameraX após um erro WrongConstant e 65 avisos no Lint. Pendente nova execução do Lint e confirmação dos testes instrumentados.
 
 - [x] Correcções do PR #12 após o relato de 66 aprovações e 3 falhas JVM em 69 testes no Windows. Substituição de metadados, enquadramento do visor, arranque e fundo de alertas revistos.

@@ -10,6 +10,7 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 ## [Unreleased]
 
 ### Correcções da 03-B em avaliação
+- Espresso verifica o conteúdo actual de Ficheiros e aguarda a abertura do painel Criar. O teste do visor identifica a tentativa, o estado da transmissão e o disparador em caso de falha.
 - Direcção do enquadramento do CameraX limitada às constantes LTR e RTL para corrigir WrongConstant, sem suprimir o Lint.
 - Substituição explícita do índice e dos recortes guardados, com isolamento das coordenadas no histórico.
 - Medição da pré-visualização antes da ligação à câmara traseira, mensagens locais de recuperação e diagnóstico técnico em debug.
