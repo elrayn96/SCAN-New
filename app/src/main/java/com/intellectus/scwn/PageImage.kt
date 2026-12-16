@@ -13,9 +13,15 @@ internal object PageImage {
         while (max(opts.outWidth,opts.outHeight)/opts.inSampleSize > limit) opts.inSampleSize *= 2
         opts.inJustDecodeBounds = false
         val raw = BitmapFactory.decodeFile(path, opts) ?: return null
-        val angle = when (page.orientation) { 6 -> 90f; 3 -> 180f; 8 -> 270f; else -> 0f }
-        if (angle == 0f) return raw
-        return Bitmap.createBitmap(raw,0,0,raw.width,raw.height,Matrix().apply { setRotate(angle) },true)
+        val angle = when (page.orientation) { 5, 6 -> 90f; 3 -> 180f; 7, 8 -> 270f; else -> 0f }
+        if (page.orientation !in 2..8) return raw
+        return Bitmap.createBitmap(raw,0,0,raw.width,raw.height,Matrix().apply {
+            setRotate(angle)
+            when (page.orientation) {
+                2, 5, 7 -> postScale(-1f, 1f)
+                4 -> postScale(1f, -1f)
+            }
+        },true)
     }
 
     fun detect(bitmap: Bitmap): List<Float>? {

@@ -1,7 +1,7 @@
 package com.intellectus.scwn
 
 import java.io.File
-import kotlin.math.abs
+import kotlin.math.hypot
 
 internal val wholePage = listOf(0f,0f,1f,0f,1f,1f,0f,1f)
 
@@ -16,15 +16,41 @@ internal fun validQuad(q: List<Float>): Boolean {
 }
 
 internal data class PageEdit(val quad: List<Float> = wholePage, val angle: Int = 0, val flip: Boolean = false) {
-    fun move(handle: Int, dx: Float, dy: Float): PageEdit {
+    fun mirrored(vertical: Boolean): PageEdit =
+        copy(angle = ((if (vertical) 180 else 0) - angle + 360) % 360, flip = !flip)
+
+    fun move(handle: Int, dx: Float, dy: Float, aspect: Float = 1f): PageEdit {
+        if (handle !in 0..7 || !aspect.isFinite() || aspect <= 0) return this
         val q = quad.toMutableList()
-        val points = if (handle < 4) listOf(handle) else listOf(handle-4,(handle-3)%4)
-        for (i in points) {
-            q[2*i]=(q[2*i]+dx).coerceIn(0f,1f)
-            q[2*i+1]=(q[2*i+1]+dy).coerceIn(0f,1f)
+        val a = 2 * (handle % 4)
+        val b = (a + 2) % 8
+        if (handle < 4) {
+            q[a] = (quad[a] + dx).coerceIn(0f, 1f)
+            q[a+1] = (quad[a+1] + dy).coerceIn(0f, 1f)
+        } else {
+            // Project in pixel space, then bound a single translation for the pair.
+            val x = quad[a+1] - quad[b+1]
+            val y = (quad[b] - quad[a]) * aspect
+            val length = hypot(x, y)
+            if (length == 0f) return this
+            val distance = (dx * aspect * x + dy * y) / length
+            val tx = distance * (x / length) / aspect
+            val ty = distance * (y / length)
+            fun bound(v: Float, delta: Float) = when {
+                delta > 0f -> (1f - v) / delta
+                delta < 0f -> -v / delta
+                else -> 1f
+            }
+            val scale = minOf(1f, bound(quad[a], tx), bound(quad[b], tx),
+                bound(quad[a+1], ty), bound(quad[b+1], ty))
+            for (i in intArrayOf(a, b)) {
+                q[i] = (quad[i] + tx * scale).coerceIn(0f, 1f)
+                q[i+1] = (quad[i+1] + ty * scale).coerceIn(0f, 1f)
+            }
         }
         return if (validQuad(q)) copy(quad=q) else this
     }
+
 }
 
 internal class EditHistory(private val file: File) {
