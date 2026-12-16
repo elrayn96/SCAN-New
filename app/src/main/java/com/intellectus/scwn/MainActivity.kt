@@ -20,6 +20,7 @@ private enum class Tab(val viewId: Int, val label: Int, val icon: Int) {
 }
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var creation: CreateSheet
     private lateinit var homeScreen: HomeScreen
     private lateinit var filesModel: DemoFiles
     private lateinit var explorer: FilesScreen
@@ -100,15 +101,14 @@ class MainActivity : AppCompatActivity() {
             val page = pager.getChildAt(i) as? ScrollView
             if (page != null) page.post { page.scrollTo(0, y) }
         }
+        creation = CreateSheet(this)
+        if (savedInstanceState?.getBoolean("createOpen") == true) creation.show(true)
         val restored = savedInstanceState?.getString("tab")
         select(Tab.entries.firstOrNull { it.name == restored } ?: Tab.HOME, initial = true)
     }
 
     internal fun showCreateMenu() {
-        val manager = supportFragmentManager
-        if (!manager.isStateSaved && manager.findFragmentByTag("create") == null) {
-            CreateSheet().showNow(manager, "create")
-        }
+        creation.show(!creation.open)
     }
 
     internal fun openCreation(action: Creation) {
@@ -151,6 +151,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         explorer.save(outState)
+        outState.putBoolean("createOpen", creation.open)
         outState.putSerializable("panels", panels)
         outState.putBundle("home", homeScreen.save())
         outState.putIntArray("pageOffsets", IntArray(pager.childCount) { pager.getChildAt(it).scrollY })

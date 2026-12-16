@@ -16,6 +16,7 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
     override fun back(): Boolean {
         if (state.category < 0 && state.settingsQuery != null) {
             state.settingsQuery = null
+            page.post { page.scrollTo(0, state.settingsOrigin) }
             page.keyboard(false)
         } else if (!state.settingsBack()) return false
         render()
@@ -36,12 +37,13 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
                     put(icon(R.drawable.home_search))
                     put(label(str(R.string.settings_search), color = R.color.muted), 1f, 10)
                 }.tap {
+                    state.settingsOrigin = page.scrollY
                     state.settingsQuery = ""
                     render()
                     body.findViewById<android.view.View>(R.id.settings_query).keyboard(true)
                 })
             } else {
-                searchBar(body, R.id.settings_query, R.string.settings_search, query, { back() }, {
+                searchBar(body, R.id.settings_query, R.string.settings_search, query, { categories.toList() + summaries.toList() }, { back() }, {
                     state.settingsQuery = it
                     showCategories(it)
                 })
@@ -124,10 +126,11 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
     }
 
     private fun showCategories(query: String) {
-        body.removeViews(2, body.childCount - 2)
+        val header = if (state.settingsQuery == null) 2 else 3
+        body.removeViews(header, body.childCount - header)
         val term = query.trim()
         categories.forEachIndexed { i, name ->
-            if (name.contains(term, true) || summaries[i].contains(term, true)) {
+            if (name.searchKey().contains(term.searchKey()) || summaries[i].searchKey().contains(term.searchKey())) {
                 val tint = when (i) {
                     5 -> R.color.destructive_text
                     6 -> R.color.merge_icon
@@ -137,7 +140,7 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
                 line(name, summaries[i], icons[i], tint) { open(i) }
             }
         }
-        if (body.childCount == 2) body.put(label(str(R.string.no_matches)), gap = 16)
+        if (body.childCount == header) body.put(label(str(R.string.no_matches)), gap = 16)
     }
 
     private fun open(index: Int) {

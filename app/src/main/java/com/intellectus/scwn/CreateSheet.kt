@@ -1,65 +1,99 @@
 package com.intellectus.scwn
 
-import android.os.Bundle
-import androidx.core.view.doOnPreDraw
-import android.view.LayoutInflater
+import android.animation.ValueAnimator
+import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import androidx.activity.OnBackPressedCallback
+import androidx.core.view.doOnLayout
+import androidx.core.view.isVisible
 
-class CreateSheet : BottomSheetDialogFragment() {
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
-    ): View = inflater.inflate(R.layout.create_sheet, container, false)
+/** The host ends at the top of the dock, including when system insets change. */
+internal class CreateSheet(private val host: MainActivity) {
+    private val layer = host.findViewById<FrameLayout>(R.id.creation_layer)
+    private val panel = host.layoutInflater.inflate(R.layout.create_sheet, layer, false)
+    private val button = host.findViewById<View>(R.id.create)
+    private val dock = host.findViewById<LinearLayout>(R.id.dock)
+    private val page = host.findViewById<View>(R.id.page)
+    private var motion: ValueAnimator? = null
+    private var progress = 0f
+    var open = false
+        private set
+    private val back = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = show(false)
+    }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        if (savedInstanceState == null && android.animation.ValueAnimator.areAnimatorsEnabled()) {
-            view.doOnPreDraw { panel ->
-                panel.pivotX = panel.width / 2f
-                panel.pivotY = panel.height.toFloat()
-                panel.scaleX = 0.35f
-                panel.scaleY = 0.35f
-                panel.alpha = 0f
-                panel.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(220)
-                    .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
-            }
-        }
-        val menu = view.findViewById<LinearLayout>(R.id.create_options)
-        val host = requireActivity() as MainActivity
-        HomeViews(requireContext()).creationActions(menu) {
-            dismiss()
+    init {
+        host.onBackPressedDispatcher.addCallback(host, back)
+        layer.setOnClickListener { show(false) }
+        panel.isClickable = true
+        panel.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> draw(progress) }
+        HomeViews(host).creationActions(panel.findViewById(R.id.create_options)) {
+            show(false)
             host.openCreation(it)
         }
-        view.findViewById<View>(R.id.close_create).setOnClickListener { dismiss() }
-    }
-
-    override fun onCreateDialog(savedInstanceState: Bundle?) =
-        (super.onCreateDialog(savedInstanceState) as BottomSheetDialog).apply {
-            window?.setWindowAnimations(0)
-        }
-
-    override fun onStart() {
-        super.onStart()
-        val sheet = dialog as? BottomSheetDialog ?: return
-        sheet.configurePanel()
-        rotate(true)
-    }
-
-    private fun rotate(open: Boolean) {
-        val angle = if (open) 135f else 0f
-        listOf(view?.findViewById<View>(R.id.close_create), activity?.findViewById<View>(R.id.create))
-            .filterNotNull().forEach {
-                it.animate().cancel()
-                if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
-                    it.animate().rotation(angle).setDuration(200).start()
-                } else it.rotation = angle
+        val handle = panel.findViewById<View>(R.id.create_handle)
+        handle.setOnClickListener { show(false) }
+        var start = 0f
+        var initial = 0f
+        handle.setOnTouchListener { v, event ->
+            val distance = event.rawY - start
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    motion?.cancel()
+                    start = event.rawY
+                    initial = progress
+                }
+                MotionEvent.ACTION_MOVE -> draw((initial - distance / panel.height.coerceAtLeast(1)).coerceIn(0f, 1f))
+                MotionEvent.ACTION_CANCEL -> show(true)
+                MotionEvent.ACTION_UP -> {
+                    if (kotlin.math.abs(distance) < android.view.ViewConfiguration.get(host).scaledTouchSlop)
+                        v.performClick()
+                    else show(distance < minOf(panel.height * 0.30f, v.height * 0.55f))
+                }
             }
+            true
+        }
     }
 
-    override fun onDismiss(dialog: android.content.DialogInterface) {
-        rotate(false)
-        super.onDismiss(dialog)
+    private fun draw(value: Float) {
+        progress = value
+        panel.translationY = panel.height * (1f - value)
+        button.rotation = 135f * value
+        layer.setBackgroundColor(android.graphics.Color.argb((80 * value).toInt(), 0, 0, 0))
+        if (!open && value == 0f) {
+            layer.isVisible = false
+            layer.removeView(panel)
+        }
+    }
+
+    fun show(visible: Boolean) {
+        motion?.cancel()
+        open = visible
+        back.isEnabled = visible
+        if (visible) host.currentFocus?.keyboard(false)
+        button.contentDescription = host.getString(if (visible) R.string.close else R.string.create)
+        val importance = if (visible) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        page.importantForAccessibility = importance
+        dock.importantForAccessibility = importance
+        for (i in 0 until dock.childCount) dock.getChildAt(i).isEnabled = !visible
+        dock.setOnClickListener(if (visible) View.OnClickListener { show(false) } else null)
+        dock.isClickable = visible
+        if (panel.parent == null) layer.addView(panel)
+        layer.isVisible = true
+        if (visible) panel.findViewById<View>(R.id.create_handle).requestFocus()
+        else button.requestFocus()
+        panel.doOnLayout {
+            if (visible != open) return@doOnLayout
+            val target = if (visible) 1f else 0f
+            if (!ValueAnimator.areAnimatorsEnabled()) draw(target)
+            else motion = ValueAnimator.ofFloat(progress, target).apply {
+                duration = 200
+                addUpdateListener { draw(it.animatedValue as Float) }
+                start()
+            }
+        }
     }
 }

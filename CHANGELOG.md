@@ -9,7 +9,14 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
-### Fase 02-I — Refinamento em avaliação
+### Fase 02-J — Em avaliação
+
+- Ajustados arranque, translucidez, contraste do armazenamento, toque, importação e retorno.
+- Cartões e modos comuns ao Início e Ficheiros. Pesquisa fixa com sugestões e histórico local também nas Definições.
+- Painel Criar acima do botão original, folha A4 ilustrativa e notificação opcional de demonstração em Debug.
+- Testes preparados. [Limitações da execução e guia de experiência](docs/testing/PHASE-02J.md). Sem captura ou exportação real.
+
+### Fase 02-I — Refinamento aprovado e integrado pelo PR #9
 
 - Identificação textual no arranque, barra flutuante sem legendas, ícones seleccionados preenchidos e relógio de Actividade.
 - Início e Criar partilham quatro atalhos. Importar abre Imagens ou PDF. Painéis com pega, rotação do botão central e filtros compactos.

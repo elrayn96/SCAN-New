@@ -66,7 +66,7 @@ class RefinementTest {
             onView(withId(R.id.tab_files)).perform(click())
             onView(withContentDescription(R.string.files_new)).perform(click())
             onView(withText(R.string.files_cancel)).inRoot(isDialog()).perform(click())
-            onView(withContentDescription(R.string.files_view)).perform(click())
+            onView(withId(R.id.files_mode)).perform(click())
             onView(withText("Detalhes")).inRoot(isPlatformPopup()).perform(click())
             files("Documentos").check(matches(isDisplayed()))
         }
@@ -94,13 +94,45 @@ class RefinementTest {
     @Test fun closingImportPopupKeepsSheetUntilExplicitDismissal() {
         ActivityScenario.launch(MainActivity::class.java).use {
             onView(withId(R.id.create)).perform(click())
-            onView(withText(R.string.import_action)).inRoot(isDialog()).perform(click())
+            onView(org.hamcrest.Matchers.allOf(withText(R.string.import_action), androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(R.id.create_options)))).perform(click())
             onView(withText(R.string.import_images_choice)).inRoot(isPlatformPopup()).check(matches(isDisplayed()))
             pressBack()
-            onView(withId(R.id.close_create)).inRoot(isDialog()).check(matches(withContentDescription(R.string.close)))
+            onView(withId(R.id.create)).check(matches(withContentDescription(R.string.close)))
                 .perform(click())
             onView(withId(R.id.create)).check(matches(withContentDescription(R.string.create)))
-            onView(withId(R.id.close_create)).check(doesNotExist())
+            onView(withId(R.id.create)).check(matches(androidx.test.espresso.matcher.ViewMatchers.withContentDescription(R.string.create)))
+        }
+    }
+
+    @Test fun submittedTermCanBeRecalledAndRemoved() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.open_search)).perform(click())
+            val input = onView(withId(R.id.search_input))
+            input.perform(replaceText("rec"), closeSoftKeyboard())
+            onView(withText(R.string.suggestions)).check(matches(isDisplayed()))
+            input.perform(replaceText("Recibo-02J"), pressImeActionButton(), closeSoftKeyboard())
+            onView(withContentDescription(R.string.clear_home)).perform(click())
+            onView(withText("Recibo-02J")).perform(click())
+            input.check(matches(withText("Recibo-02J")))
+            onView(withContentDescription(R.string.clear_home)).perform(click())
+            onView(withContentDescription("Remover pesquisa Recibo-02J")).perform(click())
+            onView(withText("Recibo-02J")).check(doesNotExist())
+        }
+    }
+
+    @Test fun handleClosesWithoutMovingDock() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            var y = 0
+            fun buttonTop(activity: MainActivity): Int {
+                val xy = IntArray(2)
+                activity.findViewById<android.view.View>(R.id.create).getLocationOnScreen(xy)
+                return xy[1]
+            }
+            scenario.onActivity { y = buttonTop(it) }
+            onView(withId(R.id.create)).perform(click())
+            onView(withId(R.id.create_handle)).perform(swipeDown())
+            scenario.onActivity { org.junit.Assert.assertEquals(y, buttonTop(it)) }
+            onView(withId(R.id.create)).check(matches(withContentDescription(R.string.create)))
         }
     }
 }

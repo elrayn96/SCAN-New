@@ -57,9 +57,10 @@ internal open class CreateViews(context: Context) : HomeViews(context) {
 }
 
 internal fun HomeViews.importChoices(anchor: View, launch: (Creation) -> Unit) {
-    android.widget.PopupMenu(context, anchor).apply {
-        menu.add(0, 1, 0, R.string.import_images_choice)
-        menu.add(0, 2, 1, R.string.pdf_mark)
+    androidx.appcompat.widget.PopupMenu(context, anchor).apply {
+        menu.add(0, 1, 0, R.string.import_images_choice).setIcon(R.drawable.home_image)
+        menu.add(0, 2, 1, R.string.pdf_mark).setIcon(R.drawable.home_doc)
+        setForceShowIcon(true)
         setOnMenuItemClickListener {
             launch(if (it.itemId == 1) Creation.IMAGES else Creation.PDF)
             true

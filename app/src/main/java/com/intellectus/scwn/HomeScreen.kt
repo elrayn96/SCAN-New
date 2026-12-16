@@ -30,7 +30,8 @@ internal class HomeScreen(
     private var fromSearch = state?.getBoolean("fromSearch") == true
     private var filterDialog: com.google.android.material.bottomsheet.BottomSheetDialog? = null
     private var active = true
-    private var grid = state?.getBoolean("grid") == true
+    private var mode = state?.getInt("mode") ?: 0
+    private val grid get() = mode == 1
     private var previewEmpty = state?.getBoolean("empty") == true
     private var recent = library.homeItems()
 
@@ -86,7 +87,7 @@ internal class HomeScreen(
         it.putInt("previewId", previewId)
         it.putBoolean("fromSearch", fromSearch)
         it.putBoolean("filters", filterDialog?.isShowing == true)
-        it.putBoolean("grid", grid)
+        it.putInt("mode", mode)
         it.putBoolean("empty", previewEmpty)
         it.putBundle("positions", positions)
         search.save(it)
@@ -136,30 +137,42 @@ internal class HomeScreen(
     }
 
     private fun home(items: List<Sample>) {
-        body.put(row().apply {
-            put(android.widget.ImageView(context).apply {
-                setImageResource(R.mipmap.ic_launcher)
-                adjustViewBounds = true
-                maxWidth = dp(44)
-                maxHeight = dp(44)
-            })
-            put(column().apply {
-                put(label(str(R.string.app_name), 23, true).apply { id = R.id.title_text })
-                put(label(str(R.string.documents_demo), 12, color = R.color.muted))
-            }, 1f, 10)
-            val bell = tool(R.drawable.home_bell, str(R.string.notifications)) {}
-            bell.setOnClickListener {
-                val message = label(str(R.string.home_alerts), 14).apply { setPadding(dp(16)) }
-                android.widget.PopupWindow(message, minOf(dp(280), page.width - dp(32)), -2, true).apply {
-                    setBackgroundDrawable(host.getDrawable(R.drawable.bg_panel))
-                    elevation = dp(4).toFloat()
-                    isOutsideTouchable = true
-                    message.setOnClickListener { dismiss() }
-                    showAsDropDown(bell, 0, 0, Gravity.END)
+        if (screen != Screen.SEARCH) {
+            body.put(row().apply {
+                put(android.widget.ImageView(context).apply {
+                    setImageResource(R.mipmap.ic_launcher)
+                    adjustViewBounds = true
+                    maxWidth = dp(44)
+                    maxHeight = dp(44)
+                })
+                put(column().apply {
+                    put(label(str(R.string.app_name), 23, true).apply { id = R.id.title_text })
+                    put(label(str(R.string.documents_demo), 12, color = R.color.muted))
+                }, 1f, 10)
+                val bell = tool(R.drawable.home_bell, str(R.string.notifications)) {}
+                var sample = false
+                bell.setOnClickListener {
+                    val message = column().apply {
+                        setPadding(dp(16))
+                        val text = label(str(R.string.home_alerts), 14)
+                        put(text)
+                        if (host.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+                            fun update() = text.setText(if (sample) R.string.sample_alert else R.string.home_alerts)
+                            update()
+                            put(link(R.string.toggle_alert) { sample = !sample; update() })
+                        }
+                    }
+                    android.widget.PopupWindow(message, minOf(dp(280), page.width - dp(32)), -2, true).apply {
+                        setBackgroundDrawable(host.getDrawable(R.drawable.bg_panel))
+                        elevation = dp(4).toFloat()
+                        isOutsideTouchable = true
+                        message.setOnClickListener { dismiss() }
+                        showAsDropDown(bell, 0, 0, Gravity.END)
+                    }
                 }
-            }
-            put(bell)
-        })
+                put(bell)
+            })
+        }
         if (screen == Screen.SEARCH) {
             search.search(body, items, ::filters, ::goBack) { parent, matches ->
                 parent.put(row().apply {
@@ -200,19 +213,17 @@ internal class HomeScreen(
     }
 
     private fun modes(parent: LinearLayout) {
-        parent.put(tool(R.drawable.home_list, str(R.string.list_mode), !grid) {
-            if (grid) { grid = false; render() }
-        }.apply { id = R.id.home_list_toggle })
-        parent.put(tool(R.drawable.home_grid, str(R.string.grid_mode), grid) {
-            if (!grid) { grid = true; render() }
-        }.apply { id = R.id.home_grid_toggle })
+        parent.put(explorer.modeButton(mode, R.id.home_mode) {
+            mode = it
+            render()
+        })
     }
 
     private fun documents(parent: LinearLayout, items: List<Sample>) {
         val columns = if (!grid || compact) 1 else (resources.configuration.screenWidthDp / 176).coerceIn(2, 4)
         items.chunked(columns).forEach { group ->
             parent.put(cardRow().apply {
-                group.forEachIndexed { i, item -> put(document(item, grid), 1f, if (i == 0) 0 else 10) }
+                group.forEachIndexed { i, item -> put(document(item), 1f, if (i == 0) 0 else 10) }
                 repeat(columns - group.size) { put(View(context), 1f, 10) }
             }, gap = 8)
         }
@@ -260,45 +271,8 @@ internal class HomeScreen(
             resources.getQuantityString(R.plurals.page_count, item.pages, item.pages), sizeLabel(item.kb), date)
     }
 
-    private fun document(item: Sample, tile: Boolean): View {
-        val mark = when (item.kind) {
-            FileKind.IMAGE -> icon(R.drawable.home_image, R.color.image_icon, 28)
-            FileKind.OTHER -> icon(R.drawable.home_doc, R.color.accent, 28)
-            FileKind.PDF -> label(str(R.string.pdf_mark), 11, true, android.R.color.white).apply {
-                gravity = Gravity.CENTER
-                setBackgroundResource(R.drawable.home_pdf)
-                setPadding(dp(4), dp(10), dp(4), dp(6))
-            }
-        }
-        val more = tool(R.drawable.home_more, str(R.string.more_doc, item.name)) { menu(item) }
-        val info = column().apply {
-            put(label(item.name, 15, true).apply {
-                maxLines = if (tile) 3 else 2
-                ellipsize = android.text.TextUtils.TruncateAt.END
-            })
-            if (item.favourite) put(label(str(R.string.files_star), 12, true, R.color.accent))
-            val metadata = if (tile) {
-                resources.getQuantityString(R.plurals.page_count, item.pages, item.pages) +
-                    "\n" + sizeLabel(item.kb)
-            } else summary(item)
-            put(label(metadata, 13, color = R.color.muted), gap = 4)
-        }
-        return (if (tile) column() else row()).card().apply {
-            elevation = 0f
-            setPadding(dp(10), dp(8), 0, dp(8))
-            if (tile) {
-                put(row().apply { put(mark); put(View(context), 1f); put(more) })
-                info.setPadding(0, 0, dp(8), 0)
-                put(info)
-            } else {
-                put(mark)
-                put(info, 1f, 10)
-                put(more)
-            }
-        }.tap { details(item) }.apply {
-            setOnLongClickListener { menu(item); true }
-        }
-    }
+    private fun document(item: Sample) = explorer.documentCard(library[item.id], mode, false,
+        { details(item) }, { menu(item) }, { menu(item) })
 
     private fun details(item: Sample) {
         previewId = item.id

@@ -38,17 +38,30 @@ class CreateScreenTest {
             for (kind in Creation.entries) {
                 onView(withId(R.id.create)).perform(click())
                 if (kind == Creation.IMAGES || kind == Creation.PDF) {
-                    onView(withText(R.string.import_action)).inRoot(isDialog()).perform(scrollTo(), click())
+                    onView(org.hamcrest.Matchers.allOf(withText(R.string.import_action), androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(R.id.create_options)))).perform(scrollTo(), click())
                     val choice = if (kind == Creation.PDF) R.string.pdf_mark else R.string.import_images_choice
                     onView(withText(choice)).inRoot(androidx.test.espresso.matcher.RootMatchers.isPlatformPopup())
                         .perform(click())
                 } else {
-                    onView(withText(kind.title)).inRoot(isDialog()).perform(scrollTo(), click())
+                    onView(org.hamcrest.Matchers.allOf(withText(kind.title), androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(R.id.create_options)))).perform(scrollTo(), click())
                 }
                 val title = if (kind == Creation.SCAN) R.string.create_scan else kind.title
                 onView(withId(R.id.creation_heading)).check(matches(withText(title)))
+                if (kind == Creation.BLANK) androidx.test.espresso.Espresso.closeSoftKeyboard()
                 pressBack()
                 onView(withId(R.id.tab_files)).check(matches(isSelected()))
+            }
+        }
+    }
+
+    @Test fun blankStartsWithSelectedNameAndA4Preview() {
+        launch(Creation.BLANK).use { scenario ->
+            scenario.onActivity { activity ->
+                val name = activity.findViewById<android.widget.EditText>(R.id.creation_name)
+                org.junit.Assert.assertEquals(0, name.selectionStart)
+                org.junit.Assert.assertEquals(name.length(), name.selectionEnd)
+                val sheet = activity.findViewById<android.view.View>(R.id.blank_page)
+                org.junit.Assert.assertEquals(sheet.width * 297 / 210, sheet.height)
             }
         }
     }

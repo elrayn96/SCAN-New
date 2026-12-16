@@ -33,7 +33,13 @@ internal fun Activity.brandLaunch() {
     }
     if (Build.VERSION.SDK_INT >= 31) {
         splashScreen.setOnExitAnimationListener { splash ->
-            decorate(splash, splash.iconView?.height ?: ui.dp(88)) { splash.remove() }
+            splash.iconView?.let { icon ->
+                if (icon.height > 0) {
+                    icon.scaleX = ui.dp(88).toFloat() / icon.height
+                    icon.scaleY = icon.scaleX
+                }
+            }
+            decorate(splash, ui.dp(88)) { splash.remove() }
         }
     } else {
         val root = findViewById<FrameLayout>(android.R.id.content)

@@ -22,6 +22,7 @@ internal class DemoFiles : Serializable {
     var recent = false
     var lowSpace = false
     var searching = false
+    var searchOrigin = 0
     var query = ""
     var favouritesOnly = false
     val selected = linkedSetOf<Int>()
@@ -98,12 +99,13 @@ internal class DemoFiles : Serializable {
         return true
     }
 
-    fun visible(): List<DemoEntry> {
-        val recursive = recent || favouritesOnly || type != 0 || query.isNotEmpty()
+    fun visible(term: String = query, includeNested: Boolean = false): List<DemoEntry> {
+        val key = term.searchKey()
+        val recursive = includeNested || recent || favouritesOnly || type != 0 || key.isNotEmpty()
         val items = nodes.values.filter { e ->
             (e.parent == folder || (recursive && (folder == 0 || path(e.parent).any { it.id == folder }))) &&
                 (!recent || (!e.folder && e.id !in hiddenRecents)) && (!favouritesOnly || e.favourite) &&
-                (type == 0 || e.kind?.ordinal == type - 1) && e.name.contains(query, true)
+                (type == 0 || e.kind?.ordinal == type - 1) && e.name.searchKey().contains(key)
         }
         val byName = compareBy<DemoEntry> { it.name.lowercase() }
         val order = when (if (recent && sort == -1) 2 else sort) {
