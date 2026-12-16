@@ -1,0 +1,250 @@
+package com.intellectus.scwn
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.media.ExifInterface
+import android.media.MediaActionSound
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import android.view.*
+import android.widget.*
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.camera.core.*
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import java.io.File
+
+internal class ScanState : ViewModel() {
+    var busy = false
+    var result: Boolean? = null
+    var notifyResult: (() -> Unit)? = null
+    lateinit var session: CaptureSession
+    fun load(dir: File) {
+        if (!::session.isInitialized) {
+            val data = CaptureSession(dir)
+            data.restore()
+            session = data
+        }
+    }
+}
+
+class ScanActivity : AppCompatActivity() {
+    private val state by lazy { ViewModelProvider(this)[ScanState::class.java] }
+    private val ui by lazy { ScanControls(this) }
+    private val prefs by lazy { getSharedPreferences("camera", MODE_PRIVATE) }
+    private val main by lazy { ContextCompat.getMainExecutor(this) }
+    private val sound = MediaActionSound()
+    private var provider: ProcessCameraProvider? = null
+    private var camera: Camera? = null
+    private var capture: ImageCapture? = null
+    private var reviewing = -1
+    private var generation = 0
+    private var ready = false
+    private var asking = false
+    private var mode = 0
+    private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        asking = false
+        if (hasWindowFocus() || lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) render()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContentView(ui.root)
+        ViewCompat.setOnApplyWindowInsetsListener(ui.root) { v, insets ->
+            val safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(safe.left, safe.top, safe.right, safe.bottom)
+            insets
+        }
+        reviewing = savedInstanceState?.getInt("page", -1) ?: -1
+        mode = savedInstanceState?.getInt("mode") ?: 0
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (reviewing >= 0) review(-1) else closeSession()
+            }
+        })
+        if (savedInstanceState == null && !permitted()) {
+            asking = true
+            permission.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    private fun permitted() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("page", reviewing)
+        outState.putInt("mode", mode)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        state.notifyResult = ::receive
+        if (!asking) {
+            if (state.result != null) receive() else render()
+        }
+    }
+
+    private fun releaseCamera() {
+        generation++
+        camera?.cameraControl?.enableTorch(false)
+        provider?.unbindAll()
+        camera = null
+        capture = null
+    }
+
+    override fun onPause() {
+        state.notifyResult = null
+        releaseCamera()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        sound.release()
+        ui.dispose()
+        super.onDestroy()
+    }
+
+    private fun render() {
+        releaseCamera()
+        ui.reset()
+        try {
+            state.load(File(noBackupFilesDir, "manual-camera"))
+            ready = true
+        } catch (_: java.io.IOException) {
+            ui.error(getString(R.string.cam_save_error), R.string.cam_retry, ::render)
+            return
+        }
+        val pages = state.session.pages
+        if (state.busy) {
+            ui.root.addView(ui.caption(getString(R.string.cam_wait)))
+            return
+        }
+        if (reviewing in pages.indices) {
+            ui.review(pages, reviewing)
+            return
+        }
+        reviewing = -1
+        if (!permitted()) {
+            ui.error(getString(R.string.cam_permission), R.string.cam_settings) {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+            }
+            return
+        }
+        val token = generation
+        val preview = PreviewView(this).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE }
+        ui.viewfinder(preview, pages, mode, prefs.getBoolean("sound", true),
+            { mode = it }, { prefs.edit().putBoolean("sound", it).apply() })
+        val future = ProcessCameraProvider.getInstance(this)
+        future.addListener({
+            if (token == generation) try {
+                val owner = future.get()
+                provider = owner
+                val stream = Preview.Builder().build().also { it.setSurfaceProvider(preview.surfaceProvider) }
+                val shot = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
+                val bound = owner.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, stream, shot)
+                camera = bound
+                capture = shot
+                ui.connect(preview, bound, prefs.getInt("flash", 0)) { flash ->
+                    prefs.edit().putInt("flash", flash).apply()
+                    bound.cameraControl.enableTorch(flash == 3)
+                    shot.flashMode = when (flash) {
+                        1 -> ImageCapture.FLASH_MODE_ON
+                        2 -> ImageCapture.FLASH_MODE_AUTO
+                        else -> ImageCapture.FLASH_MODE_OFF
+                    }
+                }
+            } catch (e: Exception) {
+                unavailable(e.cause ?: e)
+            }
+        }, main)
+    }
+
+    private fun unavailable(error: Throwable) {
+        releaseCamera()
+        ui.reset()
+        ui.error(getString(R.string.cam_error, error.localizedMessage.orEmpty()), R.string.cam_retry, ::render)
+    }
+
+    internal fun review(index: Int) {
+        if (state.busy) return
+        reviewing = index
+        render()
+    }
+
+    private fun receive() {
+        val success = state.result
+        state.result = null
+        if (success == true) reviewing = state.session.pages.lastIndex
+        else Toast.makeText(this, R.string.cam_save_error, Toast.LENGTH_LONG).show()
+        render()
+    }
+
+    internal fun shoot() {
+        val shot = capture ?: return
+        if (state.busy || !permitted()) return
+        val model = state
+        val selected = mode
+        val file = try { model.session.reserve() } catch (_: java.io.IOException) {
+            Toast.makeText(this, R.string.cam_save_error, Toast.LENGTH_LONG).show()
+            return
+        }
+        model.busy = true
+        ui.shutter.isEnabled = false
+        fun complete(ok: Boolean) {
+            if (!ok) file.delete()
+            model.busy = false
+            model.result = ok
+            model.notifyResult?.invoke()
+        }
+        try {
+            shot.targetRotation = ui.root.display?.rotation ?: Surface.ROTATION_0
+            if (prefs.getBoolean("sound", true)) sound.play(MediaActionSound.SHUTTER_CLICK)
+            shot.takePicture(ImageCapture.OutputFileOptions.Builder(file).build(), main,
+                object : ImageCapture.OnImageSavedCallback {
+                    override fun onError(exception: ImageCaptureException) = complete(false)
+                    override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                        try {
+                            val exif = ExifInterface(file.absolutePath)
+                            model.session.commit(file, selected, exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, 1))
+                        } catch (_: Exception) {
+                            complete(false)
+                            return
+                        }
+                        complete(true)
+                    }
+                })
+        } catch (_: RuntimeException) { complete(false) }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (capture != null && (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) shoot()
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    internal fun closeSession() {
+        if (state.busy) return
+        if (!ready || state.session.pages.isEmpty()) { finish(); return }
+        AlertDialog.Builder(this).setMessage(R.string.cam_close)
+            .setNegativeButton(R.string.cam_keep, null)
+            .setPositiveButton(R.string.cam_discard) { _, _ ->
+                if (state.session.discard()) finish()
+                else Toast.makeText(this, R.string.cam_save_error, Toast.LENGTH_LONG).show()
+            }.show()
+    }
+}
