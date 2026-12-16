@@ -50,7 +50,7 @@ internal class CreateSheet(private val host: MainActivity) {
                 MotionEvent.ACTION_UP -> {
                     if (kotlin.math.abs(distance) < android.view.ViewConfiguration.get(host).scaledTouchSlop)
                         v.performClick()
-                    else show(progress > 0.7f)
+                    else show(distance < minOf(panel.height * 0.30f, v.height * 0.55f))
                 }
             }
             true
