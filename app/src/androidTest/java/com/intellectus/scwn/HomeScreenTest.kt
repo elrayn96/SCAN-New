@@ -53,7 +53,7 @@ class HomeScreenTest {
             onView(withText("Resultados (2)")).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withContentDescription(R.string.filters)).perform(scrollTo(), click())
             onView(withText(R.string.today)).inRoot(isDialog()).perform(scrollTo(), click())
-            pressBack()
+            dismissAndAwaitDialog { pressBack() }
             onView(withId(R.id.search_input)).check(matches(withText("recibo")))
             onView(withText("Resultados (2)")).perform(scrollTo())
             onView(withContentDescription(R.string.filters)).perform(scrollTo(), click())
@@ -137,7 +137,8 @@ class HomeScreenTest {
             onView(withText(R.string.pdf_suffix)).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(isAssignableFrom(EditText::class.java)).inRoot(isDialog())
                 .perform(replaceText("Aula.pdf"), closeSoftKeyboard())
-            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
+            onView(isAssignableFrom(EditText::class.java)).inRoot(isDialog()).check(matches(withText("Aula.pdf")))
+            dismissAndAwaitDialog { clickNameDialogButton(android.R.id.button1) }
             menu("Aula.pdf")
             onView(withText(R.string.files_like)).inRoot(isDialog()).perform(scrollTo(), click())
             scenario.recreate()

@@ -65,7 +65,8 @@ class RefinementTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             onView(withId(R.id.tab_files)).perform(click())
             onView(withContentDescription(R.string.files_new)).perform(click())
-            onView(withText(R.string.files_cancel)).inRoot(isDialog()).perform(click())
+            onView(withId(android.R.id.button2)).inRoot(isDialog()).check(matches(withText(R.string.files_cancel)))
+            dismissAndAwaitDialog { clickNameDialogButton(android.R.id.button2) }
             onView(withId(R.id.files_mode)).perform(click())
             onView(withText("Detalhes")).inRoot(isPlatformPopup()).perform(click())
             files("Documentos").check(matches(isDisplayed()))
