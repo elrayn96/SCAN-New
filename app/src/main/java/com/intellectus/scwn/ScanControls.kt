@@ -123,7 +123,12 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             put(timer)
             put(audio)
         })
-        stage = FrameLayout(host).apply { addView(preview) }
+        stage = FrameLayout(host).apply {
+            // The empty PreviewView must fill the stage even before CameraX adds a surface.
+            addView(preview, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            ))
+        }
         root.addView(stage, LinearLayout.LayoutParams(-1, 0, 1f))
         exposure = SeekBar(host).apply {
             visibility = View.GONE

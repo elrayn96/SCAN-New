@@ -162,8 +162,8 @@ class ScanActivity : AppCompatActivity() {
             unavailable(e)
             return
         }
-        preview.doOnPreDraw {
-            if (token != generation) return@doOnPreDraw
+        fun bindPreview() {
+            if (token != generation) return
             future.addListener({
                 if (token == generation) try {
                     val owner = future.get()
@@ -226,6 +226,16 @@ class ScanActivity : AppCompatActivity() {
                     unavailable(e)
                 }
             }, main)
+        }
+        preview.doOnPreDraw {
+            if (token != generation) return@doOnPreDraw
+            if (preview.width > 0 && preview.height > 0 && preview.isAttachedToWindow) {
+                bindPreview()
+            } else {
+                // Allow one more layout for insets and weighted children, never a retry loop.
+                preview.doOnPreDraw { bindPreview() }
+                preview.requestLayout()
+            }
         }
     }
 
