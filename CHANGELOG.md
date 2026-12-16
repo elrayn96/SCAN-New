@@ -10,6 +10,7 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 ## [Unreleased]
 
 ### Correcções da 03-B em avaliação
+- Direcção do enquadramento do CameraX limitada às constantes LTR e RTL para corrigir WrongConstant, sem suprimir o Lint.
 - Substituição explícita do índice e dos recortes guardados, com isolamento das coordenadas no histórico.
 - Medição da pré-visualização antes da ligação à câmara traseira, mensagens locais de recuperação e diagnóstico técnico em debug.
 - Composição de arranque na primeira superfície da aplicação e destaque das notificações por ler nos dois temas. Validação no Galaxy A06 pendente.
