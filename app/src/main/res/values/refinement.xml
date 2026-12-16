@@ -1,0 +1,20 @@
+<resources>
+    <string name="intellectus">Intellectus</string>
+    <string name="brand_compact">%1$s · %2$s</string>
+    <string name="import_action">Importar</string>
+    <string name="import_images_choice">Imagens</string>
+    <string name="sort_date">Data</string>
+    <string name="sort_size">Tamanho</string>
+    <string name="ascending">Ascendente</string>
+    <string name="descending">Descendente</string>
+    <item type="id" name="files_query" />
+    <item type="id" name="files_mode" />
+    <string name="storage_documents">Documentos da aplicação · 8 GB</string>
+    <string name="storage_other">Outros conteúdos · %1$d GB</string>
+    <string name="storage_free">Disponível · %1$d GB de 128 GB</string>
+    <string name="storage_warning">Pouco espaço disponível · 2 GB de 128 GB</string>
+    <string name="storage_simulate">Simular pouco espaço</string>
+    <string name="storage_restore">Repor espaço normal</string>
+    <string name="feed_deferred">Em desenvolvimento</string>
+    <item type="id" name="settings_query" />
+</resources>

@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 class FilesScreenTest {
     private fun launchFiles() = ActivityScenario.launch(MainActivity::class.java).also {
         onView(withId(R.id.tab_files)).perform(click())
-        onView(withId(R.id.files_title)).check(matches(withText(R.string.files)))
+        onView(withId(R.id.files_title)).check(matches(withText(R.string.demo)))
     }
 
     @Test fun hierarchyAndAncestorNavigation() {
@@ -37,7 +37,7 @@ class FilesScreenTest {
             onView(allOf(withText("Documentos"), isDescendantOfA(withId(R.id.files_page)))).perform(click())
             onView(withId(R.id.files_title)).check(matches(withText("Documentos")))
             pressBack()
-            onView(withId(R.id.files_title)).check(matches(withText(R.string.files)))
+            onView(withId(R.id.files_title)).check(matches(withText(R.string.demo)))
         }
     }
 
@@ -58,11 +58,15 @@ class FilesScreenTest {
     @Test fun gridAndListKeepTheFolder() {
         launchFiles().use {
             onView(allOf(withText("Documentos"), isDescendantOfA(withId(R.id.files_page)))).perform(scrollTo(), click())
-            onView(withId(R.id.files_grid)).perform(click())
+            onView(withId(R.id.files_mode)).perform(scrollTo(), click())
+            onView(withText(R.string.grid_mode)).inRoot(androidx.test.espresso.matcher.RootMatchers.isPlatformPopup())
+                .perform(click())
             onView(withText("Contratos")).check(matches(isDisplayed()))
             onView(withText("Formulários")).check(matches(isDisplayed()))
             onView(allOf(withText("Relatório.pdf"), isDescendantOfA(withId(R.id.files_page)))).perform(scrollTo()).check(matches(isDisplayed()))
-            onView(withId(R.id.files_list)).perform(scrollTo(), click())
+            onView(withId(R.id.files_mode)).perform(scrollTo(), click())
+            onView(withText(R.string.list_mode)).inRoot(androidx.test.espresso.matcher.RootMatchers.isPlatformPopup())
+                .perform(click())
             onView(withText("Contratos")).check(matches(isDisplayed()))
             onView(withId(R.id.files_title)).check(matches(withText("Documentos")))
         }

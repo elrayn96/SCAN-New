@@ -32,7 +32,7 @@
     <string name="back_home">Voltar</string>
     <string name="clear_home">Limpar</string>
     <string name="filters">Filtros</string>
-    <string name="apply_filters">Aplicar filtros</string>
+    <string name="apply_filters">Aplicar</string>
     <string name="file_type">Tipo de ficheiro</string>
     <string name="period">Período</string>
     <string name="order_by">Ordenar por</string>

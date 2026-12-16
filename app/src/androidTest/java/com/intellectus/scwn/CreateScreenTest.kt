@@ -37,7 +37,14 @@ class CreateScreenTest {
             onView(withId(R.id.tab_files)).perform(click())
             for (kind in Creation.entries) {
                 onView(withId(R.id.create)).perform(click())
-                onView(withText(kind.title)).inRoot(isDialog()).perform(scrollTo(), click())
+                if (kind == Creation.IMAGES || kind == Creation.PDF) {
+                    onView(withText(R.string.import_action)).inRoot(isDialog()).perform(scrollTo(), click())
+                    val choice = if (kind == Creation.PDF) R.string.pdf_mark else R.string.import_images_choice
+                    onView(withText(choice)).inRoot(androidx.test.espresso.matcher.RootMatchers.isPlatformPopup())
+                        .perform(click())
+                } else {
+                    onView(withText(kind.title)).inRoot(isDialog()).perform(scrollTo(), click())
+                }
                 val title = if (kind == Creation.SCAN) R.string.create_scan else kind.title
                 onView(withId(R.id.creation_heading)).check(matches(withText(title)))
                 pressBack()

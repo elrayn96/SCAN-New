@@ -8,7 +8,6 @@ import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -49,6 +48,7 @@ internal class FilesScreen(
     fun recent() { model.navigate(0, true); render(true) }
     fun back(): Boolean {
         val wasSelecting = selecting
+        if (model.searching) page.keyboard(false)
         if (!model.back()) return false
         render(!wasSelecting)
         return true
@@ -90,68 +90,84 @@ internal class FilesScreen(
 
     private fun render(top: Boolean = false) {
         body.removeAllViews()
-        val items = model.visible()
-        body.put(row().apply {
-            if (selecting || folder != 0 || model.recent || model.favouritesOnly || model.type != 0 || model.query.isNotEmpty()) {
-                put(tool(if (selecting) R.drawable.ic_close else R.drawable.home_back,
-                    str(if (selecting) R.string.files_cancel_selection else R.string.back_home)) { back() })
-            }
-            val heading = when {
-                selecting -> str(R.string.files_selected, model.selected.size)
-                model.favouritesOnly -> str(R.string.files_favourites)
-                model.recent -> str(R.string.recents)
-                folder != 0 -> model[folder].name
-                else -> str(R.string.files)
-            }
-            put(label(heading, if (selecting) 18 else 23, true).apply {
-                id = R.id.files_title
-                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-            }, 1f)
-            if (!selecting) put(tool(R.drawable.home_search, str(R.string.files_search)) {
-                prompt(R.string.files_search, model.query, R.string.search_title) { value ->
-                    model.query = value.trim()
-                    render(true)
-                    true
+        val results = column()
+        val backButton = tool(R.drawable.home_back, str(R.string.back_home)) { back() }
+        fun update() {
+            backButton.visibility = if (folder != 0 || model.recent || model.favouritesOnly || model.type != 0)
+                View.VISIBLE else View.GONE
+            results.removeAllViews()
+            renderResults(results, model.visible())
+        }
+        if (model.searching && !selecting) {
+            searchBar(body, R.id.files_query, R.string.files_search, model.query,
+                { back() }, { model.query = it; update() })
+        } else {
+            body.put(row().apply {
+                if (selecting) put(tool(R.drawable.ic_close, str(R.string.files_cancel_selection)) { back() })
+                else put(backButton)
+                val heading = when {
+                    selecting -> str(R.string.files_selected, model.selected.size)
+                    model.favouritesOnly -> str(R.string.files_favourites)
+                    model.recent -> str(R.string.recents)
+                    folder != 0 -> model[folder].name
+                    else -> str(R.string.demo)
                 }
+                put(label(heading, if (heading == str(R.string.demo)) 13 else 18, true).apply {
+                    id = R.id.files_title
+                    accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                }, 1f)
+                if (!selecting) {
+                    put(tool(R.drawable.home_search, str(R.string.files_search)) {
+                        model.searching = true
+                        render(true)
+                        body.findViewById<View>(R.id.files_query).keyboard(true)
+                    })
+                    put(tool(R.drawable.files_add_folder, str(R.string.files_new)) {
+                        prompt(R.string.files_new, "", R.string.create) { name ->
+                            model.edit(folder, null, name).also { if (it) openFolder(folder) }
+                        }
+                    })
+                }
+                put(tool(R.drawable.home_more, str(R.string.files_options)) { options(model.visible()) })
             })
-            put(tool(R.drawable.home_more, str(R.string.files_options)) { options(items) })
-        })
-        body.put(label(str(R.string.demo), 12, color = R.color.muted))
-        if (model.query.isNotEmpty()) {
-            body.put(row().card().apply {
-                setPadding(dp(12), 0, 0, 0)
-                put(label(model.query), 1f)
-                put(tool(R.drawable.ic_close, str(R.string.clear_home)) {
-                    model.selected.clear()
-                    model.query = ""
-                    render(true)
-                })
-            }, gap = 8)
         }
         if (folder != 0 || model.recent || model.favouritesOnly) {
             body.put(crumbs(folder) { openFolder(it) }, gap = 4)
         }
         if (!selecting && folder == 0) {
-            val chips = row()
-            (listOf(str(R.string.all_types)) + kinds).forEachIndexed { i, name ->
-                val chosen = model.type == i
-                chips.put(label(name, 14, true, if (chosen) android.R.color.white else R.color.ink).apply {
-                    isSelected = chosen
-                    gravity = Gravity.CENTER
-                    setPadding(dp(12))
-                    setBackgroundResource(if (chosen) R.drawable.home_banner else R.drawable.bg_badge)
-                }.tap { model.type = i; render(true) }, gap = if (i == 0) 0 else 6)
-            }
-            body.put(HorizontalScrollView(host).apply { addView(chips) }, gap = 12)
+            body.put(typeStrip(listOf(str(R.string.all_types)) + kinds, setOf(model.type)) {
+                model.type = it
+                update()
+            })
         }
         body.put(row().apply {
-            put(row().apply {
-                put(label(orders[order], 14, true), 1f)
+            val sort = row().apply {
                 put(icon(R.drawable.files_sort, size = 18))
-            }.tap { sortMenu() }, 1f)
-            put(tool(R.drawable.home_list, views[0], model.mode == 0) { viewMode(0) }.apply { id = R.id.files_list })
-            put(tool(R.drawable.home_grid, views[1], model.mode == 1) { viewMode(1) }.apply { id = R.id.files_grid })
-        }, gap = 8)
+                put(label(orders[order], 14, true), 1f, 8)
+                put(icon(R.drawable.home_down, size = 16))
+            }
+            put(sort.tap { orderPopup(sort, order) { model.sort = it; render(true) } }, 1f)
+            val mode = tool(listOf(R.drawable.home_list, R.drawable.home_grid, R.drawable.home_doc)[model.mode],
+                str(R.string.files_view)) {}
+            mode.id = R.id.files_mode
+            mode.setOnClickListener {
+                android.widget.PopupMenu(host, mode).apply {
+                    views.forEachIndexed { i, title -> menu.add(1, i, i, title).isChecked = i == model.mode }
+                    menu.setGroupCheckable(1, true, true)
+                    setOnMenuItemClickListener { viewMode(it.itemId); true }
+                    show()
+                }
+            }
+            put(mode)
+        })
+        body.put(results)
+        update()
+        selectionBar()
+        onLibraryRendered?.invoke()
+        if (top) page.scrollTo(0, 0)
+    }
+
+    private fun renderResults(body: LinearLayout, items: List<DemoEntry>) {
         if (items.isEmpty()) {
             val empty = model.query.isEmpty() && !model.favouritesOnly && !model.recent && model.type == 0
             body.put(label(str(if (empty) R.string.files_empty else R.string.no_matches)), gap = 20)
@@ -163,20 +179,26 @@ internal class FilesScreen(
                 if (group.size < columns) put(View(host), 1f, 8)
             }, gap = if (model.mode == 1) 8 else 3)
         }
-        if (folder == 0 && !selecting && !model.recent) {
-            body.put(column().card().apply {
-                setPadding(dp(14))
-                put(label(str(R.string.files_storage), 15, true))
-                put(label(str(R.string.files_capacity), 13, color = R.color.muted), gap = 4)
-                put(ProgressBar(host, null, android.R.attr.progressBarStyleHorizontal).apply {
-                    max = 1280
-                    progress = 523
-                }, gap = 8)
+        if (folder == 0 && !selecting && !model.recent && !model.searching) {
+            body.put(storageCard(model.lowSpace) {
+                model.lowSpace = !model.lowSpace
+                render()
             }, gap = 18)
         }
-        selectionBar()
-        onLibraryRendered?.invoke()
-        if (top) page.scrollTo(0, 0)
+    }
+
+    private fun preview(entry: DemoEntry): View = when (entry.kind) {
+        FileKind.PDF -> ExamplePage(host, entry)
+        else -> ImageView(host).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setImageResource(when (entry.kind) {
+                null -> R.drawable.files_folder
+                FileKind.IMAGE -> R.drawable.sample_landscape
+                else -> R.drawable.home_doc
+            })
+            if (entry.kind == FileKind.OTHER) setColorFilter(host.getColor(R.color.accent))
+            if (entry.kind != FileKind.IMAGE) setPadding(dp(24))
+        }
     }
 
     private fun item(entry: DemoEntry): View {
@@ -202,7 +224,12 @@ internal class FilesScreen(
             setPadding(dp(10), dp(8), dp(6), dp(8))
             isSelected = chosen
             if (tile) {
-                put(row().apply { put(mark(entry)); put(View(host), 1f); put(end) })
+                put(android.widget.FrameLayout(host).apply {
+                    addView(preview(entry), android.widget.FrameLayout.LayoutParams(-1, dp(144)))
+                    if (!selecting) end.setBackgroundResource(R.drawable.bg_dock)
+                    addView(end, android.widget.FrameLayout.LayoutParams(dp(48), dp(48),
+                        Gravity.TOP or Gravity.END))
+                })
                 put(info, gap = 4)
             } else {
                 if (selecting) put(end)
@@ -240,27 +267,15 @@ internal class FilesScreen(
 
     private fun viewMode(mode: Int) { model.mode = mode; render() }
 
-    private fun sortMenu() {
-        AlertDialog.Builder(host).setTitle(R.string.order_by)
-            .setSingleChoiceItems(orders, order) { dialog, index ->
-                dialog.dismiss()
-                model.sort = index
-                render(true)
-            }.show()
-    }
-
     private fun sheet(title: String, content: LinearLayout.(BottomSheetDialog) -> Unit) {
         val dialog = BottomSheetDialog(host)
         val panel = column().apply {
             setPadding(dp(16))
-            setBackgroundResource(R.drawable.bg_dock)
             put(label(title, 19, true))
             put(label(str(R.string.demo), 12, color = R.color.muted), gap = 4)
             content(dialog)
         }
-        dialog.setContentView(ScrollView(host).apply { addView(panel) })
-        dialog.show()
-        dialog.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+        showPanel(dialog, panel)
     }
 
     private fun LinearLayout.option(dialog: BottomSheetDialog, name: Int, image: Int, action: () -> Unit) {
@@ -278,28 +293,12 @@ internal class FilesScreen(
                 render()
             }
             if (!selecting) {
-                option(dialog, R.string.files_new, R.drawable.ic_create) {
-                    prompt(R.string.files_new, "", R.string.create) { name ->
-                        if (!model.edit(folder, null, name)) false else {
-                            openFolder(folder)
-                            true
-                        }
-                    }
-                }
                 option(dialog, R.string.files_favourites, R.drawable.files_star) {
                     model.navigate(0)
                     model.favouritesOnly = true
                     render(true)
                 }
                 option(dialog, R.string.recents, R.drawable.ic_activity) { recent() }
-            }
-            option(dialog, R.string.order_by, R.drawable.files_sort) { sortMenu() }
-            option(dialog, R.string.files_view, R.drawable.home_grid) {
-                AlertDialog.Builder(host).setTitle(R.string.files_view)
-                    .setSingleChoiceItems(views, model.mode) { choice, index ->
-                        choice.dismiss()
-                        viewMode(index)
-                    }.show()
             }
         }
     }

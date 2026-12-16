@@ -50,6 +50,7 @@ internal class InterfaceState : Serializable {
         else -> Stage.entries
     }.filter { stage -> tasks.any { it.stage == stage } }
 
+    var settingsQuery: String? = null
     var category = -1
     var colourPicker = false
     var pendingColour = 0

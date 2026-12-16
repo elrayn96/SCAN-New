@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
@@ -28,14 +27,10 @@ class CreateSheet : BottomSheetDialogFragment() {
             }
         }
         val menu = view.findViewById<LinearLayout>(R.id.create_options)
-        with(CreateViews(requireContext())) {
-            Creation.entries.forEach { kind ->
-                menu.put(menuItem(kind) {
-                    val host = requireActivity() as MainActivity
-                    dismiss()
-                    host.openCreation(kind)
-                }, gap = 8)
-            }
+        val host = requireActivity() as MainActivity
+        HomeViews(requireContext()).creationActions(menu) {
+            dismiss()
+            host.openCreation(it)
         }
         view.findViewById<View>(R.id.close_create).setOnClickListener { dismiss() }
     }
@@ -48,9 +43,23 @@ class CreateSheet : BottomSheetDialogFragment() {
     override fun onStart() {
         super.onStart()
         val sheet = dialog as? BottomSheetDialog ?: return
-        sheet.window?.setDimAmount(0.32f)
-        (view?.parent as? View)
-            ?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        sheet.configurePanel()
+        rotate(true)
+    }
+
+    private fun rotate(open: Boolean) {
+        val angle = if (open) 135f else 0f
+        listOf(view?.findViewById<View>(R.id.close_create), activity?.findViewById<View>(R.id.create))
+            .filterNotNull().forEach {
+                it.animate().cancel()
+                if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                    it.animate().rotation(angle).setDuration(200).start()
+                } else it.rotation = angle
+            }
+    }
+
+    override fun onDismiss(dialog: android.content.DialogInterface) {
+        rotate(false)
+        super.onDismiss(dialog)
     }
 }

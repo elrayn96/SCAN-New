@@ -158,6 +158,13 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 - [ ] Galaxy A06 em modo avião — comparar lista, grelha, pesquisa com e sem resultados, filtros, calendário, estado vazio, menu, renomeação e tema escuro com 01, 02 e 06. Conferir pesquisa de “recibo”, 2 resultados, Hoje sem resultados, intervalo invertido, cancelamento e reposição. Rodar com pesquisa e pré-visualização abertas. Verificar fonte ampliada, teclado, gestos, três botões e TalkBack.
 - [ ] Obter validação visual explícita do titular. Funcionalidades reais e respectivos estados de implementação, teste e validação continuam pendentes.
 
+### Fase 02-I — 15 de Dezembro de 2026
+
+- [x] Refinamento demonstrativo do arranque, abas, Criar, Início, Ficheiros e Definições. Actividade temporariamente retirada, com componente e testes preservados.
+- [x] Conferência estática de recursos e preservação da matriz. [Registo e guia de experiência](docs/testing/PHASE-02I.md).
+- [ ] Compilação, Lint e execução dos 49 testes JVM e 39 instrumentados identificados no código. Gradle 9.3.1 indisponível neste ambiente.
+- [ ] Avaliação livre do titular, correcções, nova avaliação e aprovação para merge. Sem alteração de estados D/I/T/V dos requisitos funcionais.
+
 ### Fase 02-H — revisão integrada de 14 de Dezembro de 2026
 
 - **D** — Retoma do processo incremental. Base `main` em `be6b5555b1fb64d42e6bb2611aded4699f0b0c7a`, merge do PR #7. Trabalho em `feat/phase-02h`. A referência remota experimental `feat/mvp` permanece em `8d803e969d3db790b685460ec895a08641947ee5`. Nesta cópia nova não havia branch local MVP. Sem consulta do conteúdo experimental ou integração.

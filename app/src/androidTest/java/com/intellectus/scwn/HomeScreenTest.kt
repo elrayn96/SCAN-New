@@ -38,7 +38,7 @@ class HomeScreenTest {
             onView(withId(R.id.tab_files)).check(matches(isSelected()))
             onView(withId(R.id.files_title)).check(matches(withText(R.string.recents)))
             pressBack()
-            onView(withId(R.id.files_title)).check(matches(withText(R.string.files)))
+            onView(withId(R.id.files_title)).check(matches(withText(R.string.demo)))
             pressBack()
             onView(withId(R.id.home_grid_toggle)).check(matches(isSelected()))
         }
@@ -51,13 +51,13 @@ class HomeScreenTest {
             onView(withId(R.id.search_input)).perform(replaceText("recibo"), closeSoftKeyboard())
             onView(withText("Resultados (2)")).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withContentDescription(R.string.filters)).perform(scrollTo(), click())
-            onView(withText(R.string.today)).perform(scrollTo(), click())
+            onView(withText(R.string.today)).inRoot(isDialog()).perform(scrollTo(), click())
             pressBack()
             onView(withId(R.id.search_input)).check(matches(withText("recibo")))
             onView(withText("Resultados (2)")).perform(scrollTo())
             onView(withContentDescription(R.string.filters)).perform(scrollTo(), click())
-            onView(withText(R.string.today)).perform(scrollTo(), click())
-            onView(withText(R.string.apply_filters)).perform(scrollTo(), click())
+            onView(withText(R.string.today)).inRoot(isDialog()).perform(scrollTo(), click())
+            onView(withText(R.string.apply_filters)).inRoot(isDialog()).perform(scrollTo(), click())
             onView(withText(R.string.no_matches)).perform(scrollTo()).check(matches(isDisplayed()))
         }
     }
@@ -122,18 +122,20 @@ class HomeScreenTest {
     @Test fun rangePickerAndFilterReset() {
         launchHome().use {
             onView(withContentDescription(R.string.filters)).perform(click())
-            onView(withText("Intervalo de datas")).perform(scrollTo(), click())
+            onView(withText("Intervalo de datas")).inRoot(isDialog()).perform(scrollTo(), click())
             onView(isAssignableFrom(DatePicker::class.java)).inRoot(isDialog()).check(matches(isDisplayed()))
             pressBack()
-            onView(withText(R.string.clear_home)).perform(scrollTo(), click())
-            onView(withText(R.string.apply_filters)).perform(scrollTo(), click())
+            onView(withText(R.string.clear_home)).inRoot(isDialog()).perform(scrollTo(), click())
+            onView(withText(R.string.apply_filters)).inRoot(isDialog()).perform(scrollTo(), click())
             onView(withText("Qualquer data")).perform(scrollTo()).check(matches(isDisplayed()))
         }
     }
 
     @Test fun imageShortcutReturnsToHome() {
         launchHome().use {
-            onView(withText(R.string.images_import)).perform(scrollTo(), click())
+            onView(withText(R.string.import_action)).perform(scrollTo(), click())
+            onView(withText(R.string.import_images_choice))
+                .inRoot(androidx.test.espresso.matcher.RootMatchers.isPlatformPopup()).perform(click())
             onView(withId(R.id.creation_heading)).check(matches(withText(R.string.images_import)))
             pressBack()
             onView(withId(R.id.tab_home)).check(matches(isSelected()))

@@ -15,7 +15,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private enum class Screen { HOME, SEARCH, FILTERS, PREVIEW, ALERTS }
+private enum class Screen { HOME, SEARCH, PREVIEW }
 
 internal class HomeScreen(
     private val host: MainActivity, private val library: DemoFiles,
@@ -28,7 +28,8 @@ internal class HomeScreen(
     private var screen = Screen.entries.getOrNull(state?.getInt("screen") ?: 0) ?: Screen.HOME
     private var previewId = state?.getInt("previewId") ?: 0
     private var fromSearch = state?.getBoolean("fromSearch") == true
-    private var directFilters = state?.getBoolean("directFilters") == true
+    private var filterDialog: com.google.android.material.bottomsheet.BottomSheetDialog? = null
+    private var active = true
     private var grid = state?.getBoolean("grid") == true
     private var previewEmpty = state?.getBoolean("empty") == true
     private var recent = library.homeItems()
@@ -48,13 +49,43 @@ internal class HomeScreen(
     init {
         host.onBackPressedDispatcher.addCallback(host, back)
         render()
+        if (state?.getBoolean("filters") == true) page.post { filters() }
+    }
+
+    fun dispose() {
+        filterDialog?.dismiss()
+    }
+
+    fun setActive(value: Boolean) {
+        active = value
+        back.isEnabled = active && screen != Screen.HOME
+    }
+
+    private fun filters() {
+        page.keyboard(false)
+        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(host)
+        filterDialog = dialog
+        dialog.setOnDismissListener { if (filterDialog === dialog) filterDialog = null }
+        val panel = column().apply { setPadding(dp(16)) }
+        val content = column()
+        panel.put(row().apply {
+            put(label(str(R.string.filters), 20, true), 1f)
+            put(link(R.string.clear_home) {
+                search.clearDraft()
+                content.removeAllViews()
+                search.filters(content) { dialog.dismiss(); navigate(Screen.SEARCH) }
+            }.card(R.drawable.bg_badge))
+        })
+        panel.put(content, gap = 8)
+        search.filters(content) { dialog.dismiss(); navigate(Screen.SEARCH) }
+        showPanel(dialog, panel)
     }
 
     fun save() = Bundle().also {
         it.putInt("screen", screen.ordinal)
         it.putInt("previewId", previewId)
         it.putBoolean("fromSearch", fromSearch)
-        it.putBoolean("directFilters", directFilters)
+        it.putBoolean("filters", filterDialog?.isShowing == true)
         it.putBoolean("grid", grid)
         it.putBoolean("empty", previewEmpty)
         it.putBundle("positions", positions)
@@ -62,15 +93,14 @@ internal class HomeScreen(
     }
 
     private fun goBack() {
-        val returnToSearch = (screen == Screen.FILTERS && !directFilters) ||
-            (screen == Screen.PREVIEW && fromSearch)
+        val returnToSearch = screen == Screen.PREVIEW && fromSearch
         navigate(if (returnToSearch) Screen.SEARCH else Screen.HOME)
     }
 
     private fun navigate(next: Screen) {
         WindowCompat.getInsetsController(host.window, page).hide(WindowInsetsCompat.Type.ime())
         positions.putInt(screen.name, page.scrollY)
-        directFilters = next == Screen.FILTERS && screen == Screen.HOME
+        if (next == Screen.HOME) search.reset()
         screen = next
         render()
         page.post { page.scrollTo(0, positions.getInt(next.name)) }
@@ -78,59 +108,30 @@ internal class HomeScreen(
 
     private fun render() {
         body.removeAllViews()
-        back.isEnabled = screen != Screen.HOME
-        dock.isVisible = !back.isEnabled
+        setActive(active)
+        if (active) dock.isVisible = screen != Screen.PREVIEW
         val items = when {
             previewEmpty -> emptyList()
             screen == Screen.HOME -> recent
             else -> library.homeItems(includeHidden = true)
         }
-        if (screen == Screen.HOME) {
+        if (screen != Screen.PREVIEW) {
             home(items)
             return
         }
-        if (screen == Screen.PREVIEW || screen == Screen.ALERTS) {
-            val alerts = screen == Screen.ALERTS
-            body.put(row().apply {
-                put(tool(R.drawable.home_back, str(R.string.back_home)) { goBack() })
-                put(label(str(if (alerts) R.string.notifications else R.string.home_preview), 20, true), 1f)
-            })
-            if (alerts) {
-                body.put(icon(R.drawable.home_bell, R.color.accent, 52), gap = 48)
-                body.put(label(str(R.string.home_alerts)).apply { gravity = Gravity.CENTER }, gap = 16)
-            } else {
-                val item = items.firstOrNull { it.id == previewId } ?: return
-                body.put(label(item.name, 18, true), gap = 16)
-                body.put(label(summary(item), 14, color = R.color.muted), gap = 6)
-                if (item.kind == FileKind.IMAGE) {
-                    body.put(icon(R.drawable.create_pictures, size = 180).apply { clearColorFilter() }, gap = 24)
-                } else {
-                    body.put(ExamplePage(context, library[item.id]).apply {
-                        minimumHeight = dp(320)
-                    }, gap = 24)
-                }
-            }
-            return
-        }
-        val filters = screen == Screen.FILTERS
         body.put(row().apply {
             put(tool(R.drawable.home_back, str(R.string.back_home)) { goBack() })
-            put(label(str(if (filters) R.string.filters else R.string.search_title), 22, true), 1f)
-            if (filters) put(link(R.string.clear_home) { search.clearDraft(); render() })
-            else put(tool(R.drawable.home_filters, str(R.string.filters)) {
-                search.beginFilters()
-                navigate(Screen.FILTERS)
-            })
+            put(label(str(R.string.home_preview), 20, true), 1f)
         })
-        val content = column()
-        body.put(content, gap = 12)
-        if (filters) search.filters(content) { navigate(Screen.SEARCH) }
-        else search.search(content, items, { navigate(Screen.FILTERS) }) { parent, matches ->
-            parent.put(row().apply {
-                put(label(str(R.string.results_count, matches.size), 18, true), 1f)
-                modes(this)
-            })
-            documents(parent, matches)
+        val item = items.firstOrNull { it.id == previewId } ?: return
+        body.put(label(item.name, 18, true), gap = 16)
+        body.put(label(summary(item), 14, color = R.color.muted), gap = 6)
+        if (item.kind == FileKind.IMAGE) {
+            body.put(icon(R.drawable.sample_landscape, size = 180).apply { clearColorFilter() }, gap = 24)
+        } else {
+            body.put(ExamplePage(context, library[item.id]).apply {
+                minimumHeight = dp(320)
+            }, gap = 24)
         }
     }
 
@@ -146,45 +147,49 @@ internal class HomeScreen(
                 put(label(str(R.string.app_name), 23, true).apply { id = R.id.title_text })
                 put(label(str(R.string.documents_demo), 12, color = R.color.muted))
             }, 1f, 10)
-            put(tool(R.drawable.home_bell, str(R.string.notifications)) { navigate(Screen.ALERTS) })
+            val bell = tool(R.drawable.home_bell, str(R.string.notifications)) {}
+            bell.setOnClickListener {
+                val message = label(str(R.string.home_alerts), 14).apply { setPadding(dp(16)) }
+                android.widget.PopupWindow(message, minOf(dp(280), page.width - dp(32)), -2, true).apply {
+                    setBackgroundDrawable(host.getDrawable(R.drawable.bg_panel))
+                    elevation = dp(4).toFloat()
+                    isOutsideTouchable = true
+                    message.setOnClickListener { dismiss() }
+                    showAsDropDown(bell, 0, 0, Gravity.END)
+                }
+            }
+            put(bell)
         })
+        if (screen == Screen.SEARCH) {
+            search.search(body, items, ::filters, ::goBack) { parent, matches ->
+                parent.put(row().apply {
+                    put(label(str(R.string.results_count, matches.size), 18, true), 1f)
+                    modes(this)
+                })
+                documents(parent, matches)
+            }
+            return
+        }
         body.put(row().card(R.drawable.bg_dock).apply {
             put(row().apply {
                 id = R.id.open_search
                 setPadding(dp(14), 0, 0, 0)
                 put(icon(R.drawable.home_search))
                 put(label(str(R.string.search_docs)), 1f, 10)
-            }.tap { navigate(Screen.SEARCH) }, 1f)
+            }.tap {
+                navigate(Screen.SEARCH)
+                body.findViewById<View>(R.id.search_input).keyboard(true)
+            }, 1f)
             put(tool(R.drawable.home_filters, str(R.string.filters)) {
                 search.beginFilters()
-                navigate(Screen.FILTERS)
+                filters()
             })
         }, gap = 16)
         if (items.isEmpty()) {
             empty()
             return
         }
-        body.put(scanButton(true), gap = 16)
-        if (!grid) {
-            val actions = listOf(
-                Triple(R.string.images_import, R.drawable.home_image, R.color.image_icon),
-                Triple(R.string.pdf_import, R.drawable.home_doc, R.color.pdf_icon),
-                Triple(R.string.blank_doc, R.drawable.home_doc, R.color.accent),
-                Triple(R.string.join_docs, R.drawable.home_stack, R.color.merge_icon)
-            )
-            actions.chunked(if (compact) 2 else 4).forEach { group ->
-                body.put(cardRow().apply {
-                    group.forEachIndexed { index, (name, image, tint) ->
-                        put(column().card(R.drawable.bg_badge).apply {
-                            elevation = 0f
-                            setPadding(dp(4), dp(10), dp(4), dp(10))
-                            put(icon(image, tint, 26))
-                            put(label(str(name), 12, true).apply { gravity = Gravity.CENTER }, gap = 4)
-                        }.tap { host.openCreation(Creation.entries.first { it.title == name }) }, 1f, if (index == 0) 0 else 6)
-                    }
-                }, gap = 10)
-            }
-        }
+        creationActions(body, host::openCreation)
         body.put(row().apply {
             put(label(str(R.string.recents), 19, true), 1f)
             if (!compact) put(link(R.string.see_all, seeAll))
@@ -213,20 +218,6 @@ internal class HomeScreen(
         }
     }
 
-    private fun scanButton(full: Boolean) = row().card(R.drawable.home_banner).apply {
-        val white = android.R.color.white
-        setPadding(dp(16), dp(14), dp(16), dp(14))
-        put(icon(R.drawable.home_scan, white, if (full) 38 else 24))
-        put(column().apply {
-            put(label(str(if (full) R.string.scan_doc else R.string.home_scan_empty), 16, true, white))
-            if (full) put(label(str(R.string.scan_note), 14, color = white), gap = 4)
-        }, 1f, 12)
-        if (full) put(icon(R.drawable.home_next, R.color.accent, 32).apply {
-            setBackgroundResource(R.drawable.bg_badge)
-            setPadding(dp(5))
-        }, gap = 6)
-    }.tap { host.openCreation(Creation.SCAN) }
-
     private fun empty() {
         body.put(android.widget.ImageView(context).apply {
             setImageResource(R.drawable.home_empty)
@@ -239,12 +230,15 @@ internal class HomeScreen(
         }
         body.put(label(str(R.string.empty_title), 19, true).apply { gravity = Gravity.CENTER }, gap = 20)
         body.put(label(str(R.string.empty_note)).apply { gravity = Gravity.CENTER }, gap = 10)
-        body.put(scanButton(false), gap = 28)
-        body.put(row().card().apply {
+        body.put(CreateViews(context).primary(R.string.home_scan_empty) {
+            host.openCreation(Creation.SCAN)
+        }, gap = 28)
+        val importButton = row().card().apply {
             gravity = Gravity.CENTER
             put(icon(R.drawable.ic_files))
             put(label(str(R.string.import_files), 16, true), gap = 10)
-        }.tap { host.showCreateMenu() }, gap = 12)
+        }
+        body.put(importButton.tap { importChoices(importButton, host::openCreation) }, gap = 12)
         if (previewEmpty) body.put(link(R.string.restore_samples) {
             previewEmpty = false
             explorer.restoreRecents()

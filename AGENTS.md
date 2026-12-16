@@ -488,19 +488,17 @@ Os agentes não deverão executar commits, pushes, merges, criação de tags ou 
 
 Operações destrutivas, incluindo force push, eliminação de branches e reescrita do histórico, exigem autorização expressa.
 
-### 19.1. Validação manual e integração incremental obrigatórias
+### 19.1. Avaliação da experiência e integração incremental
 
-Em cada implementação, incluir o roteiro manual completo directamente no relatório final e guardá-lo na documentação da fase. Um link ou uma lista de áreas não basta. Identificar a revisão testada. Antes dos ensaios, fornecer comandos PowerShell exactos para obter a branch, verificar o commit, compilar, instalar, executar os testes automatizados, abrir a aplicação e recolher logs. Distinguir Internet de execução offline e indicar os pré-requisitos da cache e do dispositivo. Excluir comandos destrutivos sem justificação e autorização.
+Em cada implementação, incluir directamente no relatório final e na documentação da fase a secção «O que deves experimentar na aplicação». Para cada alteração efectiva, indicar onde se encontra, como experimentá-la, o que mudou e que aspectos avaliar. Usar os nomes dos controlos, a posição e o símbolo dos ícones. Privilegiar a naturalidade dos percursos, legibilidade, compactação, animações, transparências e resultados. Em funcionalidades reais, indicar como produzir resultados representativos e comparar a sua qualidade.
 
-Cada caso terá ID único MAN-<fase>-<número>, título, requisito, objectivo, pré-condições, dados, estado inicial, passos concretos numerados, resultado esperado, critérios explícitos de aprovação e reprovação, recuperação quando necessária, campo de resultado do titular e evidências a recolher. Usar os nomes exactos dos controlos, menus e ecrãs. Para ícones sem texto indicar símbolo, posição e descrição de acessibilidade. Conferir o roteiro contra a implementação entregue.
+Identificar a revisão testada. Antes dos ensaios, fornecer comandos PowerShell exactos para obter a branch, verificar o commit, compilar, instalar, executar os testes automatizados, abrir a aplicação e recolher logs. Distinguir Internet de execução offline e indicar os pré-requisitos da cache e do dispositivo. Excluir comandos destrutivos sem justificação e autorização.
+
+Não pedir ao titular que repita JUnit, Espresso ou verificações já automatizadas. Aceitar opinião livre, críticas, sugestões, capturas e vídeos sem exigir IDs ou tabelas. Os roteiros formais anteriores permanecem como histórico. Usar casos numerados apenas quando a investigação específica os justificar.
 
 Por funcionalidade, cobrir os cenários aplicáveis de uso normal, entradas inválidas, estados vazios, cancelamento, repetição, recuperação após falha, retrocesso, rotação, encerramento e reabertura, permissões concedidas e recusadas, modo offline, compatibilidade visual e regressões anteriores. Omitir casos irrelevantes. Encadear os ensaios, explicitar quando reiniciar, repor exemplos ou limpar estado temporário. Nunca exigir eliminação de documentos reais.
 
-| ID | Teste | Resultado | Observações |
-|---|---|---|---|
-| MAN-XX-001 | Nome do teste | PENDENTE | |
-
-Aceitar apenas PENDENTE, APROVADO, REPROVADO, BLOQUEADO e NÃO APLICÁVEL. Aceitar respostas por ID e estado, com passo e sintomas quando disponíveis. Após cada retorno, actualizar a tabela, corrigir os problemas e fornecer um novo roteiro de repetição dos IDs afectados e regressões relacionadas. Não transportar aprovações para comportamentos alterados sem nova confirmação.
+Documentar o retorno do titular, corrigir os problemas comunicados, repetir a automatização afectada e as regressões relevantes e indicar apenas o que merece nova apreciação. Não transportar aprovações para comportamentos alterados sem nova confirmação.
 
 Distinguir testes automatizados preparados, executados e aprovados, testes manuais pendentes, testes manuais aprovados pelo titular e funcionalidades efectivamente validadas. Não inferir aprovação manual a partir de automatização ou autorização de merge. Sem confirmação explícita do titular, não marcar um caso manual como aprovado. Registar origem e limites da evidência, sem inventar métricas.
 
@@ -512,7 +510,7 @@ Para cada próxima fase:
 4. Executar os testes disponíveis.
 5. Publicar a branch.
 6. Preparar o pull request.
-7. Entregar o roteiro detalhado de testes manuais.
+7. Entregar a secção «O que deves experimentar na aplicação».
 8. Aguardar resultados do titular.
 9. Corrigir problemas comunicados.
 10. Repetir testes afectados e regressões pertinentes.

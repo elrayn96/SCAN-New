@@ -5,17 +5,11 @@ import android.content.Context
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.view.inputmethod.EditorInfo
 import android.widget.CheckBox
-import android.widget.EditText
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.core.view.setPadding
-import androidx.core.widget.doAfterTextChanged
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -49,6 +43,8 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
         out.putBundle("draft", draft.save())
     }
 
+    fun reset() { query = ""; applied = RecentFilter(); beginFilters() }
+
     fun beginFilters() { draft = applied }
 
     private fun selector(title: Int, values: Array<String>, index: Int, select: (Int) -> Unit) =
@@ -66,7 +62,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
         }
 
     fun search(
-        body: LinearLayout, items: List<Sample>, openFilters: () -> Unit,
+        body: LinearLayout, items: List<Sample>, openFilters: () -> Unit, cancel: () -> Unit,
         showResults: (LinearLayout, List<Sample>) -> Unit
     ) {
         val results = column().apply {
@@ -79,51 +75,19 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
             showResults(results, matches)
             if (matches.isEmpty()) results.put(label(str(R.string.no_matches)), gap = 16)
         }
-        val field = EditText(context).apply {
-            id = R.id.search_input
-            isSaveEnabled = false
-            hint = str(R.string.search_docs)
-            setSingleLine()
-            imeOptions = EditorInfo.IME_ACTION_SEARCH
-            background = null
-            minimumHeight = dp(48)
-            setText(query)
-            setSelection(text.length)
-            doAfterTextChanged {
-                query = it.toString()
-                refresh()
-            }
-        }
-        body.put(row().card().apply {
-            setPadding(dp(12), 0, 0, 0)
-            put(icon(R.drawable.home_search))
-            put(field, 1f, 8)
-            put(tool(R.drawable.ic_close, str(R.string.clear_home)) { field.text.clear() })
+        searchBar(body, R.id.search_input, R.string.search_docs, query, cancel, {
+            query = it
+            refresh()
+        }) { beginFilters(); openFilters() }
+        val options = listOf(str(R.string.all_types)) + kinds
+        val selected = if (applied.types.isEmpty()) setOf(0) else applied.types.map { it.ordinal + 1 }.toSet()
+        body.put(typeStrip(options, selected) { index ->
+            applied = applied.copy(types = setOfNotNull(FileKind.entries.getOrNull(index - 1)))
+            refresh()
         })
-        val chips = row()
-        val controls = column()
+        val controls = if (compact) column() else row()
+        val weight = if (compact) 0f else 1f
         fun updateControls() {
-            chips.removeAllViews()
-            val options = listOf(str(R.string.all_types)) + kinds
-            options.forEachIndexed { index, name ->
-                val kind = FileKind.entries.getOrNull(index - 1)
-                val active = if (kind == null) applied.types.isEmpty() else kind in applied.types
-                chips.put(label(name, 14, true, if (active) android.R.color.white else R.color.ink).apply {
-                    gravity = Gravity.CENTER
-                    setPadding(dp(12))
-                    isSelected = active
-                    if (active) {
-                        val check = context.getDrawable(R.drawable.panel_tick)?.mutate()
-                        check?.setBounds(0, 0, dp(16), dp(16))
-                        setCompoundDrawablesRelative(check, null, null, null)
-                        compoundDrawablePadding = dp(4)
-                    }
-                    setBackgroundResource(if (active) R.drawable.bg_action else R.drawable.bg_badge)
-                }.tap {
-                    applied = applied.copy(types = setOfNotNull(kind))
-                    updateControls()
-                }, gap = if (index == 0) 0 else 6)
-            }
             controls.removeAllViews()
             controls.put(selector(R.string.period, periods, applied.period) {
                 if (it == 4) {
@@ -134,14 +98,13 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
                     applied = applied.copy(period = it)
                     updateControls()
                 }
-            })
+            }, weight)
             controls.put(selector(R.string.order_by, orders, applied.order) {
                 applied = applied.copy(order = it)
                 updateControls()
-            }, gap = 6)
+            }, weight, gap = 6)
             refresh()
         }
-        body.put(HorizontalScrollView(context).apply { addView(chips) }, gap = 12)
         body.put(controls, gap = 12)
         body.put(results, gap = 20)
         updateControls()
@@ -153,13 +116,17 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
             filters(body, done)
         }
         body.put(label(str(R.string.file_type), 17, true))
-        FileKind.entries.forEach { kind ->
-            body.put(CheckBox(context).apply {
-                text = kinds[kind.ordinal]
-                minHeight = dp(48)
-                isChecked = kind in draft.types
-                setOnCheckedChangeListener { _, checked ->
-                    draft = draft.copy(types = if (checked) draft.types + kind else draft.types - kind)
+        FileKind.entries.chunked(if (compact) 1 else 3).forEach { group ->
+            body.put(row().apply {
+                group.forEach { kind ->
+                    put(CheckBox(context).apply {
+                        text = kinds[kind.ordinal]
+                        minHeight = dp(48)
+                        isChecked = kind in draft.types
+                        setOnCheckedChangeListener { _, checked ->
+                            draft = draft.copy(types = if (checked) draft.types + kind else draft.types - kind)
+                        }
+                    }, 1f)
                 }
             })
         }
@@ -176,23 +143,24 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
         }
         if (requestRange) {
             requestRange = false
-            chooseDate(0)
+            body.post { if (body.isShown) chooseDate(0) }
         }
-        val group = RadioGroup(context)
-        periods.forEachIndexed { index, name ->
-            group.addView(RadioButton(context).apply {
-                id = View.generateViewId()
-                text = name
-                minHeight = dp(48)
-                isChecked = index == draft.period
-                setOnClickListener {
-                    draft = draft.copy(period = index)
-                    range.visibility = if (index == 4) View.VISIBLE else View.GONE
-                    if (index == 4) chooseDate(0)
+        periods.indices.chunked(if (compact) 1 else 2).forEach { indices ->
+            body.put(row().apply {
+                indices.forEach { index ->
+                    put(RadioButton(context).apply {
+                        text = periods[index]
+                        minHeight = dp(48)
+                        isChecked = index == draft.period
+                        setOnClickListener {
+                            draft = draft.copy(period = index)
+                            rebuild()
+                            if (index == 4) chooseDate(0)
+                        }
+                    }, 1f)
                 }
             })
         }
-        body.put(group)
         range.visibility = if (draft.period == 4) View.VISIBLE else View.GONE
         listOf(draft.start, draft.end).forEachIndexed { index, date ->
             val res = if (index == 0) R.string.range_start else R.string.range_end
@@ -215,7 +183,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
                 applied = draft
                 done()
             }
-        }, gap = 24)
+        }, gap = 12)
     }
 
     fun clearDraft() { draft = RecentFilter() }

@@ -17,4 +17,6 @@
     <color name="create_glass">#EFE6EBFD</color>
     <color name="create_tile_fill">#D9FFFFFF</color>
     <color name="destructive_text">#C51229</color>
+    <color name="card_glass">#D6FFFFFF</color>
+    <color name="badge_glass">#CDE1EBFF</color>
 </resources>

@@ -62,7 +62,6 @@ internal abstract class DemoPanel(context: Context, val state: InterfaceState, p
                 if (note.isNotEmpty()) put(label(note, 13, color = R.color.muted), gap = 2)
             }, 1f, if (symbol == null) 0 else 10)
             if (action != null) {
-                put(icon(R.drawable.home_next, size = 18), gap = 6)
                 tap(action)
             }
         }, gap = 8)
