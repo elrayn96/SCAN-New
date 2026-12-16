@@ -103,6 +103,16 @@ class HomeScreenTest {
             fun assertReadState(expected: Int) {
                 notification.check { view, _ ->
                     val row = view.parent as android.view.View
+                    if (expected == R.string.alert_new) {
+                        val surface = row.background as android.graphics.drawable.GradientDrawable
+                        val fill = requireNotNull(surface.color).defaultColor
+                        val normal = view.context.getColor(R.color.create_glass)
+                        org.junit.Assert.assertTrue(android.graphics.Color.luminance(fill) <
+                            android.graphics.Color.luminance(normal))
+                        org.junit.Assert.assertTrue(row.isClickable)
+                    } else {
+                        org.junit.Assert.assertFalse(row.isClickable)
+                    }
                     org.junit.Assert.assertEquals(view.context.getString(expected),
                         androidx.core.view.ViewCompat.getStateDescription(row)?.toString())
                 }

@@ -25,6 +25,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var filesModel: DemoFiles
     private lateinit var explorer: FilesScreen
     private lateinit var panels: InterfaceState
+    internal fun alertAccent() = if (panels.colour == 0) getColor(R.color.accent)
+        else Appearance.accent(panels.colour)
     internal lateinit var feed: ActivityPanel
         private set
     private lateinit var settingsPanel: SettingsPanel

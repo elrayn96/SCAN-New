@@ -185,12 +185,37 @@ internal class HomeScreen(
                                     setPadding(dp(10))
                                     androidx.core.view.ViewCompat.setStateDescription(this,
                                         str(if (fresh) R.string.alert_new else R.string.alert_read))
-                                    if (fresh) background = android.graphics.drawable.GradientDrawable().apply {
-                                        cornerRadius = dp(12).toFloat()
-                                        setStroke(dp(1), context.getColor(R.color.accent))
+                                    val text = label(str(title), 14, fresh)
+                                    put(text)
+                                    if (fresh) {
+                                        val accent = host.alertAccent()
+                                        val highlight = android.graphics.drawable.GradientDrawable().apply {
+                                            cornerRadius = dp(12).toFloat()
+                                            setStroke(dp(1), accent)
+                                            setColor(androidx.core.graphics.ColorUtils.blendARGB(
+                                                context.getColor(R.color.alert_unread_surface), accent, .05f))
+                                        }
+                                        background = highlight
+                                        tap {
+                                            unread = false
+                                            badge.isVisible = false
+                                            bell.contentDescription = str(R.string.notifications)
+                                            androidx.core.view.ViewCompat.setStateDescription(this, str(R.string.alert_read))
+                                            text.typeface = android.graphics.Typeface.create(text.typeface, android.graphics.Typeface.NORMAL)
+                                            setOnClickListener(null)
+                                            isClickable = false
+                                            foreground = null
+                                            background = null
+                                            if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                                                // Animate only the row surface, behind the label.
+                                                val fade = android.graphics.drawable.TransitionDrawable(arrayOf(
+                                                    highlight, android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)))
+                                                fade.isCrossFadeEnabled = true
+                                                background = fade
+                                                fade.startTransition(150)
+                                            }
+                                        }
                                     }
-                                    put(label(str(title), 14, fresh))
-                                    if (fresh) tap { unread = false; update() }
                                 }, gap = 12)
                             }
                         }

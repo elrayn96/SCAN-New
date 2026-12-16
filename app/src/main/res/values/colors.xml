@@ -14,6 +14,7 @@
     <color name="canvas_light">#F8FAFF</color>
     <color name="canvas_violet">#C6BFFF</color>
     <color name="canvas_blue">#BBD9FF</color>
+    <color name="alert_unread_surface">#DAE3F2</color>
     <color name="create_glass">#F6EEF2FF</color>
     <color name="create_tile_fill">#B3FFFFFF</color>
     <color name="destructive_text">#C51229</color>
