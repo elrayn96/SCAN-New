@@ -52,16 +52,19 @@ internal class EditHistory(private val file: File) {
         if (initialized) past.add(edit)
         initialized = true
         future.clear()
-        edit = next
+        edit = next.copy(quad = next.quad.toList())
     }
     fun undo() { if (canUndo) { future.add(edit); edit = past.removeAt(past.lastIndex) } }
     fun redo() { if (canRedo) { past.add(edit); edit = future.removeAt(future.lastIndex) } }
     fun save(): Boolean {
         if (!initialized) return true
-        return runCatching {
-            val tmp = File(file.path + ".tmp")
-            tmp.writeText(edit.quad.joinToString(",") + ",${edit.angle},${edit.flip}")
-            tmp.renameTo(file)
-        }.getOrDefault(false)
+        return try {
+            file.replaceMetadata { tmp ->
+                tmp.writeText(edit.quad.joinToString(",") + ",${edit.angle},${edit.flip}")
+            }
+            true
+        } catch (_: java.io.IOException) {
+            false
+        }
     }
 }

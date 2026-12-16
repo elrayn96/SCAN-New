@@ -76,4 +76,25 @@ class CropTest {
         assertTrue(restored.remove(0))
         assertFalse(restored.batch)
     }
+
+    @Test fun repeatedSavesSnapshotCoordinatesPerPage() {
+        val a = tmp.newFile()
+        val b = tmp.newFile()
+        val first = EditHistory(a)
+        val second = EditHistory(b)
+        val points = wholePage.toMutableList()
+        first.apply(PageEdit(points))
+        second.apply(PageEdit(angle = 90))
+        assertTrue(first.save())
+        assertTrue(second.save())
+        points[0] = .2f
+        first.apply(PageEdit(points))
+        points[0] = .4f
+        first.undo()
+        assertEquals(wholePage, first.edit.quad)
+        first.redo()
+        assertTrue(first.save())
+        assertEquals(.2f, EditHistory(a).edit.quad.first())
+        assertEquals(PageEdit(angle = 90), EditHistory(b).edit)
+    }
 }
