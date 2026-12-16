@@ -120,6 +120,15 @@ class RefinementTest {
         }
     }
 
+    @Test fun draggingContentDismissesWithoutLaunchingAnAction() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.create)).perform(click())
+            onView(withId(R.id.create_options)).perform(swipeDown())
+            onView(withId(R.id.create)).check(matches(withContentDescription(R.string.create)))
+            onView(withId(R.id.tab_home)).check(matches(isSelected()))
+        }
+    }
+
     @Test fun handleClosesWithoutMovingDock() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             var y = 0
