@@ -76,7 +76,7 @@ class ScanActivity : AppCompatActivity() {
         mode = savedInstanceState?.getInt("mode") ?: 0
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                closeSession()
+                if (!ui.cancelRotation()) closeSession()
             }
         })
         if (reviewing < 0 && savedInstanceState == null && !permitted() && !getSharedPreferences("camera", MODE_PRIVATE).getBoolean("asked", false)) {

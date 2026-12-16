@@ -33,7 +33,9 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     fun updateCounter(pages: List<Shot>) { updateThumb?.invoke(pages) }
     private lateinit var exposure: SeekBar
 
-    fun reset() { updateThumb = null; revision++; root.removeAllViews() }
+    private var editor: CropEditor? = null
+    fun cancelRotation() = editor?.cancelRotation() == true
+    fun reset() { editor = null; updateThumb = null; revision++; root.removeAllViews() }
     fun dispose() { revision++; decoder.shutdownNow() }
 
     fun caption(value: String) = label(value, 15, true, android.R.color.white).apply {
@@ -52,7 +54,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     }
 
     fun review(session: CaptureSession, index: Int) {
-        CropEditor(host, session, index, this, decoder).attach()
+        editor = CropEditor(host, session, index, this, decoder).also { it.attach() }
     }
 
     fun thumbnail(page: Shot, target: ImageView) = decode(page, target, false)
