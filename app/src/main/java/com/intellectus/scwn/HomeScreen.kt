@@ -138,30 +138,40 @@ internal class HomeScreen(
 
     private fun home(items: List<Sample>) {
         if (screen != Screen.SEARCH) {
-        body.put(row().apply {
-            put(android.widget.ImageView(context).apply {
-                setImageResource(R.mipmap.ic_launcher)
-                adjustViewBounds = true
-                maxWidth = dp(44)
-                maxHeight = dp(44)
-            })
-            put(column().apply {
-                put(label(str(R.string.app_name), 23, true).apply { id = R.id.title_text })
-                put(label(str(R.string.documents_demo), 12, color = R.color.muted))
-            }, 1f, 10)
-            val bell = tool(R.drawable.home_bell, str(R.string.notifications)) {}
-            bell.setOnClickListener {
-                val message = label(str(R.string.home_alerts), 14).apply { setPadding(dp(16)) }
-                android.widget.PopupWindow(message, minOf(dp(280), page.width - dp(32)), -2, true).apply {
-                    setBackgroundDrawable(host.getDrawable(R.drawable.bg_panel))
-                    elevation = dp(4).toFloat()
-                    isOutsideTouchable = true
-                    message.setOnClickListener { dismiss() }
-                    showAsDropDown(bell, 0, 0, Gravity.END)
+            body.put(row().apply {
+                put(android.widget.ImageView(context).apply {
+                    setImageResource(R.mipmap.ic_launcher)
+                    adjustViewBounds = true
+                    maxWidth = dp(44)
+                    maxHeight = dp(44)
+                })
+                put(column().apply {
+                    put(label(str(R.string.app_name), 23, true).apply { id = R.id.title_text })
+                    put(label(str(R.string.documents_demo), 12, color = R.color.muted))
+                }, 1f, 10)
+                val bell = tool(R.drawable.home_bell, str(R.string.notifications)) {}
+                var sample = false
+                bell.setOnClickListener {
+                    val message = column().apply {
+                        setPadding(dp(16))
+                        val text = label(str(R.string.home_alerts), 14)
+                        put(text)
+                        if (host.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+                            fun update() = text.setText(if (sample) R.string.sample_alert else R.string.home_alerts)
+                            update()
+                            put(link(R.string.toggle_alert) { sample = !sample; update() })
+                        }
+                    }
+                    android.widget.PopupWindow(message, minOf(dp(280), page.width - dp(32)), -2, true).apply {
+                        setBackgroundDrawable(host.getDrawable(R.drawable.bg_panel))
+                        elevation = dp(4).toFloat()
+                        isOutsideTouchable = true
+                        message.setOnClickListener { dismiss() }
+                        showAsDropDown(bell, 0, 0, Gravity.END)
+                    }
                 }
-            }
-            put(bell)
-        })
+                put(bell)
+            })
         }
         if (screen == Screen.SEARCH) {
             search.search(body, items, ::filters, ::goBack) { parent, matches ->
