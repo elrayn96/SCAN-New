@@ -94,6 +94,7 @@ class RefinementTest {
     @Test fun closingImportPopupKeepsSheetUntilExplicitDismissal() {
         ActivityScenario.launch(MainActivity::class.java).use {
             onView(withId(R.id.create)).perform(click())
+            awaitCreationSheet()
             onView(org.hamcrest.Matchers.allOf(withText(R.string.import_action), androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(R.id.create_options)))).perform(click())
             onView(withText(R.string.import_images_choice)).inRoot(isPlatformPopup()).check(matches(isDisplayed()))
             pressBack()
@@ -139,6 +140,7 @@ class RefinementTest {
             }
             scenario.onActivity { y = buttonTop(it) }
             onView(withId(R.id.create)).perform(click())
+            awaitCreationSheet()
             onView(withId(R.id.create_handle)).perform(swipeDown())
             scenario.onActivity { org.junit.Assert.assertEquals(y, buttonTop(it)) }
             onView(withId(R.id.create)).check(matches(withContentDescription(R.string.create)))
