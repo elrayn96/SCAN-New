@@ -164,7 +164,9 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     fun connect(preview: PreviewView, camera: Camera, initial: Int, change: (Int) -> Unit) {
         val info = camera.cameraInfo
         val control = camera.cameraControl
-        shutter.isEnabled = true
+        info.cameraState.observe(host) { status ->
+            shutter.isEnabled = status.type == androidx.camera.core.CameraState.Type.OPEN
+        }
         if (info.hasFlashUnit()) {
             flashButton.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.cam_flash, 0, 0, 0)
             val names = resources.getStringArray(R.array.cam_flash)

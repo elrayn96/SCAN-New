@@ -168,7 +168,7 @@ class ScanActivity : AppCompatActivity() {
                 camera = bound
                 capture = shot
                 bound.cameraInfo.cameraState.observe(this) { status ->
-                    if (token == generation && status.error != null) {
+                    if (token == generation && status.error != null && status.type != CameraState.Type.CLOSING) {
                         unavailable(status.error?.cause ?: IllegalStateException(status.error?.code.toString()))
                     }
                 }
