@@ -22,11 +22,15 @@ internal fun upright(x: Float, y: Float, rotation: Int) = when (rotation) {
 internal class Stability {
     private var since = 0L
     private var last: FloatArray? = null
+    private var lastTime = 0L
     private var blocked: IntArray? = null
     private var changed = 0
     var signature: IntArray? = null
+    fun retry() { blocked = null; last = null; changed = 0 }
     fun lock() { blocked = signature; changed = 0; last = null }
     fun update(q: FloatArray?, sample: IntArray, good: Boolean, now: Long, delay: Int): Int? {
+        if (now - lastTime > 500) last = null
+        lastTime = now
         signature = sample
         val prior = blocked
         if (prior != null) {

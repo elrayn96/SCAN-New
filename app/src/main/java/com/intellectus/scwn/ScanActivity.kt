@@ -183,7 +183,7 @@ class ScanActivity : AppCompatActivity() {
                 }
                 if (owner.isBound(analysis)) analysis.setAnalyzer(worker,
                     LivePage(this, ui.stage, state.gate, { prefs.getInt("auto", -1) },
-                        { generation == token && !state.busy }))
+                        { generation == token && !state.busy && hasWindowFocus() }))
                 camera = bound
                 capture = shot
                 bound.cameraInfo.cameraState.observe(this) { status ->
@@ -247,7 +247,7 @@ class ScanActivity : AppCompatActivity() {
 
     internal fun shoot() {
         val shot = capture ?: return
-        if (state.busy || !permitted()) return
+        if (state.busy || !hasWindowFocus() || !permitted()) return
         if (camera?.cameraInfo?.cameraState?.value?.type != CameraState.Type.OPEN) return
         val model = state
         val selected = mode
@@ -260,7 +260,7 @@ class ScanActivity : AppCompatActivity() {
         model.busy = true
         ui.shutter.isEnabled = false
         fun complete(ok: Boolean) {
-            if (!ok) file.delete()
+            if (!ok) { file.delete(); model.gate.retry() }
             model.busy = false
             model.result = ok
             model.notifyResult?.invoke()

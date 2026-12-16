@@ -50,7 +50,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         CropEditor(host, session, index, this, decoder).attach()
     }
 
-    fun thumbnail(page: Shot, target: ImageView) = decode(page, target, true)
+    fun thumbnail(page: Shot, target: ImageView) = decode(page, target, false)
 
     private fun decode(page: Shot, target: ImageView, small: Boolean) {
         val token = revision
@@ -58,7 +58,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             val path = page.file.absolutePath
             val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(path, opts)
-            val limit = if (small) 24 else 1600
+            val limit = if (small) 24 else 144
             while (maxOf(opts.outWidth, opts.outHeight) / opts.inSampleSize.coerceAtLeast(1) > limit)
                 opts.inSampleSize = opts.inSampleSize.coerceAtLeast(1) * 2
             opts.inJustDecodeBounds = false
@@ -175,7 +175,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
                 tap { host.review(pages.lastIndex) }
             }
             updateThumb = { current ->
-                thumbnail(current.last(),image)
+                decode(current.last(),image,true)
                 (thumb.getChildAt(1) as TextView).text = current.size.toString()
             }
             controls.addView(thumb, FrameLayout.LayoutParams(dp(54), dp(54), Gravity.END or Gravity.CENTER_VERTICAL).apply {
@@ -206,6 +206,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             }
             choose(selected)
             flashButton.tap {
+                if (!host.hasWindowFocus()) return@tap
                 val options = row()
                 val popup = PopupWindow(options, -2, -2, true)
                 popup.setBackgroundDrawable(GradientDrawable().apply {

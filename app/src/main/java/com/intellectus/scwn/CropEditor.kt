@@ -32,6 +32,7 @@ internal class CropEditor(
         val edit = history.edit
         if (!history.save()) notice(R.string.cam_save_error)
         val token = ++revision
+        photo.rotation = 0f
         undo.isEnabled = history.canUndo
         redo.isEnabled = history.canRedo
         listOf(undo,redo).forEach { it.alpha = if (it.isEnabled) 1f else .35f }
@@ -40,6 +41,7 @@ internal class CropEditor(
             photo.display(bitmap,edit,true)
             return
         }
+        photo.display(bitmap,edit,false)
         executor.execute {
             val output = runCatching {
                 val full = PageImage.read(page,4096) ?: bitmap
