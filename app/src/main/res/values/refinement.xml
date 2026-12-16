@@ -1,4 +1,7 @@
 <resources>
+    <item type="id" name="blank_page" />
+    <string name="sample_alert">Demonstração · Recibo.pdf disponível para revisão</string>
+    <string name="toggle_alert">Alternar exemplo</string>
     <string name="search_history">Pesquisas recentes</string>
     <string name="suggestions">Sugestões</string>
     <string name="erase_history">Limpar histórico</string>

@@ -150,7 +150,15 @@ internal class CreateContent(
                 }, gap = 20)
             }
             Creation.BLANK -> {
-                hero(R.string.blank_title, R.string.blank_note)
+                body.put(android.widget.FrameLayout(host).apply {
+                    val width = dp(105)
+                    addView(View(host).apply {
+                        id = R.id.blank_page
+                        setBackgroundColor(android.graphics.Color.WHITE)
+                        elevation = dp(2).toFloat()
+                    }, android.widget.FrameLayout.LayoutParams(width, width * 297 / 210, Gravity.CENTER))
+                }, gap = 12)
+                body.put(centered(str(R.string.blank_note)), gap = 8)
                 body.put(label(str(R.string.blank_name), 15, true), gap = 22)
                 val field = EditText(host).apply {
                     id = R.id.creation_name
@@ -164,6 +172,8 @@ internal class CreateContent(
                     put(field, 1f)
                     put(tool(R.drawable.ic_close, str(R.string.clear_home)) { field.text.clear() })
                 }, gap = 8)
+                field.keyboard(true)
+                if (flow.name == str(R.string.blank_default)) field.post { field.selectAll() }
                 button(R.string.create_title) {
                     val name = flow.name.trim()
                     if (name.isEmpty() || name.any { it == '/' || it == '\\' }) {
