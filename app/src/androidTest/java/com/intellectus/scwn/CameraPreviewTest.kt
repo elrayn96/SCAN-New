@@ -30,19 +30,28 @@ class CameraPreviewTest {
         assumeTrue(File(context.noBackupFilesDir, "manual-camera").listFiles()?.none { it.extension == "jpg" } != false)
         // Avoid triggering automatic captures or modifying an existing draft.
         assumeTrue(context.getSharedPreferences("camera", Context.MODE_PRIVATE).getInt("auto", -1) < 0)
-        repeat(2) {
+        repeat(2) { attempt ->
             ActivityScenario.launch(ScanActivity::class.java).use { scenario ->
                 val deadline = SystemClock.elapsedRealtime() + 12000
                 var streaming = false
+                var details = "No activity frame"
                 while (!streaming && SystemClock.elapsedRealtime() < deadline) {
                     scenario.onActivity { activity ->
                         val finder = preview(activity.findViewById(R.id.camera_root))
-                        streaming = finder?.previewStreamState?.value == PreviewView.StreamState.STREAMING &&
-                            activity.findViewById<View>(R.id.camera_shutter)?.isEnabled == true
+                        val stream = finder?.previewStreamState?.value
+                        val enabled = activity.findViewById<View>(R.id.camera_shutter)?.isEnabled
+                        streaming = stream == PreviewView.StreamState.STREAMING && enabled == true
+                        if (!streaming) {
+                            val root = activity.findViewById<ViewGroup>(R.id.camera_root)
+                            val message = (root.getChildAt(0) as? android.widget.TextView)?.text
+                            details = "open=${attempt + 1}, stream=$stream, shutter=$enabled, " +
+                                "size=${finder?.width}x${finder?.height}, attached=${finder?.isAttachedToWindow}, " +
+                                "lifecycle=${activity.lifecycle.currentState}, message=$message"
+                        }
                     }
                     if (!streaming) SystemClock.sleep(100)
                 }
-                assertTrue("Expected streaming preview and enabled shutter", streaming)
+                assertTrue("Expected streaming preview and enabled shutter. $details", streaming)
             }
         }
     }
