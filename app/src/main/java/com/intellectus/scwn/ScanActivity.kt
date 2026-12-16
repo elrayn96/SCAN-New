@@ -55,6 +55,7 @@ class ScanActivity : AppCompatActivity() {
     private var capture: ImageCapture? = null
     private var reviewing = -1
     private var generation = 0
+    private var exitDialog: AlertDialog? = null
     private var ready = false
     private var asking = false
     private var mode = 0
@@ -290,7 +291,7 @@ class ScanActivity : AppCompatActivity() {
 
     internal fun shoot() {
         val shot = capture ?: return
-        if (state.busy || !hasWindowFocus() || !permitted()) return
+        if (state.busy || exitDialog != null || isFinishing || !hasWindowFocus() || !permitted()) return
         if (camera?.cameraInfo?.cameraState?.value?.type != CameraState.Type.OPEN) return
         val model = state
         val selected = mode
@@ -341,31 +342,50 @@ class ScanActivity : AppCompatActivity() {
     }
 
     internal fun closeSession() {
-        if (state.busy) return
+        if (state.busy || exitDialog != null || isFinishing) return
         if (!ready || state.session.pages.isEmpty()) { finish(); return }
         with(ui) {
-            val panel = column().card(R.drawable.alert_panel).apply {
+            val panel = column().apply {
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(getColor(R.color.surface))
+                    cornerRadius = dp(22).toFloat()
+                }
                 setPadding(dp(20), dp(20), dp(20), dp(12))
                 put(label(str(R.string.cam_close), 18, true))
             }
-            val dialog = AlertDialog.Builder(this@ScanActivity).setView(panel).create()
+            val dialog = AlertDialog.Builder(this@ScanActivity)
+                .setView(ScrollView(this@ScanActivity).apply { addView(panel) }).create()
+            exitDialog = dialog
+            dialog.setOnDismissListener { exitDialog = null }
+            dialog.setCanceledOnTouchOutside(true)
             fun choice(iconId: Int, title: Int, tint: Int, action: () -> Unit) {
                 panel.put(row().apply {
                     put(icon(iconId, tint))
-                    put(label(str(title), 16, true, tint), 1f, 12)
-                }.tap { dialog.dismiss(); action() }, gap = 8)
+                    put(column().apply {
+                        put(label(str(title), 16, true, tint))
+                        if (title == R.string.cam_discard) {
+                            put(label(str(R.string.discard_note), 13, false, R.color.muted))
+                        }
+                    }, 1f, 12)
+                }.tap {
+                    if (dialog.isShowing && !isFinishing) action()
+                }, gap = 8)
             }
-            choice(R.drawable.panel_disk, R.string.save_draft, R.color.accent) {
-                prefs.edit().putInt("draftPage", if (reviewing >= 0) reviewing else state.session.pages.lastIndex).apply()
-                finish()
+            choice(R.drawable.edit_draft, R.string.save_draft, R.color.accent) {
+                val page = if (reviewing >= 0) reviewing else state.session.pages.lastIndex
+                if (state.session.saveDraft() && prefs.edit().putInt("draftPage",page).commit()) {
+                    dialog.dismiss()
+                    finish()
+                } else Toast.makeText(this@ScanActivity, R.string.draft_error, Toast.LENGTH_LONG).show()
             }
-            choice(R.drawable.ic_close, R.string.cam_discard, R.color.destructive_text) {
+            choice(R.drawable.edit_delete, R.string.cam_discard, R.color.destructive_text) {
                 if (state.session.discard()) {
                     prefs.edit().remove("draftPage").apply()
+                    dialog.dismiss()
                     finish()
-                } else Toast.makeText(this@ScanActivity, R.string.cam_save_error, Toast.LENGTH_LONG).show()
+                } else Toast.makeText(this@ScanActivity, R.string.discard_error, Toast.LENGTH_LONG).show()
             }
-            choice(R.drawable.home_back, R.string.cam_keep, R.color.ink) {}
+            choice(R.drawable.edit_close, R.string.cam_keep, R.color.ink) { dialog.cancel() }
             dialog.show()
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         }
