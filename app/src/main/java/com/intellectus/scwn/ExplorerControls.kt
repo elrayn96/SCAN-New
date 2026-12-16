@@ -81,9 +81,9 @@ internal fun HomeViews.storageCard(low: Boolean, toggle: () -> Unit) = column().
     val free = if (low) 2 else 76
     val other = 120 - free
     val segments = listOf(
-        Triple(8, R.color.accent, str(R.string.storage_documents)),
-        Triple(other, R.color.muted, str(R.string.storage_other, other)),
-        Triple(free, if (low) R.color.destructive_text else R.color.image_icon,
+        Triple(8, R.color.space_docs, str(R.string.storage_documents)),
+        Triple(other, R.color.space_other, str(R.string.storage_other, other)),
+        Triple(free, if (low) R.color.destructive_text else R.color.space_free,
             if (low) str(R.string.storage_warning) else str(R.string.storage_free, free))
     )
     put(row().apply {

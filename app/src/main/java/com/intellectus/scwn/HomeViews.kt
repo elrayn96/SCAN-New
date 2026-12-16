@@ -72,9 +72,7 @@ internal open class HomeViews(val context: Context) {
         minimumHeight = dp(48)
         minimumWidth = dp(48)
         isFocusable = true
-        val attrs = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
-        foreground = attrs.getDrawable(0)
-        attrs.recycle()
+        foreground = context.getDrawable(R.drawable.touch_feedback)
         setOnClickListener { action() }
     }
 
