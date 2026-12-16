@@ -9,6 +9,7 @@ import android.media.MediaActionSound
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.util.LayoutDirection
 import android.view.*
 import android.widget.*
 import androidx.activity.OnBackPressedCallback
@@ -186,7 +187,11 @@ class ScanActivity : AppCompatActivity() {
                     }
                     val viewport = preview.viewPort ?: ViewPort.Builder(
                         android.util.Rational(preview.width, preview.height), display.rotation
-                    ).setScaleType(ViewPort.FILL_CENTER).setLayoutDirection(preview.layoutDirection).build()
+                    ).setScaleType(ViewPort.FILL_CENTER)
+                        .setLayoutDirection(
+                            if (preview.layoutDirection == View.LAYOUT_DIRECTION_RTL) LayoutDirection.RTL
+                            else LayoutDirection.LTR
+                        ).build()
                     val group = UseCaseGroup.Builder().setViewPort(viewport)
                         .addUseCase(stream).addUseCase(shot).addUseCase(analysis).build()
                     val bound = try {
