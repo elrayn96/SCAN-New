@@ -240,6 +240,10 @@ Linux com OpenJDK 21. O Wrapper sem bit executável foi chamado por `sh gradlew`
 
 Sem SDK, adb, dispositivo, compilador Kotlin autónomo ou APK disponível para medição. Debug, Release e AndroidTest sem tamanho antes ou depois. Os 5,917, 4,739 e 0,590 MiB da fundação e os cerca de 8 MB indicados pelo titular são históricos. Manter os objectivos de 10 MB preferenciais e 20 MB máximos. A condição de integração foi posteriormente satisfeita pela autorização de encerramento acima.
 
+## Revisão 03-B do visor e recorte
+
+Ver [evidências e avaliação](docs/testing/PHASE-03B.md). Arestas solidárias, lupa, rotação, lote, saída e iconografia revistos. 15 verificações nativas aprovadas. Inventário de 75 testes JVM e 50 instrumentados, execução Gradle pendente. Câmara física e avaliação pessoal pendentes. Mantidos os estados D/I/T/V.
+
 ## Requisitos funcionais — matriz A.2
 
 Todos os estados D/I/T/V começam sem registo de validação neste checklist. Consultar as fichas originais para evidências e propostas.

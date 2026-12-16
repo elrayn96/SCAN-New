@@ -59,3 +59,49 @@ Após a alteração passaram 15 verificações C++ com UBSan, 117 XML e referên
 ### O que deves experimentar na aplicação
 
 Abre Scanear no Início e depois em Criar. Avalia o tempo até à imagem real e a fluidez ao enquadrar uma folha. Fotografa texto próximo das margens e compara o contorno com o recorte. Avalia se o botão central permanece no mesmo lugar ao abrir e fechar o painel.
+
+## Revisão do visor e do recorte em 16 de Dezembro de 2026
+
+Ponto de partida e7b3050 no PR #12. Continuamos na 03-B. Os 71 resultados JVM positivos do diagnóstico anterior incluem recoversOrderModeAndExifWithoutIndex, batchChoiceSurvivesRestartAndDeletion e editsAreIndependentAndRestorable. A revisão actual requer nova execução. A causa documentada do visor de altura zero já tinha sido tratada na branch.
+
+### Diagnóstico e decisões
+
+O recorte limitava as coordenadas de cada extremo separadamente. Agora a projecção usa a proporção da fotografia e um único factor limita o movimento conjunto. A validação rejeita inversão e área insuficiente. A transformação da imagem posiciona os oito controlos e a lupa. A inversa converte o toque. O histórico só recebe o gesto concluído. Os EXIF com reflexão usam a mesma descodificação nas miniaturas e no editor. A rectificação continua a partir do JPEG orientado, com os limites descritos acima.
+
+A escolha de lote podia mudar em memória mesmo com falha na escrita. Agora depende da substituição dos metadados. Guardar verifica páginas, ajustes, índice e página activa. Descartar continua a eliminar apenas a sessão privada, sem período de recuperação. Os ajustes provisórios devem ser confirmados com OK. Cancelar o diálogo preserva a edição. O modo de disparo continua independente do lote.
+
+O primeiro controlo de regressão passou nas 15 verificações C++ e na análise estática dos recursos. Sem execução Kotlin nesse ponto por bloqueio do wrapper. Não se observaram regressões bloqueantes nas verificações disponíveis.
+
+Comparei cartões com legenda permanente e uma faixa de vectores próprios de 24 dp com traço de 1,8 e alvos de 48 dp. Escolhi a faixa com descrição e ajuda por pressão longa para dar mais altura à fotografia. O ícone de rotação propõe mais 90 graus e o de ajustes começa no ângulo actual. Ambos usam a mesma régua, em vez de um diálogo sobre a imagem. Os botões de quartos de volta também permitem repor 0°. Em ecrãs baixos a faixa de páginas e as acções partilham a linha. Mantive o diálogo central para que a decisão sobre a sessão não pareça outra ferramenta de recorte.
+
+### Referências consultadas em 16 de Dezembro de 2026
+
+OneDrive e Lens orientaram a hierarquia da captura. Adobe e Drive motivaram separar a correcção manual da detecção. Genius Scan ajudou a comparar a revisão imediata com a continuidade em lote. CamScanner foi uma referência de enquadramento. Google Fotos serviu para contrastar rotação livre e quartos de volta. Consultei resumos públicos e as referências locais, sem reproduzir recursos das marcas. A página inicial de Material 3 exigiu JavaScript. Usei a documentação de diálogos Android como complemento. A documentação Android orientou o estudo da superfície de toque, da análise de fotogramas e do ciclo de vida. A integração actual usa Views e mantém a libertação de ImageProxy em finally.
+
+- Scan a whiteboard, document, business card, or photo in OneDrive for Android | Microsoft Support (https://support.microsoft.com/en-us/onedrive/scan-a-whiteboard-document-business-card-or-photo-in-onedrive-for-android)
+- Microsoft Lens para Android | Microsoft Learn (https://support.microsoft.com/pt-pt/lens/microsoft-lens-for-android)
+- Modify your scans — Adobe Scan for iOS (https://www.adobe.com/devnet-docs/adobescan/ios/en/modify.html)
+- Scan documents with Google Drive - Android phone & tablet - Google Drive Help (https://support.google.com/drive/answer/3145835?+co=GENIE.Platform%3DAndroid&co=GENIE.Platform%3DAndroid&hl=en)
+- CamScanner Developers | Power your app with intelligent document scanning. (https://dev.camscanner.com/?language=en-us)
+- Quick edit actions | Genius Scan (https://help.geniusscan.com/getting-started/quick-start-guide/quick-edit-actions)
+- Edit your photos - Android phone & tablet - Google Photos Help (https://support.google.com/photos/answer/6128850?co=GENIE.Platform%3DAndroid&hl=en-en)
+- Dialog  |  Jetpack Compose  |  Android Developers (https://developer.android.com/develop/ui/compose/components/dialog?hl=en)
+- Material Design (https://m3.material.io/)
+- Material Symbols and Icons - Google Fonts (https://fonts.google.com/icons)
+- Make apps more accessible  |  App quality  |  Android Developers (https://developer.android.com/guide/topics/ui/accessibility/apps)
+- CameraX overview  |  Android media  |  Android Developers (https://developer.android.com/media/camera/camerax)
+- Drag and scale  |  Views  |  Android Developers (https://developer.android.com/develop/ui/views/touch-and-input/gestures/scale)
+- Image analysis  |  Android media  |  Android Developers (https://developer.android.com/media/camera/camerax/analyze)
+- Lifecycle in Jetpack Compose  |  App architecture  |  Android Developers (https://developer.android.com/topic/libraries/architecture/lifecycle)
+
+### Evidência e limites
+
+15 verificações nativas com C++17 e UBSan aprovadas, 122 XML e referências conferidos, 449 IDs preservados. Inventário de 75 testes JVM e 50 instrumentados. Os quatro novos JVM cobrem aresta inclinada, espelho, recuperação de lote e rascunho e falha de escrita. Dois novos instrumentados exercitam gestos transformados, cancelamento e rectificação sintética. O wrapper tentou obter Gradle 9.3.1 antes de iniciar as tarefas offline e recebeu Network is unreachable. Sem SDK, ADB ou A06 ligado. Nenhuma prova de compilação, Lint, testes Android/JVM, desempenho, APK, fotografia real ou aprovação visual nesta revisão.
+
+### O que deves experimentar na aplicação
+
+1. Em Início ou Criar, toca em Scanear. Enquadra uma folha e compara o acesso ao flash, aos modos e ao disparador. Avalia a rapidez e o espaço útil.
+2. Fotografa texto inclinado perto das margens. Arrasta um círculo e depois uma cápsula. Compara a cruz da lupa e a inclinação da aresta com as letras em Rever e editar.
+3. Usa a folha com + e fotografa outra página. Avalia o convite Digitalizar todas, o contador no visor e o regresso pela miniatura. Percorre várias páginas e observa a selecção. Numa nova sessão podes dispensar o convite pelo X.
+4. Usa os ajustes para uma inclinação pequena. Compara com Rodar, repõe 0° e confirma. Experimenta o espelho nos dois eixos e as setas curvas. Indica os símbolos que precisaram de explicação.
+5. Toca no X, avalia a clareza das consequências e cancela. Guarda uma sessão de teste e volta a Scanear. Reserva Descartar para páginas sem valor.

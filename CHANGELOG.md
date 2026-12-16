@@ -9,6 +9,12 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+### 03-B — Refinamento do visor e recorte
+
+- Revistos disparador, flash, miniaturas, vectores de edição e diálogo de saída.
+- Corrigidos deslocamento de arestas inclinadas, correspondência dos gestos com a imagem rodada, orientações EXIF reflectidas e confirmação de gravação de lote e rascunho.
+- Adicionados painel de rotação provisória, espelho vertical e testes de regressão. Compilação e avaliação no A06 pendentes. Sem exportação nesta revisão.
+
 ### Correcções da 03-B em avaliação
 - A barra da câmara reserva espaço horizontal sem ocupar a altura do visor. Mantidos os controlos, a análise e o recorte. O botão Criar roda apenas o símbolo. Reforçada a sincronização de testes dos diálogos e adicionada uma regressão de medição do visor.
 - Espresso verifica o conteúdo actual de Ficheiros e aguarda a abertura do painel Criar. O teste do visor identifica a tentativa, o estado da transmissão e o disparador em caso de falha.
