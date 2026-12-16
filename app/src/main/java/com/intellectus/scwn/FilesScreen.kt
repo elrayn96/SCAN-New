@@ -344,7 +344,7 @@ internal class FilesScreen(
             option(dialog, R.string.files_copy, R.drawable.files_copy) { destination(keys, true) }
             option(dialog, R.string.files_move, R.drawable.files_move) { destination(keys, false) }
             option(dialog, R.string.files_rename, R.drawable.files_edit) {
-                prompt(R.string.files_rename, entry.name, R.string.files_rename) { value ->
+                prompt(R.string.files_rename, entry.name, R.string.files_rename, suffixOf(entry.name, entry.folder)) { value ->
                     model.edit(entry.parent, entry.id, value).also { if (it) render() }
                 }
             }
@@ -375,18 +375,22 @@ internal class FilesScreen(
         }
     }
 
-    private fun prompt(title: Int, initial: String, positive: Int, accept: (String) -> Boolean) {
+    private fun prompt(title: Int, initial: String, positive: Int, suffix: String = "", accept: (String) -> Boolean) {
         val field = EditText(host).apply {
             hint = str(if (title == R.string.files_search) title else R.string.files_name)
             setSingleLine()
-            setText(initial)
+            setText(initial.removeSuffix(suffix))
             selectAll()
         }
         val dialog = AlertDialog.Builder(host).setTitle(title)
-            .setView(column().apply { setPadding(dp(16)); put(field) })
+            .setView(row().apply { setPadding(dp(16)); put(field, 1f); if (suffix.isNotEmpty()) put(label(suffix)) })
             .setNegativeButton(R.string.files_cancel, null).setPositiveButton(positive, null).show()
+        field.requestFocus()
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        field.keyboard(true)
+        field.post { field.selectAll() }
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-            if (accept(field.text.toString())) dialog.dismiss()
+            if (accept(fixedName(field.text.toString(), suffix))) dialog.dismiss()
             else field.error = str(R.string.files_invalid)
         }
     }

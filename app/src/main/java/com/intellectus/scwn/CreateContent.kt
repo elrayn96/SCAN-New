@@ -170,12 +170,15 @@ internal class CreateContent(
                 }
                 body.put(row().card().apply {
                     put(field, 1f)
+                    put(label(str(R.string.pdf_suffix)))
                     put(tool(R.drawable.ic_close, str(R.string.clear_home)) { field.text.clear() })
                 }, gap = 8)
+                host.window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE or android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                field.requestFocus()
                 field.keyboard(true)
                 if (flow.name == str(R.string.blank_default)) field.post { field.selectAll() }
                 button(R.string.create_title) {
-                    val name = flow.name.trim()
+                    val name = fixedName(flow.name, str(R.string.pdf_suffix))
                     if (name.isEmpty() || name.any { it == '/' || it == '\\' }) {
                         field.error = str(R.string.blank_invalid)
                     } else notice(str(R.string.demo_blank, name))
