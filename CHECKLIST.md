@@ -158,12 +158,18 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 - [ ] Galaxy A06 em modo avião — comparar lista, grelha, pesquisa com e sem resultados, filtros, calendário, estado vazio, menu, renomeação e tema escuro com 01, 02 e 06. Conferir pesquisa de “recibo”, 2 resultados, Hoje sem resultados, intervalo invertido, cancelamento e reposição. Rodar com pesquisa e pré-visualização abertas. Verificar fonte ampliada, teclado, gestos, três botões e TalkBack.
 - [ ] Obter validação visual explícita do titular. Funcionalidades reais e respectivos estados de implementação, teste e validação continuam pendentes.
 
+### Fase 03-A — 16 de Dezembro de 2026
+
+- [x] Implementação de captura manual, revisão, sessão privada e correcções de UX da 02-J. [Pormenores e avaliação](docs/testing/PHASE-03A.md).
+- [x] Conferência estática de recursos e integridade da matriz.
+- [ ] Compilação, Lint, 62 testes JVM e 44 instrumentados inventariados, avaliação de desempenho e aprovação do titular. Sem promoção automática de D/I/T/V.
+
 ### Fase 02-J — 16 de Dezembro de 2026
 
 - [x] Interface demonstrativa, pesquisa local, cartões comuns e painel ancorado. [Âmbito, evidências e avaliação](docs/testing/PHASE-02J.md).
 - [x] Verificação estática de XML, referências e preservação da matriz.
 - [ ] Compilar, executar Lint, 56 testes JVM e 42 instrumentados inventariados. Wrapper sem distribuição em cache e Galaxy A06 inacessível.
-- [ ] Avaliação pelo titular e integração. Estados D/I/T/V funcionais preservados.
+- [x] Integração autorizada no PR #10 com pendências de interface transferidas para 03-A. Estados D/I/T/V funcionais preservados.
 
 ### Fase 02-I — 15 de Dezembro de 2026
 

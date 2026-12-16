@@ -112,6 +112,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     internal fun openCreation(action: Creation) {
+        if (action == Creation.SCAN) {
+            startActivity(android.content.Intent(this, ScanActivity::class.java))
+            return
+        }
         val examples = if (action == Creation.JOIN) filesModel.pdfExamples() else emptyList()
         val documentIds = examples.filter { filesModel.inDocuments(it.id) }.map { it.id }.toIntArray()
         startActivity(CreateActivity.intent(this, action, examples, documentIds))

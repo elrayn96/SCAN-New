@@ -56,6 +56,9 @@ kotlin {
 }
 
 dependencies {
+    listOf("core", "camera2", "lifecycle", "view").forEach { component ->
+        implementation("androidx.camera:camera-$component:1.4.2")
+    }
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)

@@ -18,7 +18,13 @@ internal fun BottomSheetDialog.configurePanel() {
 }
 
 internal fun HomeViews.showPanel(dialog: BottomSheetDialog, panel: LinearLayout) {
-    dialog.setContentView(column().apply {
+    dialog.setContentView(DragSurface(context).apply {
+        orientation = LinearLayout.VERTICAL
+        isClickable = true
+        movePanel = { translationY = it }
+        settle = { dismiss ->
+            if (dismiss) dialog.dismiss() else animate().translationY(0f).setDuration(150).start()
+        }
         setBackgroundResource(R.drawable.create_panel)
         put(BottomSheetDragHandleView(dialog.context))
         addView(ScrollView(context).apply { isNestedScrollingEnabled = true; addView(panel) },

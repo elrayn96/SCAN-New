@@ -12,7 +12,7 @@ import androidx.core.view.isVisible
 /** The host ends at the top of the dock, including when system insets change. */
 internal class CreateSheet(private val host: MainActivity) {
     private val layer = host.findViewById<FrameLayout>(R.id.creation_layer)
-    private val panel = host.layoutInflater.inflate(R.layout.create_sheet, layer, false)
+    private val panel = host.layoutInflater.inflate(R.layout.create_sheet, layer, false) as DragSurface
     private val button = host.findViewById<View>(R.id.create)
     private val dock = host.findViewById<LinearLayout>(R.id.dock)
     private val page = host.findViewById<View>(R.id.page)
@@ -35,26 +35,11 @@ internal class CreateSheet(private val host: MainActivity) {
         }
         val handle = panel.findViewById<View>(R.id.create_handle)
         handle.setOnClickListener { show(false) }
-        var start = 0f
-        var initial = 0f
-        handle.setOnTouchListener { v, event ->
-            val distance = event.rawY - start
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    motion?.cancel()
-                    start = event.rawY
-                    initial = progress
-                }
-                MotionEvent.ACTION_MOVE -> draw((initial - distance / panel.height.coerceAtLeast(1)).coerceIn(0f, 1f))
-                MotionEvent.ACTION_CANCEL -> show(true)
-                MotionEvent.ACTION_UP -> {
-                    if (kotlin.math.abs(distance) < android.view.ViewConfiguration.get(host).scaledTouchSlop)
-                        v.performClick()
-                    else show(distance < minOf(panel.height * 0.30f, v.height * 0.55f))
-                }
-            }
-            true
+        panel.movePanel = { distance ->
+            motion?.cancel()
+            draw((1f - distance / panel.height.coerceAtLeast(1)).coerceIn(0f, 1f))
         }
+        panel.settle = { dismiss -> show(!dismiss) }
     }
 
     private fun draw(value: Float) {

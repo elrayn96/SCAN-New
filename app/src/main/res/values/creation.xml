@@ -1,4 +1,5 @@
 <resources>
+    <string name="pdf_suffix">.pdf</string>
     <string name="create_title">Criar documento</string>
     <string name="create_scan_hint">Abrir a câmara</string>
     <string name="create_images_hint">Converter imagens em PDF</string>

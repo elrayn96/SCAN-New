@@ -9,7 +9,13 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
-### Fase 02-J — Em avaliação
+### Fase 03-A — Em avaliação
+
+- Scanear passa a abrir a câmara traseira. Capturas manuais privadas, revisão e recuperação da sessão. Sem processamento ou exportação real.
+- Corrigidos arranque, contraste de painéis e armazenamento, gestos, notificações demonstrativas e edição do nome com extensão fixa.
+- [Âmbito, limitações de compilação e guia de experiência](docs/testing/PHASE-03A.md).
+
+### Fase 02-J — Integrada pelo PR #10 com pendências
 
 - Ajustados arranque, translucidez, contraste do armazenamento, toque, importação e retorno.
 - Cartões e modos comuns ao Início e Ficheiros. Pesquisa fixa com sugestões e histórico local também nas Definições.
