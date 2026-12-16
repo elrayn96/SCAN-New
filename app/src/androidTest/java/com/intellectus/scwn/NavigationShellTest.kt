@@ -102,8 +102,8 @@ class NavigationShellTest {
                 onView(withId(id)).perform(click())
                 onView(withId(R.id.create)).perform(click())
                 onView(withText(R.string.create_hint)).check(matches(isDisplayed()))
-                onView(withId(R.id.close_create)).perform(click())
-                onView(withId(R.id.close_create)).check(doesNotExist())
+                onView(withId(R.id.create)).perform(click())
+                onView(withId(R.id.create)).check(matches(androidx.test.espresso.matcher.ViewMatchers.withContentDescription(R.string.create)))
                 checkTab(id)
             }
         }
@@ -114,15 +114,14 @@ class NavigationShellTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             onView(withId(R.id.tab_activity)).perform(click())
             onView(withId(R.id.create)).perform(click())
-            onView(withId(R.id.close_create)).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withId(R.id.create_handle)).check(matches(isDisplayed()))
             scenario.recreate()
-            // The restored sheet owns focus while the activity window is behind it.
-            onView(withId(R.id.close_create)).inRoot(isDialog()).check(matches(isDisplayed()))
-            onView(withId(R.id.close_create)).inRoot(isDialog())
+            onView(withId(R.id.create_handle)).check(matches(isDisplayed()))
+            onView(withId(R.id.create))
                 .perform(pressKey(KeyEvent.KEYCODE_BACK))
             onView(withId(R.id.tab_activity)).inRoot(not(isDialog()))
                 .check(matches(isSelected()))
-            onView(withId(R.id.close_create)).check(doesNotExist())
+            onView(withId(R.id.create)).check(matches(androidx.test.espresso.matcher.ViewMatchers.withContentDescription(R.string.create)))
             checkTab(R.id.tab_activity)
             scenario.recreate()
             checkTab(R.id.tab_activity)

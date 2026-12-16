@@ -31,16 +31,17 @@ class HomeScreenTest {
 
     @Test fun gridSurvivesRecreationAndSeeAllOpensFiles() {
         launchHome().use { scenario ->
-            onView(withId(R.id.home_grid_toggle)).perform(scrollTo(), click())
+            onView(withId(R.id.home_mode)).perform(scrollTo(), click())
+            onView(withText(R.string.grid_mode)).inRoot(androidx.test.espresso.matcher.RootMatchers.isPlatformPopup()).perform(click())
             scenario.recreate()
-            onView(withId(R.id.home_grid_toggle)).check(matches(isSelected()))
+            onView(withId(R.id.home_mode)).check { view, _ -> org.junit.Assert.assertEquals(1, view.tag) }
             onView(withText(R.string.see_all)).perform(scrollTo(), click())
             onView(withId(R.id.tab_files)).check(matches(isSelected()))
             onView(withId(R.id.files_title)).check(matches(withText(R.string.recents)))
             pressBack()
-            onView(withId(R.id.files_title)).check(matches(withText(R.string.demo)))
+            onView(withId(R.id.files_title)).check(matches(withText("")))
             pressBack()
-            onView(withId(R.id.home_grid_toggle)).check(matches(isSelected()))
+            onView(withId(R.id.home_mode)).check { view, _ -> org.junit.Assert.assertEquals(1, view.tag) }
         }
     }
 
@@ -77,14 +78,16 @@ class HomeScreenTest {
             onView(withId(R.id.open_search)).perform(click())
             val input = onView(withId(R.id.search_input))
             input.perform(replaceText("recibo"), closeSoftKeyboard())
-            onView(withId(R.id.home_grid_toggle)).perform(scrollTo(), click())
+            onView(withId(R.id.home_mode)).perform(scrollTo(), click())
+            onView(withText(R.string.grid_mode)).inRoot(androidx.test.espresso.matcher.RootMatchers.isPlatformPopup()).perform(click())
             onView(withText("Recibo.pdf")).perform(scrollTo(), click())
             scenario.recreate()
             onView(withText(R.string.home_preview)).perform(scrollTo()).check(matches(isDisplayed()))
             pressBack()
             input.check(matches(withText("recibo")))
-            onView(withId(R.id.home_grid_toggle)).check(matches(isSelected()))
-            onView(withId(R.id.home_list_toggle)).perform(scrollTo(), click())
+            onView(withId(R.id.home_mode)).check { view, _ -> org.junit.Assert.assertEquals(1, view.tag) }
+            onView(withId(R.id.home_mode)).perform(scrollTo(), click())
+            onView(withText(R.string.list_mode)).inRoot(androidx.test.espresso.matcher.RootMatchers.isPlatformPopup()).perform(click())
             onView(withContentDescription(R.string.clear_home)).perform(scrollTo(), click())
             input.check(matches(withText("")))
         }
@@ -94,6 +97,10 @@ class HomeScreenTest {
         launchHome().use {
             onView(allOf(withContentDescription(R.string.notifications),
                 isDescendantOfA(withId(R.id.home_scroll)))).perform(click())
+            onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
+            onView(withText(R.string.toggle_alert)).perform(click())
+            onView(withText(R.string.sample_alert)).check(matches(isDisplayed()))
+            onView(withText(R.string.toggle_alert)).perform(click())
             onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
             pressBack()
             onView(withId(R.id.title_text)).check(matches(isDisplayed()))

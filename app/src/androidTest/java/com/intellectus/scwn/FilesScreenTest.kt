@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 class FilesScreenTest {
     private fun launchFiles() = ActivityScenario.launch(MainActivity::class.java).also {
         onView(withId(R.id.tab_files)).perform(click())
-        onView(withId(R.id.files_title)).check(matches(withText(R.string.demo)))
+        onView(withId(R.id.files_title)).check(matches(withText("")))
     }
 
     @Test fun hierarchyAndAncestorNavigation() {
@@ -37,7 +37,7 @@ class FilesScreenTest {
             onView(allOf(withText("Documentos"), isDescendantOfA(withId(R.id.files_page)))).perform(click())
             onView(withId(R.id.files_title)).check(matches(withText("Documentos")))
             pressBack()
-            onView(withId(R.id.files_title)).check(matches(withText(R.string.demo)))
+            onView(withId(R.id.files_title)).check(matches(withText("")))
         }
     }
 
