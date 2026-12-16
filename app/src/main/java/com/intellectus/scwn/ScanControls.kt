@@ -166,6 +166,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         val control = camera.cameraControl
         shutter.isEnabled = true
         if (info.hasFlashUnit()) {
+            flashButton.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.cam_flash, 0, 0, 0)
             val names = resources.getStringArray(R.array.cam_flash)
             fun choose(i: Int) { flashButton.text = names[i]; change(i) }
             choose(initial.coerceIn(names.indices))

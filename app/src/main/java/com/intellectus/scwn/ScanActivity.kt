@@ -56,7 +56,7 @@ class ScanActivity : AppCompatActivity() {
     private var mode = 0
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         asking = false
-        if (hasWindowFocus() || lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) render()
+        if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) render()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,7 +75,8 @@ class ScanActivity : AppCompatActivity() {
                 if (reviewing >= 0) review(-1) else closeSession()
             }
         })
-        if (savedInstanceState == null && !permitted()) {
+        if (savedInstanceState == null && !permitted() && !getSharedPreferences("camera", MODE_PRIVATE).getBoolean("asked", false)) {
+            prefs.edit().putBoolean("asked", true).apply()
             asking = true
             permission.launch(Manifest.permission.CAMERA)
         }
@@ -99,6 +100,7 @@ class ScanActivity : AppCompatActivity() {
 
     private fun releaseCamera() {
         generation++
+        camera?.cameraInfo?.cameraState?.removeObservers(this)
         camera?.cameraControl?.enableTorch(false)
         provider?.unbindAll()
         camera = null
@@ -141,13 +143,21 @@ class ScanActivity : AppCompatActivity() {
             ui.error(getString(R.string.cam_permission), R.string.cam_settings) {
                 startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
             }
+            if (shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) {
+                ui.root.addView(ui.caption(getString(R.string.cam_retry)).apply {
+                    setOnClickListener { asking = true; permission.launch(Manifest.permission.CAMERA) }
+                })
+            }
             return
         }
         val token = generation
         val preview = PreviewView(this).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE }
         ui.viewfinder(preview, pages, mode, prefs.getBoolean("sound", true),
             { mode = it }, { prefs.edit().putBoolean("sound", it).apply() })
-        val future = ProcessCameraProvider.getInstance(this)
+        val future = try { ProcessCameraProvider.getInstance(this) } catch (e: RuntimeException) {
+            unavailable(e)
+            return
+        }
         future.addListener({
             if (token == generation) try {
                 val owner = future.get()
@@ -157,6 +167,12 @@ class ScanActivity : AppCompatActivity() {
                 val bound = owner.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, stream, shot)
                 camera = bound
                 capture = shot
+                bound.cameraInfo.cameraState.observe(this) { status ->
+                    if (token == generation && status.error != null) {
+                        unavailable(status.error?.cause ?: IllegalStateException(status.error?.code.toString()))
+                    }
+                }
+                if (token != generation) return@addListener
                 ui.connect(preview, bound, prefs.getInt("flash", 0)) { flash ->
                     prefs.edit().putInt("flash", flash).apply()
                     bound.cameraControl.enableTorch(flash == 3)
@@ -195,6 +211,7 @@ class ScanActivity : AppCompatActivity() {
     internal fun shoot() {
         val shot = capture ?: return
         if (state.busy || !permitted()) return
+        if (camera?.cameraInfo?.cameraState?.value?.type != CameraState.Type.OPEN) return
         val model = state
         val selected = mode
         val file = try { model.session.reserve() } catch (_: java.io.IOException) {
