@@ -137,6 +137,7 @@ internal class HomeScreen(
     }
 
     private fun home(items: List<Sample>) {
+        if (screen != Screen.SEARCH) {
         body.put(row().apply {
             put(android.widget.ImageView(context).apply {
                 setImageResource(R.mipmap.ic_launcher)
@@ -161,6 +162,7 @@ internal class HomeScreen(
             }
             put(bell)
         })
+        }
         if (screen == Screen.SEARCH) {
             search.search(body, items, ::filters, ::goBack) { parent, matches ->
                 parent.put(row().apply {

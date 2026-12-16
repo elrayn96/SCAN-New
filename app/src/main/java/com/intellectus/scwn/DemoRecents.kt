@@ -32,7 +32,7 @@ internal data class RecentFilter(
         if (!valid) return emptyList()
         val filtered = items.filter {
             val date = today.minusDays(it.daysAgo)
-            it.name.contains(query.trim(), ignoreCase = true) &&
+            it.name.searchKey().contains(query.searchKey()) &&
                 (types.isEmpty() || it.kind in types) &&
                 when (period) {
                     1 -> date == today

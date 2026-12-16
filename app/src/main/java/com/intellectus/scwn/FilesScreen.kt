@@ -22,6 +22,7 @@ internal class FilesScreen(
     private val model: DemoFiles,
     private val onSelection: (Boolean) -> Unit
 ) : HomeViews(host) {
+    private var previousScroll = 0
     private val body = column().apply {
         setPadding(dp(16))
         clipToPadding = false
@@ -48,9 +49,11 @@ internal class FilesScreen(
     fun recent() { model.navigate(0, true); render(true) }
     fun back(): Boolean {
         val wasSelecting = selecting
+        val exitingSearch = model.searching && !wasSelecting
         if (model.searching) page.keyboard(false)
         if (!model.back()) return false
         render(!wasSelecting)
+        if (exitingSearch) page.post { page.scrollTo(0, previousScroll) }
         return true
     }
 
@@ -100,6 +103,7 @@ internal class FilesScreen(
         }
         if (model.searching && !selecting) {
             searchBar(body, R.id.files_query, R.string.files_search, model.query,
+                model.visible().map { it.name },
                 { back() }, { model.query = it; update() })
         } else {
             body.put(row().apply {
@@ -118,6 +122,7 @@ internal class FilesScreen(
                 }, 1f)
                 if (!selecting) {
                     put(tool(R.drawable.home_search, str(R.string.files_search)) {
+                        previousScroll = page.scrollY
                         model.searching = true
                         render(true)
                         body.findViewById<View>(R.id.files_query).keyboard(true)

@@ -75,7 +75,7 @@ internal class HomeSearch(context: Context, state: Bundle?) : HomeViews(context)
             showResults(results, matches)
             if (matches.isEmpty()) results.put(label(str(R.string.no_matches)), gap = 16)
         }
-        searchBar(body, R.id.search_input, R.string.search_docs, query, cancel, {
+        searchBar(body, R.id.search_input, R.string.search_docs, query, items.map { it.name }, cancel, {
             query = it
             refresh()
         }) { beginFilters(); openFilters() }

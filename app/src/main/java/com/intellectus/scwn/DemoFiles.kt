@@ -103,7 +103,7 @@ internal class DemoFiles : Serializable {
         val items = nodes.values.filter { e ->
             (e.parent == folder || (recursive && (folder == 0 || path(e.parent).any { it.id == folder }))) &&
                 (!recent || (!e.folder && e.id !in hiddenRecents)) && (!favouritesOnly || e.favourite) &&
-                (type == 0 || e.kind?.ordinal == type - 1) && e.name.contains(query, true)
+                (type == 0 || e.kind?.ordinal == type - 1) && e.name.searchKey().contains(query.searchKey())
         }
         val byName = compareBy<DemoEntry> { it.name.lowercase() }
         val order = when (if (recent && sort == -1) 2 else sort) {

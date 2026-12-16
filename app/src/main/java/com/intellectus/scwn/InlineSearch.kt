@@ -16,7 +16,7 @@ internal fun View.keyboard(show: Boolean) {
 }
 
 internal fun HomeViews.searchBar(
-    parent: LinearLayout, fieldId: Int, prompt: Int, initial: String,
+    parent: LinearLayout, fieldId: Int, prompt: Int, initial: String, candidates: List<String>,
     cancel: () -> Unit, changed: (String) -> Unit, filters: (() -> Unit)? = null
 ): EditText {
     val field = EditText(context).apply {
@@ -32,20 +32,80 @@ internal fun HomeViews.searchBar(
         minimumHeight = dp(48)
         setText(initial)
         setSelection(text.length)
-        doAfterTextChanged { changed(it.toString()) }
     }
-    parent.put(row().card(R.drawable.bg_dock).apply {
-        val bar = this
-        field.setOnFocusChangeListener { _, active ->
-            bar.setBackgroundResource(if (active) R.drawable.bg_badge else R.drawable.bg_dock)
-        }
-        put(tool(R.drawable.home_back, str(R.string.back_home)) {
-            field.keyboard(false)
-            cancel()
+    val prefs = context.getSharedPreferences("local_search", Context.MODE_PRIVATE)
+    val key = resources.getResourceEntryName(fieldId)
+    fun history() = prefs.getString(key, null)?.lines().orEmpty().filter(String::isNotBlank)
+    fun save(values: List<String>) = prefs.edit().putString(key, values.joinToString("\n")).apply()
+    val hints = column()
+    fun submit(value: String) {
+        save(submitted(history(), value))
+        field.setText(value)
+        field.setSelection(field.length())
+        field.keyboard(false)
+    }
+    fun suggest(value: String) {
+        hints.removeAllViews()
+        val term = value.searchKey()
+        val recent = term.isEmpty()
+        val options = if (recent) history() else candidates.flatMap {
+            it.substringBeforeLast('.').split(' ', '_', '-')
+        }.filter { it.searchKey().startsWith(term) && it.searchKey() != term }
+            .distinctBy { it.searchKey() }.take(3)
+        if (options.isEmpty()) return
+        hints.put(row().apply {
+            put(label(str(if (recent) R.string.search_history else R.string.suggestions), 13, true), 1f)
+            if (recent) put(link(R.string.erase_history) { save(emptyList()); suggest("") })
         })
-        put(field, 1f)
-        put(tool(R.drawable.ic_close, str(R.string.clear_home)) { field.text.clear() })
-        if (filters != null) put(tool(R.drawable.home_filters, str(R.string.filters), action = filters))
-    }, gap = 12)
+        options.forEach { option ->
+            hints.put(row().apply {
+                put(label(option).tap { submit(option) }, 1f)
+                if (recent) put(tool(R.drawable.ic_close, str(R.string.erase_term, option)) {
+                    save(history() - option)
+                    suggest("")
+                })
+            })
+        }
+    }
+    field.setOnEditorActionListener { _, action, _ ->
+        if (action != EditorInfo.IME_ACTION_SEARCH) false else {
+            submit(field.text.toString().trim())
+            true
+        }
+    }
+    field.doAfterTextChanged { suggest(it.toString()); changed(it.toString()) }
+    val bar = column().apply {
+        translationZ = dp(5).toFloat()
+        put(row().apply {
+            put(tool(R.drawable.home_back, str(R.string.back_home)) { field.keyboard(false); cancel() })
+            put(field, 1f)
+            put(tool(R.drawable.ic_close, str(R.string.clear_home)) { field.text.clear() })
+            if (filters != null) put(tool(R.drawable.home_filters, str(R.string.filters), action = filters))
+        })
+        put(View(context).apply { minimumHeight = dp(2); setBackgroundResource(R.color.accent) })
+    }
+    suggest(initial)
+    bar.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+        private var scroll: android.widget.ScrollView? = null
+        override fun onViewAttachedToWindow(v: View) {
+            val page = parent.parent as? android.widget.ScrollView ?: return
+            scroll = page
+            fun pin(y: Int) {
+                bar.translationY = y.toFloat()
+                bar.setBackgroundResource(if (y > 0) R.color.canvas_base else android.R.color.transparent)
+            }
+            pin(page.scrollY)
+            page.setOnScrollChangeListener { _, _, y, _, _ -> pin(y) }
+            if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                field.translationX = dp(20).toFloat()
+                field.animate().translationX(0f).setDuration(160).start()
+            }
+        }
+        override fun onViewDetachedFromWindow(v: View) {
+            scroll?.setOnScrollChangeListener(null)
+        }
+    })
+    parent.put(bar)
+    parent.put(hints)
     return field
 }
