@@ -38,6 +38,7 @@ internal fun HomeViews.searchBar(
     fun history() = prefs.getString(key, null)?.lines().orEmpty().filter(String::isNotBlank)
     fun save(values: List<String>) = prefs.edit().putString(key, values.joinToString("\n")).apply()
     val hints = column()
+    val scrollPage = parent.parent as? android.widget.ScrollView
     fun submit(value: String) {
         save(submitted(history(), value))
         field.setText(value)
@@ -73,7 +74,7 @@ internal fun HomeViews.searchBar(
             true
         }
     }
-    field.doAfterTextChanged { suggest(it.toString()); changed(it.toString()) }
+    field.doAfterTextChanged { scrollPage?.scrollTo(0, 0); suggest(it.toString()); changed(it.toString()) }
     val bar = column().apply {
         translationZ = dp(5).toFloat()
         put(row().apply {
@@ -88,7 +89,7 @@ internal fun HomeViews.searchBar(
     bar.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
         private var scroll: android.widget.ScrollView? = null
         override fun onViewAttachedToWindow(v: View) {
-            val page = parent.parent as? android.widget.ScrollView ?: return
+            val page = scrollPage ?: return
             scroll = page
             fun pin(y: Int) {
                 bar.translationY = y.toFloat()

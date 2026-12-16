@@ -26,7 +26,6 @@ internal class CreateSheet(private val host: MainActivity) {
 
     init {
         host.onBackPressedDispatcher.addCallback(host, back)
-        layer.addView(panel)
         layer.setOnClickListener { show(false) }
         panel.isClickable = true
         panel.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> draw(progress) }
@@ -63,7 +62,10 @@ internal class CreateSheet(private val host: MainActivity) {
         panel.translationY = panel.height * (1f - value)
         button.rotation = 135f * value
         layer.setBackgroundColor(android.graphics.Color.argb((80 * value).toInt(), 0, 0, 0))
-        if (!open && value == 0f) layer.isVisible = false
+        if (!open && value == 0f) {
+            layer.isVisible = false
+            layer.removeView(panel)
+        }
     }
 
     fun show(visible: Boolean) {
@@ -79,6 +81,7 @@ internal class CreateSheet(private val host: MainActivity) {
         for (i in 0 until dock.childCount) dock.getChildAt(i).isEnabled = !visible
         dock.setOnClickListener(if (visible) View.OnClickListener { show(false) } else null)
         dock.isClickable = visible
+        if (panel.parent == null) layer.addView(panel)
         layer.isVisible = true
         if (visible) panel.findViewById<View>(R.id.create_handle).requestFocus()
         else button.requestFocus()

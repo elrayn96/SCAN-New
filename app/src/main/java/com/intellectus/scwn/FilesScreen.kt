@@ -184,6 +184,7 @@ internal class FilesScreen(
     fun modeButton(current: Int, buttonId: Int, choose: (Int) -> Unit): View {
         val icon = listOf(R.drawable.home_list, R.drawable.home_grid, R.drawable.home_doc)[current]
         val button = tool(icon, str(R.string.files_view)) {}
+        button.tag = current
         button.id = buttonId
         androidx.core.view.ViewCompat.setStateDescription(button, views[current])
         button.setOnClickListener {
