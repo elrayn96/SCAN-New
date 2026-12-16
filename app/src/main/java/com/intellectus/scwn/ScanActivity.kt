@@ -21,7 +21,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
-import androidx.core.view.doOnLayout
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -129,8 +129,8 @@ class ScanActivity : AppCompatActivity() {
         try {
             state.load(File(noBackupFilesDir, "manual-camera"))
             ready = true
-        } catch (_: java.io.IOException) {
-            ui.error(getString(R.string.cam_save_error), R.string.cam_retry, ::render)
+        } catch (error: java.io.IOException) {
+            unavailable(error, R.string.cam_session_error)
             return
         }
         val pages = state.session.pages
@@ -162,25 +162,40 @@ class ScanActivity : AppCompatActivity() {
             unavailable(e)
             return
         }
-        preview.doOnLayout {
-            if (token != generation) return@doOnLayout
+        preview.doOnPreDraw {
+            if (token != generation) return@doOnPreDraw
             future.addListener({
                 if (token == generation) try {
                     val owner = future.get()
                     provider = owner
+                    val rear = CameraSelector.DEFAULT_BACK_CAMERA
+                    if (!owner.hasCamera(rear)) {
+                        unavailable(IllegalStateException("No back camera"), R.string.cam_error)
+                        return@addListener
+                    }
                     val stream = Preview.Builder().build().also { it.setSurfaceProvider(preview.surfaceProvider) }
                     val shot = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
                     val analysis = ImageAnalysis.Builder()
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
-                    val viewport = requireNotNull(preview.viewPort)
+                    // PreviewView may not yet expose a viewport. Match its FILL_CENTER
+                    // geometry using the attached display, never a guessed rotation.
+                    val display = preview.display
+                    if (display == null || preview.width <= 0 || preview.height <= 0) {
+                        unavailable(IllegalStateException("Preview ${preview.width}x${preview.height}, display=$display"))
+                        return@addListener
+                    }
+                    val viewport = preview.viewPort ?: ViewPort.Builder(
+                        android.util.Rational(preview.width, preview.height), display.rotation
+                    ).setScaleType(ViewPort.FILL_CENTER).setLayoutDirection(preview.layoutDirection).build()
                     val group = UseCaseGroup.Builder().setViewPort(viewport)
                         .addUseCase(stream).addUseCase(shot).addUseCase(analysis).build()
                     val bound = try {
-                        owner.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, group)
-                    } catch (_: IllegalArgumentException) {
+                        owner.bindToLifecycle(this, rear, group)
+                    } catch (error: IllegalArgumentException) {
+                        diagnostic("Analysis binding failed", error)
                         owner.unbindAll()
                         Toast.makeText(this, R.string.no_edges, Toast.LENGTH_LONG).show()
-                        owner.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, stream, shot)
+                        owner.bindToLifecycle(this, rear, stream, shot)
                     }
                     if (owner.isBound(analysis)) analysis.setAnalyzer(worker,
                         LivePage(this, ui.stage, state.gate, { prefs.getInt("auto", -1) },
@@ -189,7 +204,12 @@ class ScanActivity : AppCompatActivity() {
                     capture = shot
                     bound.cameraInfo.cameraState.observe(this) { status ->
                         if (token == generation && status.error != null && status.type != CameraState.Type.CLOSING) {
-                            unavailable(status.error?.cause ?: IllegalStateException(status.error?.code.toString()))
+                            val failure = status.error ?: return@observe
+                            val message = when (failure.code) {
+                                CameraState.ERROR_CAMERA_IN_USE, CameraState.ERROR_MAX_CAMERAS_IN_USE -> R.string.cam_busy
+                                else -> R.string.cam_error
+                            }
+                            unavailable(IllegalStateException("CameraState ${failure.code}", failure.cause), message)
                         }
                     }
                     if (token != generation) return@addListener
@@ -203,16 +223,23 @@ class ScanActivity : AppCompatActivity() {
                         }
                     }
                 } catch (e: Exception) {
-                    unavailable(e.cause ?: e)
+                    unavailable(e)
                 }
             }, main)
         }
     }
 
-    private fun unavailable(error: Throwable) {
+    private fun diagnostic(message: String, error: Throwable) {
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            android.util.Log.e("ScanCamera", message, error)
+        }
+    }
+
+    private fun unavailable(error: Throwable, message: Int = R.string.cam_init_error) {
+        diagnostic("Scan initialization failed", error)
         releaseCamera()
         ui.reset()
-        ui.error(getString(R.string.cam_error, error.localizedMessage.orEmpty()), R.string.cam_retry, ::render)
+        ui.error(getString(if (message != R.string.cam_session_error && !permitted()) R.string.cam_permission else message), R.string.cam_retry, ::render)
     }
 
     internal fun removePage(index: Int) {
@@ -271,12 +298,16 @@ class ScanActivity : AppCompatActivity() {
             if (prefs.getBoolean("sound", true)) sound.play(MediaActionSound.SHUTTER_CLICK)
             shot.takePicture(ImageCapture.OutputFileOptions.Builder(file).build(), main,
                 object : ImageCapture.OnImageSavedCallback {
-                    override fun onError(exception: ImageCaptureException) = complete(false)
+                    override fun onError(exception: ImageCaptureException) {
+                        diagnostic("Capture failed", exception)
+                        complete(false)
+                    }
                     override fun onImageSaved(output: ImageCapture.OutputFileResults) {
                         try {
                             val exif = ExifInterface(file.absolutePath)
                             model.session.commit(file, selected, exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, 1))
-                        } catch (_: Exception) {
+                        } catch (error: Exception) {
+                            diagnostic("Cannot commit capture", error)
                             complete(false)
                             return
                         }

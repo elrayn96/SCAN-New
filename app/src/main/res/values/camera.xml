@@ -2,7 +2,10 @@
     <string name="cam_permission">Para scanear, permite o acesso à câmara nas definições da aplicação.</string>
     <string name="cam_settings">Abrir definições</string>
     <string name="cam_retry">Tentar novamente</string>
-    <string name="cam_error">Câmara indisponível. %1$s</string>
+    <string name="cam_error">A câmara traseira está indisponível.</string>
+    <string name="cam_init_error">Não foi possível iniciar a câmara. Tenta novamente.</string>
+    <string name="cam_busy">A câmara está ocupada. Fecha outras aplicações que a estejam a utilizar e tenta novamente.</string>
+    <string name="cam_session_error">Não foi possível iniciar ou recuperar a sessão. Verifica o espaço livre e tenta novamente.</string>
     <string name="cam_save_error">Não foi possível guardar a fotografia. Verifica o espaço livre e tenta novamente.</string>
     <string name="cam_review_error">Não foi possível mostrar esta fotografia.</string>
     <string name="cam_close">O que pretendes fazer com esta sessão?</string>
