@@ -99,9 +99,17 @@ class HomeScreenTest {
                 isDescendantOfA(withId(R.id.home_scroll)))).perform(click())
             onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
             onView(withText(R.string.toggle_alert)).perform(click())
-            onView(withText(R.string.alert_new)).check(matches(isDisplayed()))
-            onView(withText(R.string.sample_alert)).check(matches(isDisplayed())).perform(click())
-            onView(withText(R.string.alert_new)).check(androidx.test.espresso.assertion.ViewAssertions.doesNotExist())
+            val notification = onView(withText(R.string.sample_alert))
+            fun assertReadState(expected: Int) {
+                notification.check { view, _ ->
+                    val row = view.parent as android.view.View
+                    org.junit.Assert.assertEquals(view.context.getString(expected),
+                        androidx.core.view.ViewCompat.getStateDescription(row)?.toString())
+                }
+            }
+            assertReadState(R.string.alert_new)
+            notification.perform(click())
+            assertReadState(R.string.alert_read)
             onView(withText(R.string.toggle_alert)).perform(click())
             onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
             pressBack()

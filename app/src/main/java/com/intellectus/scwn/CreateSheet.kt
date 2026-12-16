@@ -59,6 +59,7 @@ internal class CreateSheet(private val host: MainActivity) {
         back.isEnabled = visible
         if (visible) host.currentFocus?.keyboard(false)
         button.contentDescription = host.getString(if (visible) R.string.close else R.string.create)
+        button.tooltipText = button.contentDescription
         val importance = if (visible) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         page.importantForAccessibility = importance

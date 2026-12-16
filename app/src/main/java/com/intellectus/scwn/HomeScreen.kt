@@ -29,6 +29,8 @@ internal class HomeScreen(
     private var previewId = state?.getInt("previewId") ?: 0
     private var fromSearch = state?.getBoolean("fromSearch") == true
     private var filterDialog: com.google.android.material.bottomsheet.BottomSheetDialog? = null
+    private var sample = state?.getBoolean("sample") == true
+    private var unread = state?.getBoolean("unread", true) ?: true
     private var active = true
     private var mode = state?.getInt("mode") ?: 0
     private val grid get() = mode == 1
@@ -83,6 +85,8 @@ internal class HomeScreen(
     }
 
     fun save() = Bundle().also {
+        it.putBoolean("sample", sample)
+        it.putBoolean("unread", unread)
         it.putInt("screen", screen.ordinal)
         it.putInt("previewId", previewId)
         it.putBoolean("fromSearch", fromSearch)
@@ -150,8 +154,16 @@ internal class HomeScreen(
                     put(label(str(R.string.documents_demo), 12, color = R.color.muted))
                 }, 1f, 10)
                 val bell = tool(R.drawable.home_bell, str(R.string.notifications)) {}
-                var sample = false
-                var unread = true
+                val badge = label(1.toString(), 11, true, android.R.color.white).apply {
+                    gravity = Gravity.CENTER
+                    setBackgroundResource(R.drawable.home_pdf)
+                    isVisible = sample && unread
+                }
+                val alerts = android.widget.FrameLayout(context).apply {
+                    addView(bell)
+                    addView(badge, android.widget.FrameLayout.LayoutParams(dp(18), dp(18), Gravity.TOP or Gravity.END))
+                }
+                if (sample && unread) bell.contentDescription = str(R.string.bell_count)
                 bell.setOnClickListener {
                     val message = column().apply {
                         setPadding(dp(16))
@@ -160,15 +172,23 @@ internal class HomeScreen(
                         put(content)
                         fun update() {
                             content.removeAllViews()
+                            badge.isVisible = sample && unread
+                            bell.contentDescription = if (sample && unread) str(R.string.bell_count) else str(R.string.notifications)
                             if (!sample) {
-                                content.put(label(str(R.string.home_alerts), 14), gap = 10)
+                                content.put(icon(R.drawable.home_bell, R.color.muted, 36), gap = 18)
+                                content.put(label(str(R.string.home_alerts), 14).apply { gravity = Gravity.CENTER }, gap = 10)
                                 return
                             }
                             listOf(R.string.sample_alert, R.string.alert_previous).forEachIndexed { index, title ->
                                 val fresh = index == 0 && unread
                                 content.put(column().apply {
-                                    put(label(str(if (fresh) R.string.alert_new else R.string.alert_read),
-                                        12, true, if (fresh) R.color.accent else R.color.muted))
+                                    setPadding(dp(10))
+                                    androidx.core.view.ViewCompat.setStateDescription(this,
+                                        str(if (fresh) R.string.alert_new else R.string.alert_read))
+                                    if (fresh) background = android.graphics.drawable.GradientDrawable().apply {
+                                        cornerRadius = dp(12).toFloat()
+                                        setStroke(dp(1), context.getColor(R.color.accent))
+                                    }
                                     put(label(str(title), 14, fresh))
                                     if (fresh) tap { unread = false; update() }
                                 }, gap = 12)
@@ -186,7 +206,7 @@ internal class HomeScreen(
                         showAsDropDown(bell, 0, 0, Gravity.END)
                     }
                 }
-                put(bell)
+                put(alerts)
             })
         }
         if (screen == Screen.SEARCH) {

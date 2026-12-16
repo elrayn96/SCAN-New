@@ -89,12 +89,13 @@ class MainActivity : AppCompatActivity() {
             val button = layoutInflater.inflate(R.layout.nav_tab, dock, false)
             button.id = tab.viewId
             button.contentDescription = getString(tab.label)
+            button.tooltipText = button.contentDescription
             button.findViewById<ImageView>(R.id.tab_icon).setImageResource(tab.icon)
             button.setOnClickListener { select(tab) }
             // Leave the centre slot for the raised creation button.
             dock.addView(button, if (tab.ordinal < 2) tab.ordinal else tab.ordinal + 1)
         }
-        findViewById<View>(R.id.create).apply { clipToOutline = true }.setOnClickListener {
+        findViewById<View>(R.id.create).apply { clipToOutline = true; tooltipText = contentDescription }.setOnClickListener {
             showCreateMenu()
         }
         savedInstanceState?.getIntArray("pageOffsets")?.forEachIndexed { i, y ->

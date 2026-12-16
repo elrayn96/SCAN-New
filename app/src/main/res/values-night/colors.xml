@@ -17,5 +17,7 @@
     <color name="card_glass">#B3202D40</color>
     <color name="badge_glass">#B3173F69</color>
     <color name="space_docs">#FFD075</color><color name="space_other">#79B8FF</color><color name="space_free">#54E3AC</color>
-    <color name="space_warning">#FF8493</color>
+    <color name="space_warning">#FF3030</color>
+    <color name="import_photo">#50DFCA</color><color name="import_pdf">#FF96A2</color>
+    <color name="warning_label">#FF6666</color>
 </resources>
