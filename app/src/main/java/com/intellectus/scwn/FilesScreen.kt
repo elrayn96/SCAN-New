@@ -110,9 +110,9 @@ internal class FilesScreen(
                     model.favouritesOnly -> str(R.string.files_favourites)
                     model.recent -> str(R.string.recents)
                     folder != 0 -> model[folder].name
-                    else -> str(R.string.demo)
+                    else -> ""
                 }
-                put(label(heading, if (heading == str(R.string.demo)) 13 else 18, true).apply {
+                put(label(heading, 18, true).apply {
                     id = R.id.files_title
                     accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
                 }, 1f)
@@ -147,18 +147,7 @@ internal class FilesScreen(
                 put(icon(R.drawable.home_down, size = 16))
             }
             put(sort.tap { orderPopup(sort, order) { model.sort = it; render(true) } }, 1f)
-            val mode = tool(listOf(R.drawable.home_list, R.drawable.home_grid, R.drawable.home_doc)[model.mode],
-                str(R.string.files_view)) {}
-            mode.id = R.id.files_mode
-            mode.setOnClickListener {
-                android.widget.PopupMenu(host, mode).apply {
-                    views.forEachIndexed { i, title -> menu.add(1, i, i, title).isChecked = i == model.mode }
-                    menu.setGroupCheckable(1, true, true)
-                    setOnMenuItemClickListener { viewMode(it.itemId); true }
-                    show()
-                }
-            }
-            put(mode)
+            put(modeButton(model.mode, R.id.files_mode, ::viewMode))
         })
         body.put(results)
         update()
@@ -187,6 +176,22 @@ internal class FilesScreen(
         }
     }
 
+    fun modeButton(current: Int, buttonId: Int, choose: (Int) -> Unit): View {
+        val icon = listOf(R.drawable.home_list, R.drawable.home_grid, R.drawable.home_doc)[current]
+        val button = tool(icon, str(R.string.files_view)) {}
+        button.id = buttonId
+        androidx.core.view.ViewCompat.setStateDescription(button, views[current])
+        button.setOnClickListener {
+            android.widget.PopupMenu(host, button).apply {
+                views.forEachIndexed { i, title -> menu.add(1, i, i, title).isChecked = i == current }
+                menu.setGroupCheckable(1, true, true)
+                setOnMenuItemClickListener { choose(it.itemId); true }
+                show()
+            }
+        }
+        return button
+    }
+
     private fun preview(entry: DemoEntry): View = when (entry.kind) {
         FileKind.PDF -> ExamplePage(host, entry)
         else -> ImageView(host).apply {
@@ -201,13 +206,20 @@ internal class FilesScreen(
         }
     }
 
-    private fun item(entry: DemoEntry): View {
-        val chosen = entry.id in model.selected
-        val tile = model.mode == 1
+    private fun item(entry: DemoEntry) = documentCard(entry, model.mode, selecting,
+        { if (selecting) toggle(entry.id) else open(entry) }, { contextMenu(entry) }, { toggle(entry.id) })
+
+    fun documentCard(entry: DemoEntry, mode: Int, selecting: Boolean, activate: () -> Unit,
+        more: () -> Unit, hold: () -> Unit): View {
+        val chosen = selecting && entry.id in model.selected
+        val tile = mode == 1
         val info = column().apply {
-            put(label(entry.name, 15, true))
+            put(label(entry.name, 15, true).apply {
+                maxLines = if (tile) 3 else 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
             put(label(summary(entry), 13, color = R.color.muted), gap = 3)
-            if (model.mode == 2) {
+            if (mode == 2) {
                 put(label(str(R.string.files_info, date(entry.modified), location(entry.parent)), 12,
                     color = R.color.muted), gap = 4)
             }
@@ -218,7 +230,7 @@ internal class FilesScreen(
             isClickable = false
             isFocusable = false
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        } else tool(R.drawable.home_more, str(R.string.more_doc, entry.name)) { contextMenu(entry) }
+        } else tool(R.drawable.home_more, str(R.string.more_doc, entry.name), action = more)
         return (if (tile) column() else row()).apply {
             card(if (chosen) R.drawable.bg_badge else R.drawable.bg_panel)
             setPadding(dp(10), dp(8), dp(6), dp(8))
@@ -237,8 +249,8 @@ internal class FilesScreen(
                 put(info, 1f, 10)
                 if (!selecting) put(end)
             }
-            setOnLongClickListener { toggle(entry.id); true }
-        }.tap { if (selecting) toggle(entry.id) else open(entry) }
+            setOnLongClickListener { hold(); true }
+        }.tap(activate)
     }
 
     private fun location(key: Int) = model.path(key).fold(str(R.string.files)) { path, entry ->

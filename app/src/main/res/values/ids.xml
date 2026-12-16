@@ -1,4 +1,5 @@
 <resources>
+    <item type="id" name="home_mode" />
     <item type="id" name="tab_home" />
     <item type="id" name="tab_files" />
     <item type="id" name="tab_activity" />

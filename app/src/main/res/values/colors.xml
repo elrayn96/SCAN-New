@@ -15,7 +15,7 @@
     <color name="canvas_violet">#C6BFFF</color>
     <color name="canvas_blue">#BBD9FF</color>
     <color name="create_glass">#B3E6EBFD</color>
-    <color name="create_tile_fill">#D9FFFFFF</color>
+    <color name="create_tile_fill">#B3FFFFFF</color>
     <color name="destructive_text">#C51229</color>
     <color name="card_glass">#B3FFFFFF</color>
     <color name="badge_glass">#B3E1EBFF</color>
