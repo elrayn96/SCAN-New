@@ -9,7 +9,12 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
-### Fase 03-A — Em avaliação
+### Fase 03-B — Em avaliação
+
+- Detecção de limites, captura automática opcional, recorte com lupa, perspectiva, rotação, espelho e lote.
+- Ajustes de arranque, notificações, contraste, controlos e saída com rascunho. [Limitações e avaliação](docs/testing/PHASE-03B.md).
+
+### Fase 03-A — Integrada no PR #11 com pendências
 
 - Scanear passa a abrir a câmara traseira. Capturas manuais privadas, revisão e recuperação da sessão. Sem processamento ou exportação real.
 - Corrigidos arranque, contraste de painéis e armazenamento, gestos, notificações demonstrativas e edição do nome com extensão fixa.

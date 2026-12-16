@@ -158,6 +158,12 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 - [ ] Galaxy A06 em modo avião — comparar lista, grelha, pesquisa com e sem resultados, filtros, calendário, estado vazio, menu, renomeação e tema escuro com 01, 02 e 06. Conferir pesquisa de “recibo”, 2 resultados, Hoje sem resultados, intervalo invertido, cancelamento e reposição. Rodar com pesquisa e pré-visualização abertas. Verificar fonte ampliada, teclado, gestos, três botões e TalkBack.
 - [ ] Obter validação visual explícita do titular. Funcionalidades reais e respectivos estados de implementação, teste e validação continuam pendentes.
 
+### Fase 03-B — 16 de Dezembro de 2026
+
+- [x] Integração autorizada da 03-A e implementação de [recorte e lote](docs/testing/PHASE-03B.md).
+- [x] Detector C++ em 15 cenários sintéticos e validação estática de recursos.
+- [ ] Compilação Android, Lint, execução de 69 testes JVM e 46 instrumentados, avaliação no Galaxy A06 e aprovação.
+
 ### Fase 03-A — 16 de Dezembro de 2026
 
 - [x] Implementação de captura manual, revisão, sessão privada e correcções de UX da 02-J. [Pormenores e avaliação](docs/testing/PHASE-03A.md).
