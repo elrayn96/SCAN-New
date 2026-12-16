@@ -28,3 +28,20 @@ A revisão oferece ajuste de cantos e arestas, lupa, eliminação confirmada, ro
 6. Fecha com X e guarda o rascunho. Volta a Scanear e avalia a retoma. Apenas numa sessão descartável experimenta rejeitar o convite pelo X na segunda captura.
 
 Aguardar avaliação do titular. Sem integração da 03-B ou início da etapa D.
+
+## Revisão de e291921 no PR #12
+
+O titular instalou a versão anterior no Galaxy A06 (Android 16) e comunicou 66 aprovações, três falhas e zero ignorados em 69 testes JVM no Windows. O índice HTML anexado não inclui os relatórios por classe, XML ou stack traces completos. Em SessionTest:16 e CropTest:66 a segunda captura tentava renomear um temporário sobre pages.tsv existente. Em CropTest:31 save devolvia falso ao renomear sobre o ficheiro já criado pelo teste. File.renameTo não garante substituição no Windows. Usamos Files.move com substituição explícita e preferência por movimento atómico. Os JPEG mantêm nomes únicos. Acrescentámos regressões de escrita interrompida, substituição repetida e isolamento das coordenadas.
+
+Em ScanActivity.render:175, requireNotNull(preview.viewPort) podia falhar antes do bind. Sem Logcat do A06 não sabemos qual dimensão ou estado de ligação causou o nulo. O visor ocupa o espaço do contentor, aguarda o pré-desenho e admite uma nova medição. Só utiliza geometria medida e rotação real. Diagnóstico em ScanCamera. CameraPreviewTest exige permissão já concedida, traseira disponível, ausência de páginas e modo manual. Verifica transmissão e disparador em duas aberturas, sem tirar fotografias.
+
+A versão anterior só adicionava texto na saída animada e omitia-o com animações desligadas. A janela inicial usa o fundo do tema, sem ampliar o launcher. A primeira superfície da Activity combina ícone, nome e rodapé com margens do sistema. Intellectus permanece em texto por falta de símbolo oficial confirmado. Referências consultadas em https://developer.android.com/develop/ui/views/launch/splash-screen e https://developer.android.com/develop/ui/views/launch/splash-screen/migrate . O popup usa fundo semântico com mistura de 5% da cor de destaque. A transição de leitura afecta apenas o fundo e a borda.
+
+Nesta revisão passaram os 15 cenários C++ com UBSan e a verificação de 117 XML e referências. Os 449 IDs permanecem intactos. Gradle 9.3.1 sem cache e descarga bloqueada antes das tarefas. Sem ADB ou USB. Inventário de 71 JVM e 47 instrumentados, sem confirmação de aprovação. Sem APK ou gravação nova.
+
+### O que deves experimentar na aplicação
+
+- Abre a frio e volta à aplicação. Avalia a nitidez da marca, a posição do nome e do rodapé e a continuidade até ao Início.
+- Toca em Scanear no Início ou em Criar e avalia o tempo até à imagem real e a fluidez ao enquadrar.
+- Fotografa uma folha inclinada com texto perto das margens. Avalia a passagem ao recorte e compara as letras e os cantos em Rever e editar.
+- No sino, usa Alternar exemplo na versão debug. Compara as duas linhas nos temas claro e escuro e toca na destacada para apreciar a mudança de tonalidade.

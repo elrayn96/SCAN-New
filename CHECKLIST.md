@@ -160,6 +160,9 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 
 ### Fase 03-B — 16 de Dezembro de 2026
 
+- [x] Correcções do PR #12 após o relato de 66 aprovações e 3 falhas JVM em 69 testes no Windows. Substituição de metadados, enquadramento do visor, arranque e fundo de alertas revistos.
+- [ ] Confirmar os três casos e a restante suite, Lint, compilação, transmissão e captura reais no A06, transição e contraste. O inventário de 71 testes JVM e 47 instrumentados não é uma execução. Evidência e limitações no guia da fase.
+
 - [x] Integração autorizada da 03-A e implementação de [recorte e lote](docs/testing/PHASE-03B.md).
 - [x] Detector C++ em 15 cenários sintéticos e validação estática de recursos.
 - [ ] Compilação Android, Lint, execução de 69 testes JVM e 46 instrumentados, avaliação no Galaxy A06 e aprovação.
