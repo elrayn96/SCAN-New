@@ -17,15 +17,17 @@ internal class CropSurface(context: Context, private val commit: (PageEdit) -> U
     private var handle = -1
     private val down = FloatArray(2)
     private var initial = edit
+    private var oriented = false
     private var interactive = false
     private val blue = Color.rgb(35,148,255)
 
     init { id = R.id.camera_review; scaleType = ImageView.ScaleType.MATRIX }
 
-    fun display(photo: Bitmap, state: PageEdit, editing: Boolean, draggable: Boolean = editing) {
+    fun display(photo: Bitmap, state: PageEdit, editing: Boolean, draggable: Boolean = editing, orient: Boolean = editing) {
         handle = -1
         original = if (editing) photo else null
         interactive = draggable
+        oriented = orient
         edit = state
         if ((drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap !== photo) setImageBitmap(photo)
         fit()
@@ -41,11 +43,7 @@ internal class CropSurface(context: Context, private val commit: (PageEdit) -> U
         if (width == 0 || height == 0) return
         val w = image.intrinsicWidth.toFloat()
         val h = image.intrinsicHeight.toFloat()
-        transform.setTranslate(-w/2, -h/2)
-        if (original != null) {
-            if (edit.flip) transform.postScale(-1f,1f)
-            transform.postRotate(edit.angle.toFloat())
-        }
+        transform.set(PageImage.orientationMatrix(w,h,if (oriented) edit else PageEdit()))
         val bounds = RectF(0f,0f,w,h)
         transform.mapRect(bounds)
         val inset = if (original == null) 0f else 10*density
@@ -111,7 +109,7 @@ internal class CropSurface(context: Context, private val commit: (PageEdit) -> U
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val photo = original ?: return
+        if (original == null) return
         val p = points()
         val path = Path().apply {
             moveTo(p[0],p[1])
@@ -150,14 +148,16 @@ internal class CropSurface(context: Context, private val commit: (PageEdit) -> U
         val r = min(52*density,min(width,height)/4f)
         val x = if (px<width/2f) width-r-4*density else r+4*density
         canvas.save()
-        canvas.translate(x,r+3*density)
+        val y = if (py < height/2f) height-r-3*density else r+3*density
+        canvas.translate(x,y)
         canvas.save()
         canvas.clipPath(Path().apply { addCircle(0f,0f,r,Path.Direction.CW) })
         canvas.drawColor(Color.BLACK)
         canvas.scale(2.5f,2.5f)
         canvas.translate(-px,-py)
         canvas.concat(transform)
-        canvas.drawBitmap(photo,null,requireNotNull(drawable).bounds,paint)
+        // Reuse the very same drawable, including density and bounds, as the main view.
+        requireNotNull(drawable).draw(canvas)
         canvas.restore()
         paint.color = Color.WHITE
         canvas.drawCircle(0f,0f,r,paint)

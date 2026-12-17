@@ -19,7 +19,8 @@ internal class CropEditor(
     private var original: Bitmap? = null
     private var detected: List<Float>? = null
     private var preview = false
-    private var revision = 0
+    @Volatile private var revision = 0
+    private var lastPreview: Bitmap? = null
     private val undo = button(R.drawable.edit_undo, R.string.crop_undo) { history.undo(); refresh() }
     private val redo = button(R.drawable.edit_redo, R.string.crop_redo) { history.redo(); refresh() }
     private val action = ui.caption(str(R.string.crop_review)).card(R.drawable.bg_action)
@@ -32,13 +33,18 @@ internal class CropEditor(
     private val toolbar = row()
     private var pending: PageEdit? = null
 
-    fun cancelRotation(): Boolean {
+    fun cancelRotation(apply: Boolean = false): Boolean {
         if (pending == null) return false
+        if (apply) pending?.let { history.apply(it) }
         pending = null
+        photo.visibility = View.VISIBLE
         rotationPanel.removeAllViews()
         rotationPanel.visibility = View.GONE
         tools.visibility = View.VISIBLE
-        refresh()
+        revision++
+        val previous = lastPreview
+        if (!apply && preview && previous != null) photo.display(previous,history.edit,false)
+        else refresh()
         return true
     }
 
@@ -54,6 +60,7 @@ internal class CropEditor(
             contentDescription = str(R.string.crop_angle)
         }
         val presets = row()
+        var flat: Bitmap? = null
         fun showAngle(angle: Int) {
             val edit = history.edit.copy(angle=angle)
             pending = edit
@@ -63,9 +70,25 @@ internal class CropEditor(
                 item.isSelected = angle == i*90
                 item.setTextColor(if (item.isSelected) Color.rgb(105,185,255) else Color.WHITE)
             }
-            photo.display(source,edit,true,false)
+            flat?.let { photo.display(it,edit,false,orient=true) }
         }
-        ++revision
+        val token = ++revision
+        val crop = history.edit.copy(angle=0,flip=false)
+        photo.display(source,history.edit,true,false)
+        executor.execute {
+            val base = runCatching { PageImage.rectify(source,crop) }.getOrNull()
+            host.runOnUiThread {
+                if (token != revision || photo.parent !== ui.root) return@runOnUiThread
+                if (base == null) {
+                    cancelRotation()
+                    notice(R.string.cam_review_error)
+                } else {
+                    flat = base
+                    showAngle(dial.progress)
+                    photo.visibility = View.VISIBLE
+                }
+            }
+        }
         for (angle in 0..270 step 90) {
             presets.put(ui.caption(str(R.string.angle_value,angle)).tap { dial.progress = angle },1f)
         }
@@ -83,8 +106,7 @@ internal class CropEditor(
         rotationPanel.put(row().apply {
             put(ui.caption(str(R.string.cam_keep)).tap { cancelRotation() },1f)
             put(ui.caption(str(android.R.string.ok)).card(R.drawable.bg_action).tap {
-                pending?.let { history.apply(it) }
-                cancelRotation()
+                cancelRotation(true)
             },1f)
         })
         showAngle(dial.progress)
@@ -100,18 +122,21 @@ internal class CropEditor(
         redo.isEnabled = history.canRedo
         listOf(undo,redo).forEach { it.alpha = if (it.isEnabled) 1f else .35f }
         action.setText(if (preview) R.string.crop_edit else R.string.crop_review)
+        lastPreview = null
         if (!preview) {
             photo.display(bitmap,edit,true)
             return
         }
         photo.display(bitmap,edit,true,false)
         executor.execute {
+            if (token != revision) return@execute
             val output = runCatching {
                 val full = PageImage.read(page,4096) ?: bitmap
                 PageImage.rectify(full,edit)
             }.getOrNull()
             host.runOnUiThread {
                 if (token == revision && photo.parent === ui.root) {
+                    lastPreview = output
                     if (output != null) photo.display(output,edit,false)
                     else { preview = false; notice(R.string.cam_review_error); refresh() }
                 }
@@ -187,7 +212,7 @@ internal class CropEditor(
                 tap { if (number != index) host.review(number) }
             }
             thumbs.addView(thumb,LinearLayout.LayoutParams(dp(56),dp(64)).apply { marginEnd = dp(5) })
-            ui.thumbnail(item,thumb)
+            if (number == index) ui.thumbnail(item,thumb) else thumb.post { if (photo.parent === root && !executor.isShutdown) ui.thumbnail(item,thumb) }
         }
         thumbs.put(button(R.drawable.add_page,R.string.cam_add) { host.review(-1) })
         strip.post { strip.scrollTo(index*dp(61)-strip.width/2+dp(28),0) }

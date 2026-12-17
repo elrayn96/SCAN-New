@@ -40,6 +40,12 @@ internal object PageImage {
         return result.take(8).takeIf { result[8] >= .70f && validQuad(it) }
     }
 
+    fun orientationMatrix(w: Float, h: Float, edit: PageEdit) = Matrix().apply {
+        setTranslate(-w/2, -h/2)
+        if (edit.flip) postScale(-1f,1f)
+        postRotate(edit.angle.toFloat())
+    }
+
     // Always use the upright original, never the output of a previous edit.
     fun rectify(source: Bitmap, edit: PageEdit): Bitmap {
         val q = FloatArray(8) { edit.quad[it] * if (it%2 == 0) source.width else source.height }
@@ -48,10 +54,7 @@ internal object PageImage {
         val h = max(side(2,4),side(6,0)).coerceAtLeast(1f)
         val transform = Matrix()
         require(transform.setPolyToPoly(q,0,floatArrayOf(0f,0f,w,0f,w,h,0f,h),0,4))
-        val rotate = Matrix().apply {
-            if (edit.flip) postScale(-1f,1f,w/2,h/2)
-            postRotate(edit.angle.toFloat(),w/2,h/2)
-        }
+        val rotate = orientationMatrix(w,h,edit)
         val bounds = RectF(0f,0f,w,h)
         rotate.mapRect(bounds)
         rotate.postTranslate(-bounds.left,-bounds.top)
