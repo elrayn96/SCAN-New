@@ -64,7 +64,7 @@ internal class CropEditor(
         fun showAngle(angle: Int) {
             val edit = history.edit.copy(angle=angle)
             pending = edit
-            value.text = str(R.string.angle_value,angle)
+            if (flat != null) value.text = str(R.string.angle_value,angle)
             for (i in 0 until presets.childCount) {
                 val item = presets.getChildAt(i) as TextView
                 item.isSelected = angle == i*90
@@ -74,7 +74,13 @@ internal class CropEditor(
         }
         val token = ++revision
         val crop = history.edit.copy(angle=0,flip=false)
-        photo.display(source,history.edit,true,false)
+        val confirm = ui.caption(str(android.R.string.ok)).card(R.drawable.bg_action).tap {
+            cancelRotation(true)
+        }
+        confirm.isEnabled = false
+        confirm.alpha = .35f
+        photo.visibility = View.INVISIBLE
+        value.setText(R.string.crop_loading)
         executor.execute {
             val base = runCatching { PageImage.rectify(source,crop) }.getOrNull()
             host.runOnUiThread {
@@ -83,6 +89,8 @@ internal class CropEditor(
                     cancelRotation()
                     notice(R.string.cam_review_error)
                 } else {
+                    confirm.isEnabled = true
+                    confirm.alpha = 1f
                     flat = base
                     showAngle(dial.progress)
                     photo.visibility = View.VISIBLE
@@ -105,9 +113,7 @@ internal class CropEditor(
         rotationPanel.put(presets)
         rotationPanel.put(row().apply {
             put(ui.caption(str(R.string.cam_keep)).tap { cancelRotation() },1f)
-            put(ui.caption(str(android.R.string.ok)).card(R.drawable.bg_action).tap {
-                cancelRotation(true)
-            },1f)
+            put(confirm,1f)
         })
         showAngle(dial.progress)
     }
@@ -123,11 +129,15 @@ internal class CropEditor(
         listOf(undo,redo).forEach { it.alpha = if (it.isEnabled) 1f else .35f }
         action.setText(if (preview) R.string.crop_edit else R.string.crop_review)
         lastPreview = null
+        photo.visibility = View.VISIBLE
+        action.isEnabled = true
         if (!preview) {
             photo.display(bitmap,edit,true)
             return
         }
-        photo.display(bitmap,edit,true,false)
+        photo.visibility = View.INVISIBLE
+        action.setText(R.string.crop_loading)
+        action.isEnabled = false
         executor.execute {
             if (token != revision) return@execute
             val output = runCatching {
@@ -136,6 +146,9 @@ internal class CropEditor(
             }.getOrNull()
             host.runOnUiThread {
                 if (token == revision && photo.parent === ui.root) {
+                    photo.visibility = View.VISIBLE
+                    action.setText(R.string.crop_edit)
+                    action.isEnabled = true
                     lastPreview = output
                     if (output != null) photo.display(output,edit,false)
                     else { preview = false; notice(R.string.cam_review_error); refresh() }

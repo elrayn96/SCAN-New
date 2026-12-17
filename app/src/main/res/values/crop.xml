@@ -26,4 +26,5 @@
     <string name="discard_note">Elimina as páginas desta sessão.</string>
     <string name="discard_error">Não foi possível descartar a sessão.</string>
     <string name="review_count">Rever páginas (%1$d)</string>
+    <string name="crop_loading">A ajustar…</string>
 </resources>
