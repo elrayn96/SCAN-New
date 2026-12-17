@@ -9,6 +9,11 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+### 03-B — Revisão de 17 de Dezembro
+
+- Rotação sobre a selecção rectificada, lupa, enquadramento alternativo CameraX, exposição contextual e contador separado.
+- Novos símbolos, diálogo com página e quantidade e recuperação do modo do rascunho. Regressões com marcadores assimétricos. Validação Android pendente.
+
 ### 03-B — Refinamento do visor e recorte
 
 - Revistos disparador, flash, miniaturas, vectores de edição e diálogo de saída.

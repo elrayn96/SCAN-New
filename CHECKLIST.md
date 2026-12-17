@@ -242,6 +242,8 @@ Sem SDK, adb, dispositivo, compilador Kotlin autónomo ou APK disponível para m
 
 ## Revisão 03-B do visor e recorte
 
+Em 17 de Dezembro foram revistas nove capturas. Ver auditoria em [03-B](docs/testing/PHASE-03B.md). Inventário actualizado para 77 JVM e 52 instrumentados. Execução Android e aprovação pendentes.
+
 Ver [evidências e avaliação](docs/testing/PHASE-03B.md). Arestas solidárias, lupa, rotação, lote, saída e iconografia revistos. 15 verificações nativas aprovadas. Inventário de 75 testes JVM e 50 instrumentados, execução Gradle pendente. Câmara física e avaliação pessoal pendentes. Mantidos os estados D/I/T/V.
 
 ## Requisitos funcionais — matriz A.2

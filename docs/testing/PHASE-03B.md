@@ -105,3 +105,36 @@ OneDrive e Lens orientaram a hierarquia da captura. Adobe e Drive motivaram sepa
 3. Usa a folha com + e fotografa outra página. Avalia o convite Digitalizar todas, o contador no visor e o regresso pela miniatura. Percorre várias páginas e observa a selecção. Numa nova sessão podes dispensar o convite pelo X.
 4. Usa os ajustes para uma inclinação pequena. Compara com Rodar, repõe 0° e confirma. Experimenta o espelho nos dois eixos e as setas curvas. Indica os símbolos que precisaram de explicação.
 5. Toca no X, avalia a clareza das consequências e cancela. Guarda uma sessão de teste e volta a Scanear. Reserva Descartar para páginas sem valor.
+
+## Auditoria de 17 de Dezembro de 2026
+
+Revisão de c7bbed6 no PR #12, com o pacote anterior e nove capturas do titular. Os sufixos identificam os ficheiros privados, que ficam fora do Git.
+
+| Evidência | Observação e decisão |
+|---|---|
+| 7134 | Aresta oblíqua, lupa e canto independente. Mantidos os controlos. A lupa reutiliza o drawable original e muda para a zona oposta ao ponto. |
+| 7136 | A selecção à direita mede cerca de 415 dos 661 píxeis da largura. |
+| 7227 e 7229 | Ficheiros iguais. Aos 270°, a faixa superior mede cerca de 261 dos 417 píxeis da altura. A fracção é compatível com a selecção anterior rodada. As imagens não demonstram erro de matriz. |
+| 7231 | O diálogo não identificava o conteúdo. Agora apresenta a página, a quantidade, uma acção principal sólida e duas alternativas. O descarte elimina a sessão privada sem recuperação temporizada. |
+| 7242, 7307 e 7310 | Aviso persistente, controlo de exposição sem indicação e contador sobre a foto. As imagens têm movimento e não constituem um par calibrado de visor e JPEG. |
+| 7312 | A segunda página conserva o convite de lote. A barra mantém desfazer e refazer. Simplificados os símbolos de orientação e enquadramento. |
+
+A interface de rotação apresentava o original inteiro mascarado mesmo quando o utilizador vinha do resultado rectificado. Agora calcula uma base rectificada sem rotação uma vez por abertura do painel e aplica a mesma matriz de orientação da saída. O selector não recodifica o JPEG. A saída final continua a usar o original. A resolução reduzida e o arredondamento de píxeis podem introduzir diferenças de amostragem. Cancelar mantém o histórico. Confirmar fica indisponível durante a preparação. Na edição continuam visíveis a fotografia completa e os oito controlos.
+
+No percurso de contingência sem análise a ligação de dois fluxos perdia o ViewPort. Ambos os percursos agora usam o mesmo enquadramento. O anel assinala o toque aceite para medição, sem certificar nitidez. A exposição surge pelo sol. A mensagem de enquadramento aguarda 900 ms sem limites em modo automático. O contador tem fundo próprio. O modo de captura acompanha a gravação do rascunho. O tema pede sans-serif e respeita a configuração Android. A origem exacta da fonte vista no telefone não foi determinada.
+
+Comparação local dos vectores próprios a 22 e 41 px. Mantidos os alvos de 48 dp. Referências consultadas em 17/12/2026 para coerência do traço, interacção e enquadramento
+
+- https://lucide.dev/contribute/icons/design-principles
+- https://developer.android.com/reference/androidx/camera/core/ViewPort
+- https://www.adobe.com/devnet-docs/adobescan/ios/en/modify.html
+- https://helpx.adobe.com/photoshop/desktop/crop-resize-transform/crop-straighten/crop-photos.html
+
+Passaram 15 casos C++ com UBSan, análise de 123 XML e referências, preservação dos 449 IDs e git diff --check. Um cálculo independente em NumPy verificou os quatro vértices de um trapézio, limites e inversa para 360 ângulos com e sem espelho. Não executou as classes Kotlin. Inventário de 77 JVM e 52 instrumentados, incluindo quatro regressões novas. O wrapper sem Gradle 9.3.1 na cache falhou com Network is unreachable. Sem ADB, SDK, emulador, USB, APK ou capturas posteriores. Pendentes compilação, Lint, testes Android, correspondência óptica, desempenho e aprovação.
+
+### O que deves experimentar na aplicação
+
+- Em Scanear, enquadra uma folha com letras próximas dos quatro cantos. Avalia as margens capturadas, o foco junto à borda, a exposição pelo sol e a leitura da contagem.
+- No recorte, desloca a aresta esquerda até sobrarem dois terços da folha. Compara as letras seleccionadas com a proposta a 270° e com Rever e editar. Experimenta também Página inteira para incluir as quatro letras.
+- Com uma folha inclinada, aprecia a cruz da lupa, a visibilidade das cápsulas e a resposta ao rodar e espelhar. Indica qualquer ícone que continue ambíguo.
+- Com duas páginas descartáveis, toca no X. Avalia a identificação da sessão e a clareza das opções antes de cancelar ou guardar. Descartar elimina as páginas.
