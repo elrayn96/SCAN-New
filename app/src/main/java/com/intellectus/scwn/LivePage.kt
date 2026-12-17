@@ -57,19 +57,29 @@ internal class LivePage(
 ) : View(host), ImageAnalysis.Analyzer {
     private val status = TextView(host).apply {
         setTextColor(android.graphics.Color.WHITE)
-        setBackgroundColor(0x99000000.toInt())
+        textSize = 13f
+        val d = resources.displayMetrics.density
+        setPadding((12*d).toInt(),(5*d).toInt(),(12*d).toInt(),(5*d).toInt())
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(0xbd10151d.toInt())
+            cornerRadius = 16*d
+        }
+        visibility = GONE
         gravity = android.view.Gravity.CENTER
     }
     private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = host.getColor(R.color.accent)
-        strokeWidth = 3 * resources.displayMetrics.density
+        strokeWidth = 1.6f * resources.displayMetrics.density
         style = Paint.Style.STROKE
     }
     private var outline: FloatArray? = null
+    private var missingSince = -1L
     private var lastFrame = 0L
     init {
         stage.addView(this)
-        stage.addView(status, FrameLayout.LayoutParams(-1,-2))
+        stage.addView(status, FrameLayout.LayoutParams(-2,-2,android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply {
+            topMargin = (12*resources.displayMetrics.density).toInt()
+        })
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -117,12 +127,17 @@ internal class LivePage(
                 val seconds = delay()
                 val count = gate.update(corners, signature, seconds >= 0 && result[8] >= .70f &&
                     result[9] in 32f..244f && result[10] > 45f, now, seconds)
-                status.text = when {
-                    corners == null -> host.getString(R.string.no_edges)
+                if (corners != null) missingSince = -1L
+                else if (missingSince < 0) missingSince = now
+                val message = when {
+                    corners == null && seconds >= 0 && now - missingSince >= 900 -> host.getString(R.string.find_page)
                     count != null && count > 0 -> count.toString()
                     else -> ""
                 }
-                status.visibility = if (status.text.isEmpty()) GONE else VISIBLE
+                if (status.text != message) {
+                    status.text = message
+                    status.visibility = if (message.isEmpty()) GONE else VISIBLE
+                }
                 if (count == 0) host.shoot()
             }
         } finally { image.close() }

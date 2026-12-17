@@ -22,7 +22,7 @@ internal class LensFeedback(
         }
     }
     init {
-        stage.addView(ring, FrameLayout.LayoutParams(dp(64), dp(64)))
+        stage.addView(ring, FrameLayout.LayoutParams(dp(44), dp(44)))
         val title = label("", 13, true, android.R.color.white).apply { gravity = Gravity.CENTER }
         val slider = SeekBar(host).apply {
             contentDescription = str(R.string.cam_zoom)
@@ -80,8 +80,8 @@ internal class LensFeedback(
 
     fun focus(x: Float, y: Float) {
         ring.animate().cancel()
-        ring.x = (x - dp(32)).coerceIn(0f, (stage.width - dp(64)).coerceAtLeast(0).toFloat())
-        ring.y = (y - dp(32)).coerceIn(0f, (stage.height - dp(64)).coerceAtLeast(0).toFloat())
+        ring.x = x - dp(22)
+        ring.y = y - dp(22)
         ring.visibility = View.VISIBLE
         ring.alpha = 1f
         ring.animate().alpha(0f).setStartDelay(900).setDuration(250).start()

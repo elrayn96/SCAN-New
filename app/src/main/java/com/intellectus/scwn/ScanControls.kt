@@ -28,6 +28,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     lateinit var stage: FrameLayout
     private var updateThumb: ((List<Shot>) -> Unit)? = null
     fun updateCounter(pages: List<Shot>) { updateThumb?.invoke(pages) }
+    private lateinit var exposureToggle: ImageView
     private lateinit var exposure: SeekBar
 
     private var editor: CropEditor? = null
@@ -94,7 +95,8 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
                 val seconds = prefs.getInt("auto", -1)
                 timer.isSelected = seconds >= 0
                 timer.setColorFilter(if (seconds >= 0) Color.YELLOW else Color.WHITE)
-                timer.tooltipText = if (seconds >= 0) str(R.string.auto_time, seconds) else str(R.string.manual_only)
+                timer.contentDescription = if (seconds >= 0) str(R.string.auto_time, seconds) else str(R.string.manual_only)
+                timer.tooltipText = timer.contentDescription
             }
             markTimer()
             timer.setOnClickListener {
@@ -131,7 +133,25 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             contentDescription = str(R.string.cam_exposure)
         }
         exposure.minimumHeight = dp(48)
-        root.put(exposure)
+        val exposureRow = row().apply {
+            visibility = View.GONE
+            setPadding(dp(16),0,dp(16),0)
+            put(icon(R.drawable.cam_sun,android.R.color.white,20))
+            put(exposure,1f)
+        }
+        // One persistent slot in the shutter row opens the EV slider on demand.
+        val ev = control(R.drawable.cam_sun,R.string.cam_exposure) {}
+        ev.isEnabled = false
+        ev.alpha = .35f
+        ev.tap {
+            val show = exposureRow.visibility != View.VISIBLE
+            exposureRow.visibility = if (show) View.VISIBLE else View.GONE
+            ev.isSelected = show
+            ev.setColorFilter(if (show) Color.YELLOW else Color.WHITE)
+        }
+        exposureToggle = ev
+        stage.addView(exposureRow,FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM))
+        exposureRow.setBackgroundColor(0xb310151d.toInt())
         val strip = HorizontalScrollView(host).apply { isHorizontalScrollBarEnabled = false }
         val choices = row()
         strip.addView(choices)
@@ -139,6 +159,8 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         fun highlight(index: Int) {
             labels.forEachIndexed { i, label ->
                 label.isSelected = i == index
+                label.paint.isUnderlineText = label.isSelected
+                label.invalidate()
                 label.setTextColor(if (label.isSelected) Color.rgb(109,191,255) else Color.WHITE)
             }
             val item = labels[index]
@@ -173,6 +195,9 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             tap(host::shoot)
             isEnabled = false
         }
+        controls.addView(ev, FrameLayout.LayoutParams(dp(48),dp(48),Gravity.START or Gravity.CENTER_VERTICAL).apply {
+            marginStart = dp(20)
+        })
         controls.addView(shutter, FrameLayout.LayoutParams(dp(68), dp(68), Gravity.CENTER))
         if (pages.isNotEmpty()) {
             val image = ImageView(host).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
@@ -185,7 +210,16 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
                 }
                 clipToOutline = true
                 addView(image)
-                addView(caption(pages.size.toString()).apply { setBackgroundColor(0x66000000) })
+                addView(label(pages.size.toString(),12,true,android.R.color.white).apply {
+                    gravity = Gravity.CENTER
+                    minimumWidth = dp(23)
+                    minimumHeight = dp(21)
+                    setPadding(dp(4),0,dp(4),0)
+                    background = GradientDrawable().apply {
+                        setColor(0xff1750be.toInt())
+                        cornerRadius = dp(7).toFloat()
+                    }
+                },FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM or Gravity.END))
                 tap { host.review(pages.lastIndex) }
             }
             updateThumb = { current ->
@@ -247,6 +281,8 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         if (state.isExposureCompensationSupported) {
             val range = state.exposureCompensationRange
             exposure.visibility = View.VISIBLE
+            exposureToggle.isEnabled = true
+            exposureToggle.alpha = 1f
             exposure.max = range.upper - range.lower
             exposure.progress = state.exposureCompensationIndex - range.lower
             exposure.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -259,6 +295,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         }
         val pinch = ScaleGestureDetector(host, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(detector: ScaleGestureDetector): Boolean {
+                if (exposureToggle.isSelected) exposureToggle.performClick()
                 val zoom = info.zoomState.value ?: return false
                 control.setZoomRatio((zoom.zoomRatio * detector.scaleFactor).coerceIn(zoom.minZoomRatio, zoom.maxZoomRatio))
                 return true
@@ -267,10 +304,13 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         val tapDetector = GestureDetector(host, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent) = true
             override fun onSingleTapUp(e: MotionEvent): Boolean {
-                feedback.focus(e.x, e.y)
+                if (pinch.isInProgress) return false
                 val point = preview.meteringPointFactory.createPoint(e.x, e.y)
                 val action = FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE or FocusMeteringAction.FLAG_AWB).build()
-                if (info.isFocusMeteringSupported(action)) control.startFocusAndMetering(action)
+                if (info.isFocusMeteringSupported(action)) {
+                    feedback.focus(e.x,e.y)
+                    control.startFocusAndMetering(action)
+                }
                 preview.performClick()
                 return true
             }

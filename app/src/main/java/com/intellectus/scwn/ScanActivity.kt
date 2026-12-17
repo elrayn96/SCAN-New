@@ -74,7 +74,7 @@ class ScanActivity : AppCompatActivity() {
             insets
         }
         reviewing = savedInstanceState?.getInt("page", -1) ?: prefs.getInt("draftPage", -1)
-        mode = savedInstanceState?.getInt("mode") ?: 0
+        mode = savedInstanceState?.getInt("mode") ?: prefs.getInt("draftMode",0).coerceIn(resources.getStringArray(R.array.cam_modes).indices)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (!ui.cancelRotation()) closeSession()
@@ -201,7 +201,9 @@ class ScanActivity : AppCompatActivity() {
                         diagnostic("Analysis binding failed", error)
                         owner.unbindAll()
                         Toast.makeText(this, R.string.no_edges, Toast.LENGTH_LONG).show()
-                        owner.bindToLifecycle(this, rear, stream, shot)
+                        val manual = UseCaseGroup.Builder().setViewPort(viewport)
+                            .addUseCase(stream).addUseCase(shot).build()
+                        owner.bindToLifecycle(this, rear, manual)
                     }
                     if (owner.isBound(analysis)) analysis.setAnalyzer(worker,
                         LivePage(this, ui.stage, state.gate, { prefs.getInt("auto", -1) },
@@ -264,7 +266,7 @@ class ScanActivity : AppCompatActivity() {
             Toast.makeText(this,R.string.cam_save_error,Toast.LENGTH_LONG).show()
             return
         }
-        prefs.edit().remove("draftPage").apply()
+        prefs.edit().remove("draftPage").remove("draftMode").apply()
         review(index.coerceAtMost(session.pages.lastIndex))
     }
 
@@ -373,14 +375,14 @@ class ScanActivity : AppCompatActivity() {
             }
             choice(R.drawable.edit_draft, R.string.save_draft, R.color.accent) {
                 val page = if (reviewing >= 0) reviewing else state.session.pages.lastIndex
-                if (state.session.saveDraft() && prefs.edit().putInt("draftPage",page).commit()) {
+                if (state.session.saveDraft() && prefs.edit().putInt("draftPage",page).putInt("draftMode",mode).commit()) {
                     dialog.dismiss()
                     finish()
                 } else Toast.makeText(this@ScanActivity, R.string.draft_error, Toast.LENGTH_LONG).show()
             }
             choice(R.drawable.edit_delete, R.string.cam_discard, R.color.destructive_text) {
                 if (state.session.discard()) {
-                    prefs.edit().remove("draftPage").apply()
+                    prefs.edit().remove("draftPage").remove("draftMode").apply()
                     dialog.dismiss()
                     finish()
                 } else Toast.makeText(this@ScanActivity, R.string.discard_error, Toast.LENGTH_LONG).show()
