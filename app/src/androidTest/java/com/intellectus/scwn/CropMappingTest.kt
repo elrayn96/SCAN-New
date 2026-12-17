@@ -64,4 +64,44 @@ class CropMappingTest {
         assertEquals(Color.RED,rotated.getPixel(20,10))
         assertEquals(Color.BLUE,rotated.getPixel(20,70))
     }
+
+    @Test fun asymmetricTrapezoidKeepsFourLandmarksInOutput() {
+        val source = Bitmap.createBitmap(500,400,Bitmap.Config.ARGB_8888)
+        source.eraseColor(Color.BLACK)
+        val quad = listOf(.12f,.15f,.84f,.08f,.91f,.85f,.18f,.90f)
+        val colors = listOf(Color.RED,Color.GREEN,Color.BLUE,Color.YELLOW)
+        val canvas = Canvas(source)
+        val paint = android.graphics.Paint()
+        for (i in colors.indices) {
+            paint.color = colors[i]
+            canvas.drawCircle(quad[2*i]*500,quad[2*i+1]*400,34f,paint)
+        }
+        val flat = PageImage.rectify(source,PageEdit(quad))
+        for (angle in listOf(0,1,37,90,180,270,359)) for (flip in listOf(false,true)) {
+            val output = PageImage.rectify(source,PageEdit(quad,angle,flip))
+            val theta = Math.toRadians(angle.toDouble())
+            val c = kotlin.math.cos(theta)
+            val s = kotlin.math.sin(theta)
+            for (i in colors.indices) {
+                val x = (flat.width/2.0-10) * (if ((i == 1 || i == 2) != flip) 1 else -1)
+                val y = (flat.height/2.0-10) * (if (i >= 2) 1 else -1)
+                val u = (output.width/2.0 + c*x - s*y).toInt()
+                val v = (output.height/2.0 + s*x + c*y).toInt()
+                assertEquals("angle=$angle flip=$flip corner=$i",colors[i],output.getPixel(u,v))
+            }
+        }
+    }
+
+    @Test fun rightHandSelectionBecomesTopBandAt270() {
+        val source = Bitmap.createBitmap(660,1090,Bitmap.Config.ARGB_8888)
+        source.eraseColor(Color.RED)
+        Canvas(source).drawRect(245f,0f,660f,1090f,android.graphics.Paint().apply { color=Color.BLUE })
+        val edit = PageEdit().move(7,245f/660f,0f).copy(angle=270)
+        val output = PageImage.rectify(source,edit)
+        assertEquals(1090f,output.width.toFloat(),1f)
+        assertEquals(415f,output.height.toFloat(),1f)
+        for (x in listOf(4,540,1084)) for (y in listOf(4,200,410)) {
+            assertEquals(Color.BLUE,output.getPixel(x,y))
+        }
+    }
 }

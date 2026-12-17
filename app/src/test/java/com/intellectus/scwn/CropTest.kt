@@ -140,4 +140,37 @@ class CropTest {
         assertFalse(session.chooseBatch(true))
         assertFalse(session.batch)
     }
+
+    @Test fun eachSideAndCornerOnlyMovesItsOwnVertices() {
+        val original = PageEdit(listOf(.18f,.16f,.85f,.11f,.88f,.84f,.14f,.91f))
+        for (handle in 0..7) {
+            val edit = original.move(handle,.04f,.03f,.61f)
+            assertTrue(validQuad(edit.quad))
+            val changed = (0..3).filter { i ->
+                edit.quad[2*i] != original.quad[2*i] || edit.quad[2*i+1] != original.quad[2*i+1]
+            }.toSet()
+            val a = handle%4
+            val b = (a+1)%4
+            assertEquals(if (handle<4) setOf(a) else setOf(a,b),changed)
+            if (handle>=4) for (axis in 0..1) {
+                assertEquals(original.quad[2*a+axis]-original.quad[2*b+axis],
+                    edit.quad[2*a+axis]-edit.quad[2*b+axis],.00001f)
+            }
+        }
+    }
+
+    @Test fun asymmetricSelectionSurvivesHistoryAndReload() {
+        val file = tmp.newFile()
+        val history = EditHistory(file)
+        val selection = PageEdit().move(7,.37f,0f).move(2,-.05f,-.09f)
+        val result = selection.copy(angle=270).mirrored(true)
+        history.apply(selection)
+        history.apply(result)
+        history.undo()
+        assertEquals(selection,history.edit)
+        history.redo()
+        assertEquals(result,history.edit)
+        assertTrue(history.save())
+        assertEquals(result,EditHistory(file).edit)
+    }
 }
