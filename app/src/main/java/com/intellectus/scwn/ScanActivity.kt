@@ -44,6 +44,7 @@ internal class ScanState : ViewModel() {
 }
 
 class ScanActivity : AppCompatActivity() {
+    internal val scanAccent get() = intent.getIntExtra("scanAccent",getColor(R.color.accent))
     private val state by lazy { ViewModelProvider(this)[ScanState::class.java] }
     private val ui by lazy { ScanControls(this) }
     private val prefs by lazy { getSharedPreferences("camera", MODE_PRIVATE) }
@@ -356,7 +357,7 @@ class ScanActivity : AppCompatActivity() {
             val count = resources.getQuantityString(R.plurals.session_pages,pages.size,pages.size)
             val panel = column().apply {
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(getColor(R.color.surface))
+                    setColor(androidx.core.graphics.ColorUtils.blendARGB(getColor(R.color.surface),scanAccent,.04f))
                     cornerRadius = dp(22).toFloat()
                 }
                 setPadding(dp(20), dp(20), dp(20), dp(12))
@@ -393,8 +394,9 @@ class ScanActivity : AppCompatActivity() {
                     finish()
                 } else Toast.makeText(this@ScanActivity, R.string.draft_error, Toast.LENGTH_LONG).show()
             }
+            save.setTextColor(if (androidx.core.graphics.ColorUtils.calculateContrast(android.graphics.Color.WHITE, scanAccent) >= 4.5) android.graphics.Color.WHITE else android.graphics.Color.BLACK)
             save.background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(getColor(R.color.accent))
+                setColor(scanAccent)
                 cornerRadius = dp(15).toFloat()
             }
             panel.put(save,gap=18)
@@ -406,7 +408,8 @@ class ScanActivity : AppCompatActivity() {
                 } else Toast.makeText(this@ScanActivity, R.string.discard_error, Toast.LENGTH_LONG).show()
             }
             val cancel = choice(R.string.cam_keep,R.color.ink) { dialog.cancel() }
-            if (compact) {
+            val required = listOf(discard,cancel).maxOf { it.paint.measureText(it.text.toString()) + it.paddingLeft + it.paddingRight }
+            if (compact || 2*required + dp(96) > resources.displayMetrics.widthPixels) {
                 panel.put(discard,gap=6)
                 panel.put(cancel)
             } else {

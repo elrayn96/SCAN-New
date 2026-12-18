@@ -26,7 +26,7 @@ internal class AngleRuler(context: Context, initial: Int, private val changed: (
     private var start = angle
     private var moving = false
     private var down = angle
-    private val accent = context.getColor(R.color.accent)
+    private val accent = (context as? ScanActivity)?.scanAccent ?: context.getColor(R.color.accent)
     private fun update(v: Float) {
         angle = v
         val n = degrees(v.roundToInt())

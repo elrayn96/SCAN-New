@@ -116,7 +116,7 @@ class MainActivity : AppCompatActivity() {
 
     internal fun openCreation(action: Creation) {
         if (action == Creation.SCAN) {
-            startActivity(android.content.Intent(this, ScanActivity::class.java))
+            startActivity(android.content.Intent(this, ScanActivity::class.java).putExtra("scanAccent", alertAccent()))
             return
         }
         val examples = if (action == Creation.JOIN) filesModel.pdfExamples() else emptyList()
