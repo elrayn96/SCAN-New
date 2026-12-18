@@ -25,6 +25,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var filesModel: DemoFiles
     private lateinit var explorer: FilesScreen
     private lateinit var panels: InterfaceState
+    internal fun alertAccent() = if (panels.colour == 0) getColor(R.color.accent)
+        else Appearance.accent(panels.colour)
     internal lateinit var feed: ActivityPanel
         private set
     private lateinit var settingsPanel: SettingsPanel
@@ -80,7 +82,8 @@ class MainActivity : AppCompatActivity() {
             }, gap = 64)
         }
         pager.addView(feed.page)
-        settingsPanel.render()
+        if (savedInstanceState != null) settingsPanel.render()
+        else pager.postOnAnimation { pager.post { if (!isDestroyed) settingsPanel.render() } }
         pager.addView(settingsPanel.page)
         pager.enabledForTabs = { findViewById<View>(R.id.dock_holder).isVisible }
         pager.onSelected = { markSelected(Tab.entries[it]) }
@@ -89,12 +92,13 @@ class MainActivity : AppCompatActivity() {
             val button = layoutInflater.inflate(R.layout.nav_tab, dock, false)
             button.id = tab.viewId
             button.contentDescription = getString(tab.label)
+            button.tooltipText = button.contentDescription
             button.findViewById<ImageView>(R.id.tab_icon).setImageResource(tab.icon)
             button.setOnClickListener { select(tab) }
             // Leave the centre slot for the raised creation button.
             dock.addView(button, if (tab.ordinal < 2) tab.ordinal else tab.ordinal + 1)
         }
-        findViewById<View>(R.id.create).apply { clipToOutline = true }.setOnClickListener {
+        findViewById<View>(R.id.create).apply { clipToOutline = true; tooltipText = contentDescription }.setOnClickListener {
             showCreateMenu()
         }
         savedInstanceState?.getIntArray("pageOffsets")?.forEachIndexed { i, y ->
@@ -113,7 +117,7 @@ class MainActivity : AppCompatActivity() {
 
     internal fun openCreation(action: Creation) {
         if (action == Creation.SCAN) {
-            startActivity(android.content.Intent(this, ScanActivity::class.java))
+            startActivity(android.content.Intent(this, ScanActivity::class.java).putExtra("scanAccent", alertAccent()))
             return
         }
         val examples = if (action == Creation.JOIN) filesModel.pdfExamples() else emptyList()

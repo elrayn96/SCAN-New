@@ -158,6 +158,19 @@ O titular confirmou a instalação Debug em 43 s e a aprovação de 15/15 testes
 - [ ] Galaxy A06 em modo avião — comparar lista, grelha, pesquisa com e sem resultados, filtros, calendário, estado vazio, menu, renomeação e tema escuro com 01, 02 e 06. Conferir pesquisa de “recibo”, 2 resultados, Hoje sem resultados, intervalo invertido, cancelamento e reposição. Rodar com pesquisa e pré-visualização abertas. Verificar fonte ampliada, teclado, gestos, três botões e TalkBack.
 - [ ] Obter validação visual explícita do titular. Funcionalidades reais e respectivos estados de implementação, teste e validação continuam pendentes.
 
+### Fase 03-B — 16 de Dezembro de 2026
+- [x] Diagnóstico v2 do titular antes das novas correcções. 71/71 JVM aprovados. No SM-A065F, 39 dos 47 instrumentados passaram, sete falharam e a captura com cameraFixture foi ignorada. O Logcat confirmou Preview 720x0.
+- [ ] Revalidar no A06 o visor, a reabertura, o botão Criar e os diálogos após a correcção. Inventário de 48 instrumentados. Ver guia da 03-B.
+- [ ] Relatório Android de 16/12 às 18h03. 47 casos, 36 aprovados, 10 falhas e CameraDeviceTest ignorado. Falharam CameraPreviewTest (1), HomeScreenTest (2), NavigationShellTest (4) e RefinementTest (3). Aguardar detalhes por classe, Logcat e nova execução após os ajustes de teste.
+- [x] Instalação debug comunicada no SM-A065F com Android 16. Corrigida a passagem da direcção ao CameraX após um erro WrongConstant e 65 avisos no Lint. Pendente nova execução do Lint e confirmação dos testes instrumentados.
+
+- [x] Correcções do PR #12 após o relato de 66 aprovações e 3 falhas JVM em 69 testes no Windows. Substituição de metadados, enquadramento do visor, arranque e fundo de alertas revistos.
+- [ ] Confirmar os três casos e a restante suite, Lint, compilação, transmissão e captura reais no A06, transição e contraste. O inventário de 71 testes JVM e 47 instrumentados não é uma execução. Evidência e limitações no guia da fase.
+
+- [x] Integração autorizada da 03-A e implementação de [recorte e lote](docs/testing/PHASE-03B.md).
+- [x] Detector C++ em 15 cenários sintéticos e validação estática de recursos.
+- [ ] Compilação Android, Lint, execução de 69 testes JVM e 46 instrumentados, avaliação no Galaxy A06 e aprovação.
+
 ### Fase 03-A — 16 de Dezembro de 2026
 
 - [x] Implementação de captura manual, revisão, sessão privada e correcções de UX da 02-J. [Pormenores e avaliação](docs/testing/PHASE-03A.md).
@@ -226,6 +239,14 @@ Linux com OpenJDK 21. O Wrapper sem bit executável foi chamado por `sh gradlew`
 | connectedDebugAndroidTest | Sem dispositivo | Sem dispositivo |
 
 Sem SDK, adb, dispositivo, compilador Kotlin autónomo ou APK disponível para medição. Debug, Release e AndroidTest sem tamanho antes ou depois. Os 5,917, 4,739 e 0,590 MiB da fundação e os cerca de 8 MB indicados pelo titular são históricos. Manter os objectivos de 10 MB preferenciais e 20 MB máximos. A condição de integração foi posteriormente satisfeita pela autorização de encerramento acima.
+
+## Revisão 03-B do visor e recorte
+
+Em 17 de Dezembro foram revistas nove capturas. Ver auditoria em [03-B](docs/testing/PHASE-03B.md). Inventário actualizado para 77 JVM e 52 instrumentados. Execução Android e aprovação pendentes.
+
+Ver [evidências e avaliação](docs/testing/PHASE-03B.md). Arestas solidárias, lupa, rotação, lote, saída e iconografia revistos. 15 verificações nativas aprovadas. Inventário de 75 testes JVM e 50 instrumentados, execução Gradle pendente. Câmara física e avaliação pessoal pendentes. Mantidos os estados D/I/T/V.
+
+Correcção 03-B em avaliação. [Evidência e VM-01 a VM-11](docs/testing/03B-CORRECCAO.md). Bancada nativa executada. Android e validação do titular pendentes.
 
 ## Requisitos funcionais — matriz A.2
 

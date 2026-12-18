@@ -1,0 +1,127 @@
+#pragma once
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <vector>
+
+namespace scan {
+struct Point { int x, y; };
+struct Detection {
+    std::array<float,8> corners{};
+    float confidence = 0, light = 0, sharpness = 0;
+};
+
+// Linear-time connected edge components on a small luminance plane.
+inline Detection detect(const uint8_t* y, int w, int h) {
+    Detection best;
+    if (!y || w < 20 || h < 20 || w > 512 || h > 512) return best;
+    thread_local std::vector<uint8_t> edge,seen;
+    thread_local std::vector<int> queue;
+    edge.assign(w*h,0);
+    int light = 0;
+    for (int j=1;j<h-1;++j) for (int i=1;i<w-1;++i) {
+        int p=j*w+i;
+        light+=y[p];
+        int g=std::abs(y[p-1]-y[p+1])+std::abs(y[p-w]-y[p+w]);
+        if (g>=13) edge[p]=std::min(255,g);
+    }
+    best.light=float(light)/((w-2)*(h-2));
+    // A second, filled-region hypothesis separates paper from a textured surround.
+    for(int pass=0;pass<2;pass++) {
+        seen.assign(w*h,0);
+        auto candidate = [&](int p) {
+            return pass ? y[p] > best.light+5 : edge[p]>0;
+        };
+        for (int start=0;start<w*h;++start) {
+            if (seen[start] || !candidate(start)) continue;
+            queue.clear();
+            queue.push_back(start);
+            seen[start]=true;
+            std::array<Point,4> q;
+            q.fill({start%w,start/w});
+            for (size_t t=0;t<queue.size();++t) {
+                int p=queue[t];
+                Point a{p%w,p/w};
+                if (a.x+a.y<q[0].x+q[0].y) q[0]=a;
+                if (a.x-a.y>q[1].x-q[1].y) q[1]=a;
+                if (a.x+a.y>q[2].x+q[2].y) q[2]=a;
+                if (a.x-a.y<q[3].x-q[3].y) q[3]=a;
+                if(a.x==0 || a.y==0 || a.x==w-1 || a.y==h-1) continue;
+                for (int dx=-1;dx<=1;++dx) for (int dy=-1;dy<=1;++dy) {
+                    int n=p+dx+w*dy;
+                    if (!seen[n] && candidate(n)) { seen[n]=true; queue.push_back(n); }
+                }
+            }
+            if (queue.size()<size_t((w+h)/2)) continue;
+            // Four diagonal extrema can coincide on rotated paper. Also try extrema
+            // along sensor axes, retaining the same clockwise winding.
+            for(int axis=0;axis<2;axis++){
+                if(axis) {
+                    q.fill({start%w,start/w});
+                    for(int pos:queue) {
+                        Point a{pos%w,pos/w};
+                        if(a.y<q[0].y)q[0]=a;
+                        if(a.x>q[1].x)q[1]=a;
+                        if(a.y>q[2].y)q[2]=a;
+                        if(a.x<q[3].x)q[3]=a;
+                    }
+                }
+                float area=0, support=0, sharp=0, contrast=0, continuity=0;
+                int brighter=0,darker=0;
+                bool valid=true;
+                for(int k=0;k<4;k++) {
+                    Point a=q[k], b=q[(k+1)%4], c=q[(k+2)%4];
+                    int dx=b.x-a.x, dy=b.y-a.y;
+                    area+=a.x*b.y-a.y*b.x;
+                    if(dx*(c.y-b.y)-dy*(c.x-b.x)<w*h/40) { valid=false; break; }
+                    if(a.x<3 || a.y<3 || a.x>=w-3 || a.y>=h-3){valid=false;break;}
+                    int hits=0, run=0, gap=0, pos=0, neg=0;
+                    float length=std::hypot(float(dx),float(dy));
+                    int nx=std::lround(-3*dy/length), ny=std::lround(3*dx/length);
+                    for(int s=1;s<=32;++s) {
+                        int x=a.x+dx*s/33, v=a.y+dy*s/33, peak=0;
+                        for(int i=std::max(0,x-2);i<=std::min(w-1,x+2);++i)
+                            for(int j=std::max(0,v-2);j<=std::min(h-1,v+2);++j)
+                                peak=std::max(peak,int(edge[j*w+i]));
+                        auto sample=[&](int sign) {
+                            return int(y[std::clamp(v+sign*ny,0,h-1)*w+std::clamp(x+sign*nx,0,w-1)]);
+                        };
+                        int delta=sample(1)-sample(-1);
+                        pos+=delta>=10;
+                        neg+=delta<=-10;
+                        contrast+=std::min(1.f,std::abs(delta)/60.f);
+                        if(peak && std::abs(delta)>=10){hits++;run=0;}
+                        else gap=std::max(gap,++run);
+                        sharp+=peak;
+                    }
+                    if(hits<23 || gap>7 || std::max(pos,neg)<21){valid=false;break;}
+                    brighter+=pos; darker+=neg;
+                    continuity+=1-gap/32.f;
+                    support+=hits;
+                }
+                area/=2*w*h;
+                if(!valid || area<0.13f || area>0.97f) continue;
+                if(std::max(brighter,darker)<94) continue;
+                // Small dark panels are ambiguous. Keep the manual path instead.
+                if(darker>brighter && area<.24f) continue;
+                float score=.42f*support/128+.18f*continuity/4+.16f*contrast/128+
+                    .14f*std::min(1.f,area/.55f)+.10f*std::max(brighter,darker)/128;
+                if(score<=best.confidence) continue;
+                // Keep the top-left first even when the axis proposal starts at top-right.
+                auto first=std::min_element(q.begin(),q.end(),[](Point a,Point b){
+                    return a.x+a.y<b.x+b.y;
+                });
+                std::rotate(q.begin(),first,q.end());
+                best.confidence=score;
+                best.sharpness=sharp/128;
+                for(int k=0;k<4;k++) {
+                    best.corners[k*2]=float(q[k].x)/(w-1);
+                    best.corners[k*2+1]=float(q[k].y)/(h-1);
+                }
+            }
+        }
+    }
+    return best;
+}
+}

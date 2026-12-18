@@ -101,6 +101,7 @@ internal open class HomeViews(val context: Context) {
         icon(image, if (selected) R.color.accent else R.color.ink, 48).apply {
             setPadding(dp(13))
             contentDescription = name
+            tooltipText = name
             isSelected = selected
             if (selected) setBackgroundResource(R.drawable.bg_badge)
         }.tap(action)

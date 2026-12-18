@@ -98,7 +98,7 @@ internal fun HomeViews.storageCard(low: Boolean, toggle: () -> Unit) = column().
         put(row().apply {
             addView(View(context).apply { setBackgroundColor(context.getColor(tint)) }, dp(10), dp(10))
             val warn = low && i == 2
-            put(label(title, 13, warn, if (warn) R.color.destructive_text else R.color.ink), 1f, 8)
+            put(label(title, 13, warn, if (warn) R.color.warning_label else R.color.ink), 1f, 8)
         }, gap = 6)
     }
     put(link(if (low) R.string.storage_restore else R.string.storage_simulate, toggle))

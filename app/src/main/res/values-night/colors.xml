@@ -11,11 +11,14 @@
     <color name="canvas_light">#131F33</color>
     <color name="canvas_violet">#393762</color>
     <color name="canvas_blue">#214678</color>
+    <color name="alert_unread_surface">#10192A</color>
     <color name="create_glass">#F6202D40</color>
     <color name="create_tile_fill">#B326354B</color>
     <color name="destructive_text">#FFB8BF</color>
     <color name="card_glass">#B3202D40</color>
     <color name="badge_glass">#B3173F69</color>
     <color name="space_docs">#FFD075</color><color name="space_other">#79B8FF</color><color name="space_free">#54E3AC</color>
-    <color name="space_warning">#FF8493</color>
+    <color name="space_warning">#FF3030</color>
+    <color name="import_photo">#50DFCA</color><color name="import_pdf">#FF96A2</color>
+    <color name="warning_label">#FF6666</color>
 </resources>

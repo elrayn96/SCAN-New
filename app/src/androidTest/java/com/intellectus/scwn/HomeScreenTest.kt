@@ -53,7 +53,7 @@ class HomeScreenTest {
             onView(withText("Resultados (2)")).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withContentDescription(R.string.filters)).perform(scrollTo(), click())
             onView(withText(R.string.today)).inRoot(isDialog()).perform(scrollTo(), click())
-            pressBack()
+            dismissAndAwaitDialog { pressBack() }
             onView(withId(R.id.search_input)).check(matches(withText("recibo")))
             onView(withText("Resultados (2)")).perform(scrollTo())
             onView(withContentDescription(R.string.filters)).perform(scrollTo(), click())
@@ -99,9 +99,27 @@ class HomeScreenTest {
                 isDescendantOfA(withId(R.id.home_scroll)))).perform(click())
             onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
             onView(withText(R.string.toggle_alert)).perform(click())
-            onView(withText(R.string.alert_new)).check(matches(isDisplayed()))
-            onView(withText(R.string.sample_alert)).check(matches(isDisplayed())).perform(click())
-            onView(withText(R.string.alert_new)).check(androidx.test.espresso.assertion.ViewAssertions.doesNotExist())
+            val notification = onView(withText(R.string.sample_alert))
+            fun assertReadState(expected: Int) {
+                notification.check { view, _ ->
+                    val row = view.parent as android.view.View
+                    if (expected == R.string.alert_new) {
+                        val surface = row.background as android.graphics.drawable.GradientDrawable
+                        val fill = requireNotNull(surface.color).defaultColor
+                        val normal = view.context.getColor(R.color.create_glass)
+                        org.junit.Assert.assertTrue(android.graphics.Color.luminance(fill) <
+                            android.graphics.Color.luminance(normal))
+                        org.junit.Assert.assertTrue(row.isClickable)
+                    } else {
+                        org.junit.Assert.assertFalse(row.isClickable)
+                    }
+                    org.junit.Assert.assertEquals(view.context.getString(expected),
+                        androidx.core.view.ViewCompat.getStateDescription(row)?.toString())
+                }
+            }
+            assertReadState(R.string.alert_new)
+            notification.perform(click())
+            assertReadState(R.string.alert_read)
             onView(withText(R.string.toggle_alert)).perform(click())
             onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
             pressBack()
@@ -119,7 +137,8 @@ class HomeScreenTest {
             onView(withText(R.string.pdf_suffix)).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(isAssignableFrom(EditText::class.java)).inRoot(isDialog())
                 .perform(replaceText("Aula.pdf"), closeSoftKeyboard())
-            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
+            onView(isAssignableFrom(EditText::class.java)).inRoot(isDialog()).check(matches(withText("Aula.pdf")))
+            dismissAndAwaitDialog { clickNameDialogButton(android.R.id.button1) }
             menu("Aula.pdf")
             onView(withText(R.string.files_like)).inRoot(isDialog()).perform(scrollTo(), click())
             scenario.recreate()
