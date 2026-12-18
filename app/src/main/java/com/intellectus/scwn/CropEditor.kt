@@ -89,6 +89,7 @@ internal class CropEditor(
         if (!history.save()) notice(R.string.cam_save_error)
         val token = ++revision
         val activeThumb = thumbs.getChildAt(index) as ImageView
+        activeThumb.tag = null
         val editedPage = page
         executor.execute {
             if (token != revision) return@execute
@@ -203,7 +204,7 @@ internal class CropEditor(
                 tap { if (number != index) switchTo(number) }
             }
             thumbs.addView(thumb,LinearLayout.LayoutParams(dp(56),dp(64)).apply { marginEnd = dp(5) })
-            if (number == index) ui.thumbnail(item,thumb) else thumb.post { if (photo.parent === root && !executor.isShutdown) ui.thumbnail(item,thumb) }
+            ui.thumbnail(item,thumb)
         }
         thumbs.put(button(R.drawable.add_page,R.string.cam_add) { host.review(-1) })
         strip.post { strip.scrollTo(index*dp(61)-strip.width/2+dp(28),0) }

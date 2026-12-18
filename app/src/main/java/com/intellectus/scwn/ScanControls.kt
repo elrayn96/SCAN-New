@@ -55,12 +55,18 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     fun thumbnail(page: Shot, target: ImageView) = decode(page, target, false)
 
     private fun decode(page: Shot, target: ImageView, small: Boolean) {
+        val request = Any()
+        target.tag = request
         val token = revision
         decoder.execute {
             if (token != revision) return@execute
-            val result = PageImage.read(page, if (small) 96 else 144)
+            val result = PageImage.read(page, if (small) 96 else 144)?.let { image ->
+                val saved = EditHistory(java.io.File(page.file.path + ".edit"))
+                if (saved.initialized) runCatching { PageImage.rectify(image,saved.edit) }.getOrDefault(image)
+                else image
+            }
             root.post {
-                if (token == revision) {
+                if (token == revision && target.tag === request) {
                     if (result != null) target.setImageBitmap(result)
                     else Toast.makeText(context, R.string.cam_review_error, Toast.LENGTH_SHORT).show()
                 }
