@@ -182,6 +182,11 @@ internal class HomeScreen(
                             listOf(R.string.sample_alert, R.string.alert_previous).forEachIndexed { index, title ->
                                 val fresh = index == 0 && unread
                                 content.put(column().apply {
+                                    val normal = android.graphics.drawable.GradientDrawable().apply {
+                                        cornerRadius = dp(12).toFloat()
+                                        setColor(context.getColor(R.color.surface))
+                                    }
+                                    background = normal
                                     setPadding(dp(10))
                                     androidx.core.view.ViewCompat.setStateDescription(this,
                                         str(if (fresh) R.string.alert_new else R.string.alert_read))
@@ -205,11 +210,11 @@ internal class HomeScreen(
                                             setOnClickListener(null)
                                             isClickable = false
                                             foreground = null
-                                            background = null
+                                            background = normal
                                             if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
                                                 // Animate only the row surface, behind the label.
                                                 val fade = android.graphics.drawable.TransitionDrawable(arrayOf(
-                                                    highlight, android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)))
+                                                    highlight, normal))
                                                 fade.isCrossFadeEnabled = true
                                                 background = fade
                                                 fade.startTransition(150)
