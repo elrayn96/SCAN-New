@@ -11,7 +11,7 @@ bool inside(const Quad& q,int x,int y) {
     }
     return true;
 }
-int main(){
+int main(int argc,char**){
     constexpr int w=288,h=216;
     std::vector<double> times;
     int good=0,fp=0,found=0;
@@ -67,4 +67,5 @@ int main(){
     rusage usage{};getrusage(RUSAGE_SELF,&usage);
     std::cout<<"TP/10 "<<good<<" FP/5 "<<fp<<" IoU/10 "<<iou/10<<" error matched "<<err/std::max(1,found)
              <<" p50/p95 ms "<<times[225]<<" "<<times[427]<<" RSS KiB "<<usage.ru_maxrss<<"\n";
+    return argc>1 && (good!=10 || fp || err>0.05) ? 1 : 0;
 }
