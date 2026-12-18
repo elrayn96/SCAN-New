@@ -25,7 +25,7 @@ internal object PageImage {
     }
 
     fun detect(bitmap: Bitmap): List<Float>? {
-        val scale = min(1f, 288f / max(bitmap.width, bitmap.height))
+        val scale = min(1f, 480f / max(bitmap.width, bitmap.height))
         val w = (bitmap.width * scale).toInt()
         val h = (bitmap.height * scale).toInt()
         if (min(w,h)<20) return null

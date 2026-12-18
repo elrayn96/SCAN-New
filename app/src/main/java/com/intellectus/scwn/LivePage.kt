@@ -74,6 +74,10 @@ internal class LivePage(
     }
     private var outline: FloatArray? = null
     private var missingSince = -1L
+    private val tracker = OutlineTracker()
+    private var buffer = ByteArray(0)
+    private var interval = 70L
+    private val clearOld = Runnable { outline = null; status.visibility = GONE; invalidate() }
     private var lastFrame = 0L
     init {
         stage.addView(this)
@@ -94,7 +98,7 @@ internal class LivePage(
     override fun analyze(image: ImageProxy) {
         try {
             val now = SystemClock.elapsedRealtime()
-            if (now - lastFrame < 100) return
+            if (now - lastFrame < interval) return
             lastFrame = now
             val crop = image.cropRect
             val plane = image.planes[0]
@@ -103,15 +107,17 @@ internal class LivePage(
             val w = crop.width()/step
             val h = crop.height()/step
             if (minOf(w,h)<20) return
-            val data = ByteArray(w*h)
+            if (buffer.size < w*h) buffer = ByteArray(w*h)
+            val data = buffer
             for (j in 0 until h) {
                 val row = (crop.top+j*step)*plane.rowStride + crop.left*plane.pixelStride
                 for (i in 0 until w) data[j*w+i] = buf.get(row+i*step*plane.pixelStride)
             }
             val result = NativeBridge.detect(data,w,h) ?: return
+            interval = ((SystemClock.elapsedRealtime()-now)*2).coerceIn(60L,160L)
             val signature = IntArray(144) { data[(it/12*h/12)*w + it%12*w/12].toInt() and 255 }
             val rotation = image.imageInfo.rotationDegrees
-            val corners = if (result[8] < .60f) null else FloatArray(8).apply {
+            val corners = if (result[8] < .70f) null else FloatArray(8).apply {
                 for (i in 0..3) {
                     val (x,y) = upright(result[2*i],result[2*i+1],rotation)
                     this[2*i] = x
@@ -120,12 +126,13 @@ internal class LivePage(
             }
             host.runOnUiThread {
                 if (!active() || !isAttachedToWindow) return@runOnUiThread
-                val old = outline
-                outline = if (corners != null && old != null)
-                    FloatArray(8) { old[it]*.55f + corners[it]*.45f } else corners
+                if (SystemClock.elapsedRealtime()-now > 220) return@runOnUiThread
+                removeCallbacks(clearOld)
+                postDelayed(clearOld,320)
+                outline = tracker.update(corners,now)
                 invalidate()
                 val seconds = delay()
-                val count = gate.update(corners, signature, seconds >= 0 && result[8] >= .70f &&
+                val count = gate.update(corners, signature, seconds >= 0 && outline != null && result[8] >= .78f &&
                     result[9] in 32f..244f && result[10] > 45f, now, seconds)
                 if (corners != null) missingSince = -1L
                 else if (missingSince < 0) missingSince = now
