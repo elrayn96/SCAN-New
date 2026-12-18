@@ -53,6 +53,8 @@ class ScanActivity : AppCompatActivity() {
     private var provider: ProcessCameraProvider? = null
     private var camera: Camera? = null
     private var capture: ImageCapture? = null
+    internal var inReview = false
+    internal fun selectedPage(number: Int) { reviewing = number }
     private var reviewing = -1
     private var generation = 0
     private var exitDialog: AlertDialog? = null
@@ -73,6 +75,7 @@ class ScanActivity : AppCompatActivity() {
             v.setPadding(safe.left, safe.top, safe.right, safe.bottom)
             insets
         }
+        inReview = savedInstanceState?.getBoolean("reviewMode") ?: false
         reviewing = savedInstanceState?.getInt("page", -1) ?: prefs.getInt("draftPage", -1)
         mode = savedInstanceState?.getInt("mode") ?: prefs.getInt("draftMode",0).coerceIn(resources.getStringArray(R.array.cam_modes).indices)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -90,6 +93,7 @@ class ScanActivity : AppCompatActivity() {
     private fun permitted() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("reviewMode",inReview)
         outState.putInt("page", reviewing)
         outState.putInt("mode", mode)
         super.onSaveInstanceState(outState)
@@ -272,6 +276,7 @@ class ScanActivity : AppCompatActivity() {
 
     internal fun review(index: Int) {
         if (state.busy) return
+        if (index < 0) inReview = false
         reviewing = index
         render()
     }

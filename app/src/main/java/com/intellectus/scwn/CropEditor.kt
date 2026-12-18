@@ -10,15 +10,19 @@ import android.graphics.drawable.GradientDrawable
 import java.util.concurrent.ExecutorService
 
 internal class CropEditor(
-    private val host: ScanActivity, private val session: CaptureSession, private val index: Int,
+    private val host: ScanActivity, private val session: CaptureSession, private var index: Int,
     private val ui: ScanControls, private val executor: ExecutorService
 ) : HomeViews(host) {
-    private val page = session.pages[index]
-    private val history = session.history(page)
+    private var page = session.pages[index]
+    private var history = session.history(page)
     private val photo = CropSurface(host) { next -> history.apply(next); refresh() }
     private var original: Bitmap? = null
     private var detected: List<Float>? = null
-    private var preview = false
+    private var preview = host.inReview
+    private val counter = ui.caption(str(R.string.cam_count,index+1,session.pages.size))
+    private val carousel = ReviewStrip(host) { step -> switchTo(index+step) }
+    private val strip = HorizontalScrollView(host)
+    private val thumbs = row()
     @Volatile private var revision = 0
     private var lastPreview: Bitmap? = null
     private val undo = button(R.drawable.edit_undo, R.string.crop_undo) { history.undo(); refresh() }
@@ -43,7 +47,10 @@ internal class CropEditor(
         tools.visibility = View.VISIBLE
         revision++
         val previous = lastPreview
-        if (!apply && preview && previous != null) photo.display(previous,history.edit,false)
+        if (!apply && preview && previous != null) {
+            photo.visibility = View.GONE
+            carousel.visibility = View.VISIBLE
+        }
         else refresh()
         return true
     }
@@ -51,6 +58,7 @@ internal class CropEditor(
     private fun rotate(quarterTurn: Boolean) {
         val source = original ?: return
         if (pending != null) return
+        carousel.visibility = View.GONE
         tools.visibility = View.GONE
         rotationPanel.visibility = View.VISIBLE
         val value = ui.caption("")
@@ -80,11 +88,29 @@ internal class CropEditor(
         val edit = history.edit
         if (!history.save()) notice(R.string.cam_save_error)
         val token = ++revision
+        val activeThumb = thumbs.getChildAt(index) as ImageView
+        val editedPage = page
+        executor.execute {
+            if (token != revision) return@execute
+            val small = runCatching { PageImage.read(editedPage,180)?.let { PageImage.rectify(it,edit) } }.getOrNull()
+            if (small != null) host.runOnUiThread {
+                if (photo.parent === ui.root && session.history(editedPage).edit == edit)
+                    activeThumb.setImageBitmap(small)
+            }
+        }
         for (i in 0 until toolbar.childCount) toolbar.getChildAt(i).isEnabled = true
         undo.isEnabled = history.canUndo
         redo.isEnabled = history.canRedo
         listOf(undo,redo).forEach { it.alpha = if (it.isEnabled) 1f else .35f }
         action.setText(if (preview) R.string.crop_edit else R.string.crop_review)
+        host.inReview = preview
+        if (!preview || carousel.visibility != View.VISIBLE) {
+            carousel.visibility = View.GONE
+            carousel.clear()
+        } else {
+            carousel.bind(-1,null)
+            carousel.bind(1,null)
+        }
         lastPreview = null
         photo.visibility = View.VISIBLE
         action.isEnabled = true
@@ -92,13 +118,16 @@ internal class CropEditor(
             photo.display(bitmap,edit,true)
             return
         }
-        photo.visibility = View.INVISIBLE
+        photo.visibility = if (carousel.visibility == View.VISIBLE) View.GONE else View.INVISIBLE
         action.setText(R.string.crop_loading)
         action.isEnabled = false
+        val selected = page
         executor.execute {
             if (token != revision) return@execute
             val output = runCatching {
-                val full = PageImage.read(page,4096) ?: bitmap
+                val limit = if (Runtime.getRuntime().maxMemory() < 256L*1024*1024) 2048 else 4096
+                val full = if (maxOf(bitmap.width,bitmap.height)*2 <= limit)
+                    PageImage.read(selected,limit) ?: bitmap else bitmap
                 PageImage.rectify(full,edit)
             }.getOrNull()
             host.runOnUiThread {
@@ -107,7 +136,13 @@ internal class CropEditor(
                     action.setText(R.string.crop_edit)
                     action.isEnabled = true
                     lastPreview = output
-                    if (output != null) photo.display(output,edit,false)
+                    if (output != null) {
+                        photo.visibility = View.GONE
+                        carousel.visibility = View.VISIBLE
+                        carousel.bind(0,output)
+                        carousel.contentDescription = counter.text
+                        neighbours(token)
+                    }
                     else { preview = false; notice(R.string.cam_review_error); refresh() }
                 }
             }
@@ -118,7 +153,7 @@ internal class CropEditor(
         val root = ui.root
         root.put(row().apply {
             addView(Space(host),LinearLayout.LayoutParams(dp(96),0))
-            put(ui.caption(str(R.string.cam_count,index+1,session.pages.size)),1f)
+            put(counter,1f)
             put(button(R.drawable.edit_delete,R.string.crop_remove) {
                 AlertDialog.Builder(host).setMessage(R.string.crop_confirm)
                     .setNegativeButton(R.string.cam_keep,null)
@@ -128,6 +163,8 @@ internal class CropEditor(
         })
         photo.contentDescription = str(R.string.crop_edit)
         root.addView(photo,LinearLayout.LayoutParams(-1,0,1f))
+        root.addView(carousel,LinearLayout.LayoutParams(-1,0,1f))
+        carousel.visibility = View.GONE
         val controls = toolbar
         controls.put(undo)
         controls.put(redo)
@@ -151,8 +188,6 @@ internal class CropEditor(
             isFillViewport = true
             addView(controls)
         })
-        val strip = HorizontalScrollView(host)
-        val thumbs = row()
         strip.addView(thumbs)
         session.pages.forEachIndexed { number, item ->
             val thumb = ImageView(host).apply {
@@ -165,7 +200,7 @@ internal class CropEditor(
                     if (number == index) setStroke(dp(2),Color.rgb(35,148,255))
                 }
                 setPadding(dp(3),dp(3),dp(3),dp(3))
-                tap { if (number != index) host.review(number) }
+                tap { if (number != index) switchTo(number) }
             }
             thumbs.addView(thumb,LinearLayout.LayoutParams(dp(56),dp(64)).apply { marginEnd = dp(5) })
             if (number == index) ui.thumbnail(item,thumb) else thumb.post { if (photo.parent === root && !executor.isShutdown) ui.thumbnail(item,thumb) }
@@ -208,11 +243,61 @@ internal class CropEditor(
         footer.put(action.tap { preview = !preview; refresh() }, if (short) 1f else 0f)
         root.put(tools)
         root.put(rotationPanel.apply { visibility = View.GONE })
+        loadPage()
+    }
+
+    private fun neighbours(token: Int) {
+        for (offset in listOf(-1,1)) {
+            val shot = session.pages.getOrNull(index+offset) ?: continue
+            val saved = session.history(shot).let { if (it.initialized) it.edit else null }
+            executor.execute {
+                if (token != revision) return@execute
+                val reduced = runCatching {
+                    val b = PageImage.read(shot,800) ?: return@execute
+                    PageImage.rectify(b,saved ?: PageEdit(PageImage.detect(b) ?: wholePage))
+                }.getOrNull()
+                host.runOnUiThread {
+                    if (token == revision && carousel.parent === ui.root) carousel.bind(offset,reduced)
+                }
+            }
+        }
+    }
+
+    private fun switchTo(number: Int) {
+        if (number !in session.pages.indices || number == index) return
+        val side = number-index
+        val placeholder = if (preview && kotlin.math.abs(side)==1) carousel.neighbour(side) else null
+        index = number
+        host.selectedPage(number)
+        counter.text = str(R.string.cam_count,index+1,session.pages.size)
+        page = session.pages[number]
+        history = session.history(page)
+        original = null
+        lastPreview = null
+        carousel.clear()
+        carousel.bind(0,placeholder)
+        carousel.contentDescription = counter.text
+        photo.visibility = if (preview) View.GONE else View.INVISIBLE
+        for (i in session.pages.indices) {
+            val item = thumbs.getChildAt(i)
+            item.isSelected = i==number
+            (item.background as GradientDrawable).setStroke(if (i==number) dp(2) else 0,Color.rgb(35,148,255))
+        }
+        strip.smoothScrollTo(index*dp(61)-strip.width/2+dp(28),0)
+        action.isEnabled = false
+        for (i in 0 until toolbar.childCount) toolbar.getChildAt(i).isEnabled = false
+        loadPage()
+    }
+
+    private fun loadPage() {
+        val token = ++revision
+        val selected = page
         executor.execute {
-            val source = runCatching { PageImage.read(page,1600) }.getOrNull()
+            if (token != revision) return@execute
+            val source = runCatching { PageImage.read(selected,1600) }.getOrNull()
             val corners = source?.let { PageImage.detect(it) }
             host.runOnUiThread {
-                if (photo.parent !== ui.root) return@runOnUiThread
+                if (token != revision || photo.parent !== ui.root) return@runOnUiThread
                 if (source == null) { notice(R.string.cam_review_error); return@runOnUiThread }
                 original = source
                 detected = corners
