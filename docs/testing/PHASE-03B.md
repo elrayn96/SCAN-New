@@ -138,3 +138,5 @@ Passaram 15 casos C++ com UBSan, análise de 123 XML e referências, preservaç�
 - No recorte, desloca a aresta esquerda até sobrarem dois terços da folha. Compara as letras seleccionadas com a proposta a 270° e com Rever e editar. Experimenta também Página inteira para incluir as quatro letras.
 - Com uma folha inclinada, aprecia a cruz da lupa, a visibilidade das cápsulas e a resposta ao rodar e espelhar. Indica qualquer ícone que continue ambíguo.
 - Com duas páginas descartáveis, toca no X. Avalia a identificação da sessão e a clareza das opções antes de cancelar ou guardar. Descartar elimina as páginas.
+
+[Correcção local, bancada sintética e avaliação pendente](03B-CORRECCAO.md)

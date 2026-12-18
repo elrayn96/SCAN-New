@@ -9,6 +9,12 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+### 03-B — Correcção local pendente de validação
+
+- Detector por bordas e regiões, estabilização e exposição junto do foco.
+- Régua circular, revisão em carrossel, miniaturas editadas e cores de sessão.
+- Ajustes de arranque e notificações. [Medições e limitações](docs/testing/03B-CORRECCAO.md).
+
 ### 03-B — Revisão de 17 de Dezembro
 
 - Rotação sobre a selecção rectificada, lupa, enquadramento alternativo CameraX, exposição contextual e contador separado.

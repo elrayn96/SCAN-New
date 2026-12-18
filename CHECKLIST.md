@@ -246,6 +246,8 @@ Em 17 de Dezembro foram revistas nove capturas. Ver auditoria em [03-B](docs/tes
 
 Ver [evidências e avaliação](docs/testing/PHASE-03B.md). Arestas solidárias, lupa, rotação, lote, saída e iconografia revistos. 15 verificações nativas aprovadas. Inventário de 75 testes JVM e 50 instrumentados, execução Gradle pendente. Câmara física e avaliação pessoal pendentes. Mantidos os estados D/I/T/V.
 
+Correcção 03-B em avaliação. [Evidência e VM-01 a VM-11](docs/testing/03B-CORRECCAO.md). Bancada nativa executada. Android e validação do titular pendentes.
+
 ## Requisitos funcionais — matriz A.2
 
 Todos os estados D/I/T/V começam sem registo de validação neste checklist. Consultar as fichas originais para evidências e propostas.
