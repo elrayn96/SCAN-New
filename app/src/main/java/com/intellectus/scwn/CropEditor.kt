@@ -54,68 +54,25 @@ internal class CropEditor(
         tools.visibility = View.GONE
         rotationPanel.visibility = View.VISIBLE
         val value = ui.caption("")
-        val dial = SeekBar(host).apply {
-            max = 359
-            minimumHeight = dp(48)
-            contentDescription = str(R.string.crop_angle)
-        }
-        val presets = row()
-        var flat: Bitmap? = null
+        revision++
+        val initial = degrees(history.edit.angle + if (quarterTurn) 90 else 0)
         fun showAngle(angle: Int) {
             val edit = history.edit.copy(angle=angle)
             pending = edit
-            if (flat != null) value.text = str(R.string.angle_value,angle)
-            for (i in 0 until presets.childCount) {
-                val item = presets.getChildAt(i) as TextView
-                item.isSelected = angle == i*90
-                item.setTextColor(if (item.isSelected) Color.rgb(105,185,255) else Color.WHITE)
-            }
-            flat?.let { photo.display(it,edit,false,orient=true) }
+            value.text = str(R.string.angle_value,angle)
+            photo.display(source,edit,true,false)
         }
-        val token = ++revision
-        val crop = history.edit.copy(angle=0,flip=false)
         val confirm = ui.caption(str(android.R.string.ok)).card(R.drawable.bg_action).tap {
             cancelRotation(true)
         }
-        confirm.isEnabled = false
-        confirm.alpha = .35f
-        photo.visibility = View.INVISIBLE
-        value.setText(R.string.crop_loading)
-        executor.execute {
-            val base = runCatching { PageImage.rectify(source,crop) }.getOrNull()
-            host.runOnUiThread {
-                if (token != revision || photo.parent !== ui.root) return@runOnUiThread
-                if (base == null) {
-                    cancelRotation()
-                    notice(R.string.cam_review_error)
-                } else {
-                    confirm.isEnabled = true
-                    confirm.alpha = 1f
-                    flat = base
-                    showAngle(dial.progress)
-                    photo.visibility = View.VISIBLE
-                }
-            }
-        }
-        for (angle in 0..270 step 90) {
-            presets.put(ui.caption(str(R.string.angle_value,angle)).tap { dial.progress = angle },1f)
-        }
-        dial.progress = (history.edit.angle + 360 + if (quarterTurn) 90 else 0) % 360
-        dial.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(bar: SeekBar, progress: Int, user: Boolean) = showAngle(progress)
-            override fun onStartTrackingTouch(bar: SeekBar) {}
-            override fun onStopTrackingTouch(bar: SeekBar) {}
-        })
-        rotationPanel.put(row().apply {
-            put(value)
-            put(dial,1f)
-        })
-        rotationPanel.put(presets)
+        photo.visibility = View.VISIBLE
+        rotationPanel.put(value)
+        rotationPanel.put(AngleRuler(host,initial,::showAngle))
         rotationPanel.put(row().apply {
             put(ui.caption(str(R.string.cam_keep)).tap { cancelRotation() },1f)
             put(confirm,1f)
         })
-        showAngle(dial.progress)
+        showAngle(initial)
     }
 
     private fun refresh() {
@@ -186,20 +143,6 @@ internal class CropEditor(
             refresh()
         })
         controls.put(button(R.drawable.edit_rotate,R.string.crop_rotate) { rotate(true) })
-        val mirror = button(R.drawable.edit_flip,R.string.crop_flip) {}
-        mirror.tap {
-            PopupMenu(host,mirror).apply {
-                menu.add(0,1,0,R.string.flip_x)
-                menu.add(0,2,1,R.string.flip_y)
-                setOnMenuItemClickListener {
-                    history.apply(history.edit.mirrored(it.itemId == 2))
-                    refresh()
-                    true
-                }
-                show()
-            }
-        }
-        controls.put(mirror)
         controls.put(button(R.drawable.edit_adjust,R.string.crop_angle) { rotate(false) })
         for (i in 0 until controls.childCount) controls.getChildAt(i).isEnabled = false
         controls.gravity = Gravity.CENTER

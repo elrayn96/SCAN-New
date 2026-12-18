@@ -25,3 +25,6 @@ internal fun exposureIndex(position: Int, low: Int, high: Int): Int {
     val limit = if (position < 100) low else high
     return neutral + ((limit-neutral)*abs(position-100)/100f).roundToInt()
 }
+
+internal fun degrees(value: Int) = Math.floorMod(value,360)
+internal fun notable(value: Int) = value%30 == 0 || value%45 == 0
