@@ -17,7 +17,7 @@ internal fun Activity.brandLaunch() {
         var reveal: (() -> Unit)? = null
         override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
             super.onWindowFocusChanged(hasWindowFocus)
-            if (hasWindowFocus) reveal?.invoke()
+            if (hasWindowFocus) postOnAnimation { reveal?.invoke() }
         }
     }.apply {
         setBackgroundResource(R.color.canvas_base)
@@ -26,7 +26,7 @@ internal fun Activity.brandLaunch() {
     with(HomeViews(this)) {
         val mark = column().apply {
             gravity = Gravity.CENTER
-            val size = dp(if (resources.configuration.screenHeightDp < 400) 64 else 96)
+            val size = dp(96)
             addView(ImageView(context).apply {
                 setImageResource(R.mipmap.ic_launcher)
                 scaleType = ImageView.ScaleType.FIT_CENTER
@@ -38,6 +38,9 @@ internal fun Activity.brandLaunch() {
             put(label(str(R.string.intellectus), 15, true).apply { gravity = Gravity.CENTER })
         }
         layer.addView(mark, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        mark.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            mark.translationY = (mark.height - dp(96)) / 2f + (layer.paddingBottom - layer.paddingTop) / 2f
+        }
         layer.addView(footer, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
             .apply { bottomMargin = dp(16) })
     }

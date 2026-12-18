@@ -82,7 +82,8 @@ class MainActivity : AppCompatActivity() {
             }, gap = 64)
         }
         pager.addView(feed.page)
-        settingsPanel.render()
+        if (savedInstanceState != null) settingsPanel.render()
+        else pager.postOnAnimation { pager.post { if (!isDestroyed) settingsPanel.render() } }
         pager.addView(settingsPanel.page)
         pager.enabledForTabs = { findViewById<View>(R.id.dock_holder).isVisible }
         pager.onSelected = { markSelected(Tab.entries[it]) }
