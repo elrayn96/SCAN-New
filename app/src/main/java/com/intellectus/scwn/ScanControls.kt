@@ -28,9 +28,6 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     lateinit var stage: FrameLayout
     private var updateThumb: ((List<Shot>) -> Unit)? = null
     fun updateCounter(pages: List<Shot>) { updateThumb?.invoke(pages) }
-    private lateinit var exposureToggle: ImageView
-    private lateinit var exposure: SeekBar
-
     private var editor: CropEditor? = null
     fun cancelRotation() = editor?.cancelRotation() == true
     fun reset() { editor = null; updateThumb = null; revision++; root.removeAllViews() }
@@ -128,30 +125,6 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             ))
         }
         root.addView(stage, LinearLayout.LayoutParams(-1, 0, 1f))
-        exposure = SeekBar(host).apply {
-            visibility = View.GONE
-            contentDescription = str(R.string.cam_exposure)
-        }
-        exposure.minimumHeight = dp(48)
-        val exposureRow = row().apply {
-            visibility = View.GONE
-            setPadding(dp(16),0,dp(16),0)
-            put(icon(R.drawable.cam_sun,android.R.color.white,20))
-            put(exposure,1f)
-        }
-        // One persistent slot in the shutter row opens the EV slider on demand.
-        val ev = control(R.drawable.cam_sun,R.string.cam_exposure) {}
-        ev.isEnabled = false
-        ev.alpha = .35f
-        ev.tap {
-            val show = exposureRow.visibility != View.VISIBLE
-            exposureRow.visibility = if (show) View.VISIBLE else View.GONE
-            ev.isSelected = show
-            ev.setColorFilter(if (show) Color.YELLOW else Color.WHITE)
-        }
-        exposureToggle = ev
-        stage.addView(exposureRow,FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM))
-        exposureRow.setBackgroundColor(0xb310151d.toInt())
         val strip = HorizontalScrollView(host).apply { isHorizontalScrollBarEnabled = false }
         val choices = row()
         strip.addView(choices)
@@ -195,9 +168,6 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             tap(host::shoot)
             isEnabled = false
         }
-        controls.addView(ev, FrameLayout.LayoutParams(dp(48),dp(48),Gravity.START or Gravity.CENTER_VERTICAL).apply {
-            marginStart = dp(20)
-        })
         controls.addView(shutter, FrameLayout.LayoutParams(dp(68), dp(68), Gravity.CENTER))
         if (pages.isNotEmpty()) {
             val image = ImageView(host).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
@@ -270,32 +240,16 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
                         setColorFilter(if (isSelected) Color.YELLOW else Color.WHITE)
                     })
                 }
-                popup.showAsDropDown(flashButton, -dp(72), 0)
+                popup.showAsDropDown(flashButton, -dp(72), dp(8))
             }
         } else {
             flashButton.setOnClickListener { Toast.makeText(host, R.string.cam_no_flash, Toast.LENGTH_SHORT).show() }
             flashButton.alpha = 0.45f
         }
         val feedback = LensFeedback(host, stage, preview, camera, shot)
-        val state = info.exposureState
-        if (state.isExposureCompensationSupported) {
-            val range = state.exposureCompensationRange
-            exposure.visibility = View.VISIBLE
-            exposureToggle.isEnabled = true
-            exposureToggle.alpha = 1f
-            exposure.max = range.upper - range.lower
-            exposure.progress = state.exposureCompensationIndex - range.lower
-            exposure.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(bar: SeekBar, value: Int, user: Boolean) {
-                    if (user) control.setExposureCompensationIndex(value + range.lower)
-                }
-                override fun onStartTrackingTouch(bar: SeekBar) {}
-                override fun onStopTrackingTouch(bar: SeekBar) {}
-            })
-        }
         val pinch = ScaleGestureDetector(host, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(detector: ScaleGestureDetector): Boolean {
-                if (exposureToggle.isSelected) exposureToggle.performClick()
+                feedback.hideMeter()
                 val zoom = info.zoomState.value ?: return false
                 control.setZoomRatio((zoom.zoomRatio * detector.scaleFactor).coerceIn(zoom.minZoomRatio, zoom.maxZoomRatio))
                 return true
@@ -308,8 +262,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
                 val point = preview.meteringPointFactory.createPoint(e.x, e.y)
                 val action = FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE or FocusMeteringAction.FLAG_AWB).build()
                 if (info.isFocusMeteringSupported(action)) {
-                    feedback.focus(e.x,e.y)
-                    control.startFocusAndMetering(action)
+                    feedback.focus(e.x,e.y,action)
                 }
                 preview.performClick()
                 return true
