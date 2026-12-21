@@ -21,6 +21,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         setBackgroundColor(Color.BLACK)
         gravity = Gravity.CENTER
     }
+    val cache = ReviewCache()
     private val decoder = Executors.newSingleThreadExecutor()
     @Volatile private var revision = 0
     lateinit var shutter: View
@@ -31,7 +32,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     private var editor: CropEditor? = null
     fun cancelRotation() = editor?.cancelRotation() == true
     fun reset() { editor = null; updateThumb = null; revision++; root.removeAllViews() }
-    fun dispose() { revision++; decoder.shutdownNow() }
+    fun dispose() { revision++; decoder.shutdownNow(); cache.clear() }
 
     fun caption(value: String) = label(value, 15, true, android.R.color.white).apply {
         gravity = Gravity.CENTER

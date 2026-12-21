@@ -13,14 +13,18 @@ internal class CropEditor(
     private val host: ScanActivity, private val session: CaptureSession, private var index: Int,
     private val ui: ScanControls, private val executor: ExecutorService
 ) : HomeViews(host) {
+    private val cache = ui.cache
+    private val reviewSize = maxOf(resources.displayMetrics.widthPixels,resources.displayMetrics.heightPixels)
+        .coerceIn(1200,1600)
     private var page = session.pages[index]
+    private val persisted = mutableMapOf<Shot,PageEdit>()
     private var history = session.history(page)
     private val photo = CropSurface(host) { next -> history.apply(next); refresh() }
     private var original: Bitmap? = null
     private var detected: List<Float>? = null
     private var preview = host.inReview
     private val counter = ui.caption(str(R.string.cam_count,index+1,session.pages.size))
-    private val carousel = ReviewStrip(host) { step -> switchTo(index+step) }
+    private val carousel = ReviewStrip(host, ::zoomDetail) { step -> switchTo(index+step) }
     private val strip = HorizontalScrollView(host)
     private val thumbs = row()
     @Volatile private var revision = 0
@@ -86,14 +90,16 @@ internal class CropEditor(
     private fun refresh() {
         val bitmap = original ?: return
         val edit = history.edit
-        if (!history.save()) notice(R.string.cam_save_error)
+        if (persisted[page] != edit) {
+            if (history.save()) persisted[page] = edit else notice(R.string.cam_save_error)
+        }
         val token = ++revision
         val activeThumb = thumbs.getChildAt(index) as ImageView
         activeThumb.tag = null
         val editedPage = page
         executor.execute {
             if (token != revision) return@execute
-            val small = runCatching { PageImage.read(editedPage,180)?.let { PageImage.rectify(it,edit) } }.getOrNull()
+            val small = runCatching { cache.rendered(editedPage,edit,180) { requireNotNull(cache.read(editedPage,180)) } }.getOrNull()
             if (small != null) host.runOnUiThread {
                 if (photo.parent === ui.root && session.history(editedPage).edit == edit)
                     activeThumb.setImageBitmap(small)
@@ -126,10 +132,9 @@ internal class CropEditor(
         executor.execute {
             if (token != revision) return@execute
             val output = runCatching {
-                val limit = if (Runtime.getRuntime().maxMemory() < 256L*1024*1024) 2048 else 4096
-                val full = if (maxOf(bitmap.width,bitmap.height)*2 <= limit)
-                    PageImage.read(selected,limit) ?: bitmap else bitmap
-                PageImage.rectify(full,edit)
+                cache.rendered(selected,edit,reviewSize) {
+                    bitmap
+                }
             }.getOrNull()
             host.runOnUiThread {
                 if (token == revision && photo.parent === ui.root) {
@@ -247,6 +252,22 @@ internal class CropEditor(
         loadPage()
     }
 
+    private fun zoomDetail() {
+        val token = revision
+        val shot = page
+        val edit = history.edit
+        val size = if (Runtime.getRuntime().maxMemory() < 256L*1024*1024) 2048 else 3072
+        executor.execute {
+            if (token != revision) return@execute
+            val detail = runCatching {
+                cache.rendered(shot,edit,size) { requireNotNull(PageImage.read(shot,size)) }
+            }.getOrNull() ?: return@execute
+            host.runOnUiThread {
+                if (token == revision && preview && carousel.isAttachedToWindow) carousel.bind(0,detail)
+            }
+        }
+    }
+
     private fun neighbours(token: Int) {
         for (offset in listOf(-1,1)) {
             val shot = session.pages.getOrNull(index+offset) ?: continue
@@ -254,8 +275,8 @@ internal class CropEditor(
             executor.execute {
                 if (token != revision) return@execute
                 val reduced = runCatching {
-                    val b = PageImage.read(shot,800) ?: return@execute
-                    PageImage.rectify(b,saved ?: PageEdit(PageImage.detect(b) ?: wholePage))
+                    val edit = saved ?: PageEdit(cache.detect(shot,cache.read(shot,1600) ?: return@execute) ?: wholePage)
+                    cache.rendered(shot,edit,reviewSize) { requireNotNull(cache.read(shot,1600)) }
                 }.getOrNull()
                 host.runOnUiThread {
                     if (token == revision && carousel.parent === ui.root) carousel.bind(offset,reduced)
@@ -295,8 +316,8 @@ internal class CropEditor(
         val selected = page
         executor.execute {
             if (token != revision) return@execute
-            val source = runCatching { PageImage.read(selected,1600) }.getOrNull()
-            val corners = source?.let { PageImage.detect(it) }
+            val source = runCatching { cache.read(selected,1600) }.getOrNull()
+            val corners = source?.let { cache.detect(selected,it) }
             host.runOnUiThread {
                 if (token != revision || photo.parent !== ui.root) return@runOnUiThread
                 if (source == null) { notice(R.string.cam_review_error); return@runOnUiThread }

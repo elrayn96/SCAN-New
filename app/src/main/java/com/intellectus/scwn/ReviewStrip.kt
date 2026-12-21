@@ -7,7 +7,7 @@ import android.view.*
 import kotlin.math.*
 
 /** Three slots only. A pinch owns the gesture until the last pointer leaves. */
-internal class ReviewStrip(context: Context, private val select: (Int)->Unit) : View(context) {
+internal class ReviewStrip(context: Context, private val detail: () -> Unit, private val select: (Int)->Unit) : View(context) {
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val box = RectF()
     private val slots = arrayOfNulls<Bitmap>(3)
@@ -23,6 +23,7 @@ internal class ReviewStrip(context: Context, private val select: (Int)->Unit) : 
     private val pinch = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
         override fun onScale(detector: ScaleGestureDetector): Boolean {
             val next = (zoom*detector.scaleFactor).coerceIn(1f,5f)
+            if (zoom<=1.4f && next>1.4f) detail()
             val ratio = next/zoom
             dx = dx*ratio+(detector.focusX-width/2)*(1-ratio)
             dy = dy*ratio+(detector.focusY-height/2)*(1-ratio)

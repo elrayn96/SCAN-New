@@ -123,6 +123,11 @@ class ScanActivity : AppCompatActivity() {
         super.onPause()
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        ui.cache.clear()
+    }
+
     override fun onDestroy() {
         worker.shutdownNow()
         sound.release()
