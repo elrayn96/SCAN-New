@@ -21,6 +21,10 @@
     <string name="cam_prev">Página anterior</string>
     <string name="cam_next">Página seguinte</string>
     <string name="cam_wait">A guardar fotografia…</string>
+    <string-array name="scan_families">
+        <item>Cartões</item><item>Documentos</item><item>Recibos</item><item>Fotografias</item>
+    </string-array>
+    <string name="scan_variant">%1$s · %2$s</string>
     <string-array name="cam_modes">
         <item>Scan / PDF</item><item>Documento</item><item>BI</item><item>Carta de condução</item>
         <item>Passaporte</item><item>Recibo</item><item>Quadro branco</item><item>Fotografia</item>

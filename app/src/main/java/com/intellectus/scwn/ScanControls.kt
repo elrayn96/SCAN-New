@@ -132,28 +132,90 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
             ))
         }
         root.addView(stage, LinearLayout.LayoutParams(-1, 0, 1f))
-        val strip = HorizontalScrollView(host).apply { isHorizontalScrollBarEnabled = false }
+        val names = resources.getStringArray(R.array.cam_modes)
+        val families = resources.getStringArray(R.array.scan_families)
+        val chosen = scanFamilies.map { it.first() }.toMutableList()
+        var current = scanFamilies.indexOfFirst { mode in it }
+        chosen[current] = mode
         val choices = row()
-        strip.addView(choices)
-        val labels = resources.getStringArray(R.array.cam_modes).map { caption(it) }
-        fun highlight(index: Int) {
-            labels.forEachIndexed { i, label ->
-                label.isSelected = i == index
-                label.paint.isUnderlineText = label.isSelected
-                label.invalidate()
-                label.setTextColor(if (label.isSelected) Color.rgb(109,191,255) else Color.WHITE)
+        var dragging = false
+        val strip = object : HorizontalScrollView(host) {
+            override fun fling(velocityX: Int) {
+                super.fling((velocityX/3).coerceIn(-dp(750),dp(750)))
             }
-            val item = labels[index]
-            strip.post { strip.smoothScrollTo(item.left + (item.width - strip.width) / 2, 0) }
+            override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+                if (host.capturing) return true
+                dragging = event.actionMasked!=MotionEvent.ACTION_UP && event.actionMasked!=MotionEvent.ACTION_CANCEL
+                return super.dispatchTouchEvent(event)
+            }
+        }
+        strip.isHorizontalScrollBarEnabled = false
+        strip.addView(choices)
+        val labels = families.map { caption(it) }
+        fun mark(index: Int) {
+            current = index
+            select(chosen[index])
+            labels.forEachIndexed { i, item ->
+                item.isSelected = i == index
+                item.contentDescription = str(R.string.scan_variant,families[i],names[chosen[i]])
+                item.tooltipText = names[chosen[i]]
+                item.setTextColor(if (item.isSelected) Color.rgb(116,198,255) else Color.WHITE)
+                item.background = if (item.isSelected) android.graphics.drawable.InsetDrawable(
+                    GradientDrawable().apply {
+                        setColor(0x332384ed)
+                        cornerRadius = dp(10).toFloat()
+                    },dp(3),dp(7),dp(3),dp(7)) else null
+            }
+        }
+        fun centre(i: Int) {
+            val item = labels[i]
+            strip.smoothScrollTo(item.left+(item.width-strip.width)/2,0)
         }
         labels.forEachIndexed { i, item ->
-            choices.put(item.tap { select(i); highlight(i) })
+            choices.put(item.tap {
+                if (current != i) centre(i)
+                else if (scanFamilies[i].size>1) {
+                    val menu = PopupMenu(host,item)
+                    for (id in scanFamilies[i]) {
+                        menu.menu.add(0,id+1,0,names[id]).apply {
+                            isCheckable = true
+                            isChecked = id==chosen[i]
+                        }
+                    }
+                    menu.setOnMenuItemClickListener {
+                        if (!host.capturing && current==i) {
+                            chosen[i]=it.itemId-1
+                            mark(i)
+                        }
+                        true
+                    }
+                    menu.show()
+                }
+            })
             item.minimumWidth = dp(104)
         }
         strip.doOnLayout {
-            choices.setPadding((strip.width - labels.first().width).coerceAtLeast(0) / 2, 0,
-                (strip.width - labels.last().width).coerceAtLeast(0) / 2, 0)
-            highlight(mode)
+            choices.setPadding((strip.width-labels.first().width).coerceAtLeast(0)/2,0,
+                (strip.width-labels.last().width).coerceAtLeast(0)/2,0)
+            choices.doOnLayout {
+                val centres = labels.map { it.left+it.width/2 }
+                strip.scrollTo(centres[current]-strip.width/2,0)
+                mark(current)
+                val snap = Runnable { if (strip.isAttachedToWindow) centre(current) }
+                strip.setOnTouchListener { _, event ->
+                    dragging = event.actionMasked!=MotionEvent.ACTION_UP && event.actionMasked!=MotionEvent.ACTION_CANCEL
+                    strip.removeCallbacks(snap)
+                    if (!dragging) strip.postDelayed(snap,100)
+                    false
+                }
+                strip.setOnScrollChangeListener { _, x, _, _, _ ->
+                    val next = nearestFamily(centres,x+strip.width/2)
+                    if (!host.capturing && next!=current) mark(next)
+                    strip.removeCallbacks(snap)
+                    if (!dragging && kotlin.math.abs(x+strip.width/2-centres[current])>1)
+                        strip.postDelayed(snap,100)
+                }
+            }
         }
         root.put(strip)
         val controls = FrameLayout(host)

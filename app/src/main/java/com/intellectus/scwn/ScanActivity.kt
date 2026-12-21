@@ -44,6 +44,7 @@ internal class ScanState : ViewModel() {
 }
 
 class ScanActivity : AppCompatActivity() {
+    internal val capturing get() = state.busy
     internal val scanAccent get() = intent.getIntExtra("scanAccent",getColor(R.color.accent))
     private val state by lazy { ViewModelProvider(this)[ScanState::class.java] }
     private val ui by lazy { ScanControls(this) }
