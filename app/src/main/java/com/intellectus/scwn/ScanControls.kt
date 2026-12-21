@@ -165,6 +165,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
                         setColor(0x332384ed)
                         cornerRadius = dp(10).toFloat()
                     },dp(3),dp(7),dp(3),dp(7)) else null
+                item.setPadding(dp(8),0,dp(8),0)
             }
         }
         fun centre(i: Int) {
@@ -201,7 +202,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
                 val centres = labels.map { it.left+it.width/2 }
                 strip.scrollTo(centres[current]-strip.width/2,0)
                 mark(current)
-                val snap = Runnable { if (strip.isAttachedToWindow) centre(current) }
+                val snap = Runnable { if (!dragging && strip.isAttachedToWindow) centre(current) }
                 strip.setOnTouchListener { _, event ->
                     dragging = event.actionMasked!=MotionEvent.ACTION_UP && event.actionMasked!=MotionEvent.ACTION_CANCEL
                     strip.removeCallbacks(snap)
