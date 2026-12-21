@@ -61,7 +61,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         val token = revision
         decoder.execute {
             if (token != revision) return@execute
-            val result = PageImage.read(page, if (small) 96 else 144)?.let { image ->
+            val result = cache.read(page, if (small) 96 else 144)?.let { image ->
                 val saved = EditHistory(java.io.File(page.file.path + ".edit"))
                 if (saved.initialized) runCatching { PageImage.rectify(image,saved.edit) }.getOrDefault(image)
                 else image

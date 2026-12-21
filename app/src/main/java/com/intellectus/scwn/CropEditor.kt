@@ -105,7 +105,8 @@ internal class CropEditor(
             if (token != revision) return@execute
             val small = runCatching { cache.rendered(editedPage,edit,180) { requireNotNull(cache.read(editedPage,180)) } }.getOrNull()
             if (small != null) host.runOnUiThread {
-                if (photo.parent === ui.root && session.history(editedPage).edit == edit)
+                if (photo.parent === ui.root && session.history(editedPage).edit == edit &&
+                    (editedPage == page || thumbs.indexOfChild(activeThumb) in window))
                     activeThumb.setImageBitmap(small)
             }
         }
@@ -200,7 +201,7 @@ internal class CropEditor(
             addView(controls)
         })
         strip.addView(thumbs)
-        session.pages.forEachIndexed { number, item ->
+        session.pages.forEachIndexed { number, _ ->
             val thumb = object : ImageView(host) {
                 private val numberText = (number+1).toString()
                 private val pen = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
@@ -229,7 +230,7 @@ internal class CropEditor(
                 tap { if (number != index) switchTo(number) }
             }
             thumbs.addView(thumb,LinearLayout.LayoutParams(dp(56),dp(64)).apply { marginEnd = dp(5) })
-            ui.thumbnail(item,thumb)
+
         }
         thumbs.put(button(R.drawable.add_page,R.string.cam_add) { host.review(-1) }.apply {
             background = GradientDrawable().apply {
@@ -268,6 +269,26 @@ internal class CropEditor(
         root.put(tools)
         root.put(rotationPanel.apply { visibility = View.GONE })
         loadPage()
+        strip.setOnScrollChangeListener { _, _, _, _, _ -> visibleThumbs() }
+        strip.post { visibleThumbs() }
+    }
+
+    private var window = IntRange.EMPTY
+    private fun visibleThumbs() {
+        if (photo.parent !== ui.root || executor.isShutdown || strip.width<=0) return
+        val pitch = dp(56)+dp(5)
+        val next = (strip.scrollX/pitch-1).coerceAtLeast(0)..
+            ((strip.scrollX+strip.width)/pitch+1).coerceAtMost(session.pages.lastIndex)
+        if (next == window) return
+        for (i in window) if (i !in next && i!=index) {
+            val thumb = thumbs.getChildAt(i) as ImageView
+            thumb.tag = null
+            thumb.setImageDrawable(null)
+        }
+        for (i in next) if (i !in window && i!=index) {
+            ui.thumbnail(session.pages[i],thumbs.getChildAt(i) as ImageView)
+        }
+        window = next
     }
 
     private fun zoomDetail() {
@@ -307,6 +328,7 @@ internal class CropEditor(
         if (number !in session.pages.indices || number == index) return
         val side = number-index
         val placeholder = if (preview && kotlin.math.abs(side)==1) carousel.neighbour(side) else null
+        if (index !in window) (thumbs.getChildAt(index) as ImageView).setImageDrawable(null)
         index = number
         host.selectedPage(number)
         counter.text = str(R.string.cam_count,index+1,session.pages.size)
