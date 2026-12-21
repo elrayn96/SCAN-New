@@ -41,5 +41,8 @@ class CreationDock(context: Context, attrs: AttributeSet) : FrameLayout(context,
         }
         return false
     }
-    override fun onTouchEvent(event: MotionEvent) = claimed || tracking || super.onTouchEvent(event)
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (tracking && !claimed && event.actionMasked == MotionEvent.ACTION_MOVE) onInterceptTouchEvent(event)
+        return claimed || tracking || super.onTouchEvent(event)
+    }
 }
