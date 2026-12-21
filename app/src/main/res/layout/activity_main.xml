@@ -30,7 +30,7 @@
         android:orientation="horizontal" android:gravity="center_vertical"
         android:background="@drawable/home_banner" android:visibility="gone" />
 
-    <FrameLayout
+    <com.intellectus.scwn.CreationDock
         android:id="@+id/dock_holder"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:paddingHorizontal="8dp" android:paddingBottom="12dp"
@@ -51,5 +51,5 @@
             android:foreground="?attr/selectableItemBackgroundBorderless"
             android:elevation="8dp" android:contentDescription="@string/create"
             android:src="@drawable/ic_create" />
-    </FrameLayout>
+    </com.intellectus.scwn.CreationDock>
 </LinearLayout>

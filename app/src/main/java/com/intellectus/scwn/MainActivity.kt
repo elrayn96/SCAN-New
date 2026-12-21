@@ -106,6 +106,7 @@ class MainActivity : AppCompatActivity() {
             if (page != null) page.post { page.scrollTo(0, y) }
         }
         creation = CreateSheet(this)
+        findViewById<CreationDock>(R.id.dock_holder).open = { if (!creation.open) showCreateMenu() }
         if (savedInstanceState?.getBoolean("createOpen") == true) creation.show(true)
         val restored = savedInstanceState?.getString("tab")
         select(Tab.entries.firstOrNull { it.name == restored } ?: Tab.HOME, initial = true)
