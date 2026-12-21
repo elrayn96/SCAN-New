@@ -77,6 +77,7 @@ internal class LivePage(
     private val tracker = OutlineTracker()
     private var buffer = ByteArray(0)
     private var interval = 70L
+    private val tracePath = Path()
     private val clearOld = Runnable { outline = null; status.visibility = GONE; invalidate() }
     private var lastFrame = 0L
     init {
@@ -88,7 +89,7 @@ internal class LivePage(
 
     override fun onDraw(canvas: Canvas) {
         val q = outline ?: return
-        val path = Path()
+        val path = tracePath.apply { rewind() }
         path.moveTo(q[0]*width,q[1]*height)
         for (i in 1..3) path.lineTo(q[2*i]*width,q[2*i+1]*height)
         path.close()
@@ -103,17 +104,25 @@ internal class LivePage(
             val crop = image.cropRect
             val plane = image.planes[0]
             val buf = plane.buffer
-            val step = (maxOf(crop.width(),crop.height()) + 287) / 288
-            val w = crop.width()/step
-            val h = crop.height()/step
+            val longest = maxOf(crop.width(),crop.height())
+            val limit = minOf(longest,288)
+            val w = crop.width()*limit/longest
+            val h = crop.height()*limit/longest
             if (minOf(w,h)<20) return
             if (buffer.size < w*h) buffer = ByteArray(w*h)
             val data = buffer
+            val offset = buf.position()
+            val started = SystemClock.elapsedRealtimeNanos()
             for (j in 0 until h) {
-                val row = (crop.top+j*step)*plane.rowStride + crop.left*plane.pixelStride
-                for (i in 0 until w) data[j*w+i] = buf.get(row+i*step*plane.pixelStride)
+                val row = (crop.top+j*(crop.height()-1)/(h-1))*plane.rowStride + crop.left*plane.pixelStride
+                for (i in 0 until w) data[j*w+i] = buf.get(offset+row+i*(crop.width()-1)/(w-1)*plane.pixelStride)
             }
+            val sampled = SystemClock.elapsedRealtimeNanos()
             val result = NativeBridge.detect(data,w,h) ?: return
+            if (android.util.Log.isLoggable("ScanTiming", android.util.Log.DEBUG)) {
+                val done = SystemClock.elapsedRealtimeNanos()
+                android.util.Log.d("ScanTiming","t=$now crop=${crop.width()}x${crop.height()} sample=${w}x$h yUs=${(sampled-started)/1000} jniUs=${(done-sampled)/1000}")
+            }
             interval = ((SystemClock.elapsedRealtime()-now)*2).coerceIn(60L,160L)
             val signature = IntArray(144) { data[(it/12*h/12)*w + it%12*w/12].toInt() and 255 }
             val rotation = image.imageInfo.rotationDegrees
@@ -141,7 +150,7 @@ internal class LivePage(
                     count != null && count > 0 -> count.toString()
                     else -> ""
                 }
-                if (status.text != message) {
+                if (status.text != message || (message.isNotEmpty() && status.visibility != VISIBLE)) {
                     status.text = message
                     status.visibility = if (message.isEmpty()) GONE else VISIBLE
                 }
