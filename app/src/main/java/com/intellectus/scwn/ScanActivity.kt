@@ -368,12 +368,28 @@ class ScanActivity : AppCompatActivity() {
                 }
                 setPadding(dp(20), dp(20), dp(20), dp(12))
                 put(row().apply {
-                    val cover = ImageView(this@ScanActivity).apply {
-                        scaleType = ImageView.ScaleType.FIT_CENTER
-                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    val front = pages.getOrElse(reviewing) { pages.last() }
+                    val stack = android.widget.FrameLayout(this@ScanActivity)
+                    val covers = pages.asReversed().asSequence().filter { it != front }.take(2).toList().reversed()+front
+                    covers.forEachIndexed { i, shot ->
+                        val depth = covers.lastIndex-i
+                        val cover = ImageView(this@ScanActivity).apply {
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                            rotation = -5f*depth
+                            translationX = -dp(depth*3).toFloat()
+                            translationY = -dp(depth*2).toFloat()
+                            background = android.graphics.drawable.GradientDrawable().apply {
+                                setColor(getColor(R.color.canvas_base))
+                                cornerRadius = dp(6).toFloat()
+                            }
+                            clipToOutline = true
+                            setPadding(dp(1),dp(1),dp(1),dp(1))
+                        }
+                        stack.addView(cover,android.widget.FrameLayout.LayoutParams(dp(54),dp(68),Gravity.CENTER))
+                        thumbnail(shot,cover)
                     }
-                    addView(cover,LinearLayout.LayoutParams(dp(44),dp(56)))
-                    thumbnail(pages.getOrElse(reviewing) { pages.last() },cover)
+                    addView(stack,LinearLayout.LayoutParams(dp(76),dp(88)))
                     put(column().apply {
                         put(label(str(R.string.cam_close),20,true))
                         put(label(count,14,false,R.color.muted),gap=3)
@@ -405,6 +421,14 @@ class ScanActivity : AppCompatActivity() {
                 setColor(scanAccent)
                 cornerRadius = dp(15).toFloat()
             }
+            fun decorate(view: TextView, icon: Int) {
+                val mark = getDrawable(icon)?.mutate() ?: return
+                mark.setTint(view.currentTextColor)
+                mark.setBounds(0,0,dp(20),dp(20))
+                view.compoundDrawablePadding = dp(6)
+                view.setCompoundDrawablesRelative(mark,null,null,null)
+            }
+            decorate(save,R.drawable.edit_draft)
             panel.put(save,gap=18)
             val discard = choice(R.string.cam_discard,R.color.destructive_text) {
                 if (state.session.discard()) {
@@ -413,8 +437,9 @@ class ScanActivity : AppCompatActivity() {
                     finish()
                 } else Toast.makeText(this@ScanActivity, R.string.discard_error, Toast.LENGTH_LONG).show()
             }
+            decorate(discard,R.drawable.edit_delete)
             val cancel = choice(R.string.cam_keep,R.color.ink) { dialog.cancel() }
-            val required = listOf(discard,cancel).maxOf { it.paint.measureText(it.text.toString()) + it.paddingLeft + it.paddingRight }
+            val required = listOf(discard,cancel).maxOf { it.paint.measureText(it.text.toString()) + it.compoundPaddingLeft + it.compoundPaddingRight }
             if (compact || 2*required + dp(96) > resources.displayMetrics.widthPixels) {
                 panel.put(discard,gap=6)
                 panel.put(cancel)
