@@ -248,6 +248,8 @@ Ver [evidências e avaliação](docs/testing/PHASE-03B.md). Arestas solidárias,
 
 Correcção 03-B em avaliação. [Evidência e VM-01 a VM-11](docs/testing/03B-CORRECCAO.md). Bancada nativa executada. Android e validação do titular pendentes.
 
+- [ ] [Revisão de 21 de Dezembro](docs/testing/03B-REVISAO-21.md) — bancada C++ executada. Compilação, regressões Android e avaliação visual pendentes.
+
 ## Requisitos funcionais — matriz A.2
 
 Todos os estados D/I/T/V começam sem registo de validação neste checklist. Consultar as fichas originais para evidências e propostas.

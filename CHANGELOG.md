@@ -9,6 +9,10 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+### 03-B — 21 de Dezembro, revisão local
+
+- Famílias de captura, detecção multiescala, exposição, cache de revisão, miniaturas, saída, gesto Criar, arranque e avisos internos. [Bancadas, fontes e pendências](docs/testing/03B-REVISAO-21.md).
+
 ### 03-B — Correcção local pendente de validação
 
 - Detector por bordas e regiões, estabilização e exposição junto do foco.

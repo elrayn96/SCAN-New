@@ -140,3 +140,5 @@ Passaram 15 casos C++ com UBSan, análise de 123 XML e referências, preservaç�
 - Com duas páginas descartáveis, toca no X. Avalia a identificação da sessão e a clareza das opções antes de cancelar ou guardar. Descartar elimina as páginas.
 
 [Correcção local, bancada sintética e avaliação pendente](03B-CORRECCAO.md)
+
+[Revisão correctiva de 21 de Dezembro e critérios físicos](03B-REVISAO-21.md)
