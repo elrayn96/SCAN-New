@@ -4,6 +4,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ScanMathTest {
+    @Test fun familiesCoverEachStoredModeExactlyOnce() {
+        assertEquals((0..9).toList(), scanFamilies.flatten().sorted())
+        assertEquals(listOf(2,3,4),scanFamilies[0])
+        assertEquals(listOf(5,8),scanFamilies[2])
+        assertEquals(1,nearestFamily(listOf(48,180,300,430),121))
+        assertEquals(2,nearestFamily(listOf(48,180,300,430),241))
+    }
     @Test fun circularScaleAndLabels() {
         assertEquals(359,degrees(-1))
         assertEquals(0,degrees(360))
