@@ -191,6 +191,15 @@ internal class HomeScreen(
                                     androidx.core.view.ViewCompat.setStateDescription(this,
                                         str(if (fresh) R.string.alert_new else R.string.alert_read))
                                     val text = label(str(title), 14, fresh)
+                                    fun markRead(read: Boolean) {
+                                        val symbol = requireNotNull(context.getDrawable(if (read) R.drawable.home_doc else R.drawable.home_pdf)).mutate()
+                                        symbol.setTint(if (read) context.getColor(R.color.muted) else host.alertAccent())
+                                        symbol.setBounds(0,0,dp(20),dp(20))
+                                        text.compoundDrawablePadding = dp(10)
+                                        text.setCompoundDrawablesRelative(symbol,null,null,null)
+                                        text.minimumHeight = dp(32)
+                                    }
+                                    markRead(!fresh)
                                     put(text)
                                     if (fresh) {
                                         val accent = host.alertAccent()
@@ -206,6 +215,7 @@ internal class HomeScreen(
                                             badge.isVisible = false
                                             bell.contentDescription = str(R.string.notifications)
                                             androidx.core.view.ViewCompat.setStateDescription(this, str(R.string.alert_read))
+                                            markRead(true)
                                             text.typeface = android.graphics.Typeface.create(text.typeface, android.graphics.Typeface.NORMAL)
                                             setOnClickListener(null)
                                             isClickable = false
