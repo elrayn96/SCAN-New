@@ -27,6 +27,23 @@ internal class LensFeedback(
     private var generation = 0
     private var request = 0
     private val executor = androidx.core.content.ContextCompat.getMainExecutor(host)
+    private val sun = object : android.graphics.drawable.Drawable() {
+        val icon = requireNotNull(host.getDrawable(R.drawable.cam_sun)).mutate().apply { setTint(Color.YELLOW) }
+        var turn = 0f
+        override fun draw(canvas: android.graphics.Canvas) {
+            canvas.save()
+            canvas.rotate(turn,bounds.exactCenterX(),bounds.exactCenterY())
+            icon.bounds = bounds
+            icon.draw(canvas)
+            canvas.restore()
+        }
+        override fun getIntrinsicWidth() = dp(24)
+        override fun getIntrinsicHeight() = dp(24)
+        override fun setAlpha(alpha: Int) { icon.alpha=alpha }
+        override fun setColorFilter(filter: android.graphics.ColorFilter?) { icon.colorFilter=filter }
+        @Deprecated("Android drawable API")
+        override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+    }
     private val meter = SeekBar(host).apply {
         visibility = View.GONE
         max = 200
@@ -37,7 +54,11 @@ internal class LensFeedback(
             private val line = android.graphics.Paint().apply { color = Color.WHITE; strokeWidth = dp(1).toFloat() }
             override fun draw(canvas: android.graphics.Canvas) {
                 val y = bounds.exactCenterY()
-                canvas.drawLine(0f,y,bounds.width().toFloat(),y,line)
+                val x = bounds.width()*progress/200f
+                line.color = Color.YELLOW
+                canvas.drawLine(0f,y,x,y,line)
+                line.color = Color.WHITE
+                canvas.drawLine(x,y,bounds.width().toFloat(),y,line)
             }
             override fun setAlpha(alpha: Int) { line.alpha = alpha }
             override fun setColorFilter(filter: android.graphics.ColorFilter?) { line.colorFilter = filter }
@@ -47,12 +68,14 @@ internal class LensFeedback(
         }
         background = null
         setPadding(dp(12),0,dp(12),0)
-        thumb = context.getDrawable(R.drawable.cam_sun)?.mutate()
+        thumb = sun
         thumbTintList = android.content.res.ColorStateList.valueOf(Color.YELLOW)
         thumbOffset = dp(12)
         splitTrack = false
         setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar, value: Int, user: Boolean) {
+                sun.turn = if (android.animation.ValueAnimator.areAnimatorsEnabled()) (value-100)*1.8f else 0f
+                bar.invalidate()
                 if (user) compensate(value)
             }
             override fun onStartTrackingTouch(bar: SeekBar) { stage.removeCallbacks(hideControls) }
@@ -158,8 +181,8 @@ internal class LensFeedback(
         if (supported) {
             meter.progress = 100
             meter.x = (x-dp(40)).coerceIn(0f,(stage.width-dp(80)).coerceAtLeast(0).toFloat())
-            val below = y+dp(28)
-            meter.y = (if (below+dp(48) <= stage.height) below else y-dp(76)).coerceAtLeast(0f)
+            val below = y+dp(20)
+            meter.y = (if (below+dp(48) <= stage.height) below else y-dp(68)).coerceAtLeast(0f)
             meter.visibility = View.VISIBLE
             compensate(100)
         }
