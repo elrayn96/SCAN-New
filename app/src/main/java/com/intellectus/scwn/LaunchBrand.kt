@@ -12,6 +12,8 @@ import androidx.core.view.WindowInsetsCompat
 
 /** Lay out the complete brand before the first app frame, outside the OS icon mask. */
 internal fun Activity.brandLaunch() {
+    // Starting windows on Android 12+ already own the launcher icon and its exit.
+    if (Build.VERSION.SDK_INT >= 31) return
     val root = findViewById<FrameLayout>(android.R.id.content)
     val layer = object : FrameLayout(this) {
         var reveal: (() -> Unit)? = null
@@ -62,10 +64,4 @@ internal fun Activity.brandLaunch() {
         }
     }
     layer.reveal = ::revealHome
-    if (Build.VERSION.SDK_INT >= 31) {
-        splashScreen.setOnExitAnimationListener { splash ->
-            splash.remove()
-            revealHome()
-        }
-    }
 }
