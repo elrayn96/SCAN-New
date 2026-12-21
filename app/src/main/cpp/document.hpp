@@ -19,19 +19,25 @@ inline Detection detect(const uint8_t* y, int w, int h) {
     thread_local std::vector<uint8_t> edge,seen;
     thread_local std::vector<int> queue;
     edge.assign(w*h,0);
-    int light = 0;
+    int light = 0, strong = 0, weak = 0;
     for (int j=1;j<h-1;++j) for (int i=1;i<w-1;++i) {
         int p=j*w+i;
         light+=y[p];
         int g=std::abs(y[p-1]-y[p+1])+std::abs(y[p-w]-y[p+w]);
-        if (g>=13) edge[p]=std::min(255,g);
+        edge[p]=std::min(255,g);
+        strong+=g>=13;
+        weak+=g>=6 && g<13;
     }
     best.light=float(light)/((w-2)*(h-2));
     // A second, filled-region hypothesis separates paper from a textured surround.
-    for(int pass=0;pass<2;pass++) {
+    // In sparse scenes trace faint outlines separately from strong print.
+    const bool sparse=strong<w*h/10 && weak>=(w+h)/2 && weak<w*h/6;
+    float bestArea=0;
+    for(int pass=0;pass<(sparse?3:2);pass++) {
         seen.assign(w*h,0);
         auto candidate = [&](int p) {
-            return pass ? y[p] > best.light+5 : edge[p]>0;
+            if(pass==2) return edge[p]>=6 && edge[p]<13;
+            return pass==1 ? y[p] > best.light+5 : edge[p]>=13;
         };
         for (int start=0;start<w*h;++start) {
             if (seen[start] || !candidate(start)) continue;
@@ -88,10 +94,11 @@ inline Detection detect(const uint8_t* y, int w, int h) {
                             return int(y[std::clamp(v+sign*ny,0,h-1)*w+std::clamp(x+sign*nx,0,w-1)]);
                         };
                         int delta=sample(1)-sample(-1);
-                        pos+=delta>=10;
-                        neg+=delta<=-10;
+                        int floor=pass==2?6:10;
+                        pos+=delta>=floor;
+                        neg+=delta<=-floor;
                         contrast+=std::min(1.f,std::abs(delta)/60.f);
-                        if(peak && std::abs(delta)>=10){hits++;run=0;}
+                        if(peak>=(pass==2?6:13) && std::abs(delta)>=floor){hits++;run=0;}
                         else gap=std::max(gap,++run);
                         sharp+=peak;
                     }
@@ -107,7 +114,21 @@ inline Detection detect(const uint8_t* y, int w, int h) {
                 if(darker>brighter && area<.24f) continue;
                 float score=.42f*support/128+.18f*continuity/4+.16f*contrast/128+
                     .14f*std::min(1.f,area/.55f)+.10f*std::max(brighter,darker)/128;
-                if(score<=best.confidence) continue;
+                if(pass==2) {
+                    // Only replace an inner panel when all four old corners are contained.
+                    if(support<124 || continuity<3.6f || brighter<124) continue;
+                    if(bestArea>0) {
+                        if(area<bestArea*1.15f) continue;
+                        for(int j=0;j<4;j++) for(int k=0;k<4;k++) {
+                            Point a=q[k], b=q[(k+1)%4];
+                            float x=best.corners[2*j]*(w-1), v=best.corners[2*j+1]*(h-1);
+                            if((b.x-a.x)*(v-a.y)<(b.y-a.y)*(x-a.x)) valid=false;
+                        }
+                        if(!valid) continue;
+                    }
+                    score=std::min(score,.76f); // manual shutter only
+                } else if(score<=best.confidence) continue;
+                bestArea=area;
                 // Keep the top-left first even when the axis proposal starts at top-right.
                 auto first=std::min_element(q.begin(),q.end(),[](Point a,Point b){
                     return a.x+a.y<b.x+b.y;
