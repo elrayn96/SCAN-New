@@ -16,7 +16,7 @@
     <string name="crop_confirm">Eliminar apenas esta página da sessão?</string>
     <string name="crop_review">Rever e editar</string>
     <string name="crop_edit">Ajustar recorte</string>
-    <string name="scan_all">Mais páginas? Digitalizar todas</string>
+    <string name="scan_all">Digitalização contínua</string>
     <string name="crop_page">Página %1$d</string>
     <string name="flip_x">Espelhar horizontalmente</string>
     <string name="flip_y">Espelhar verticalmente</string>

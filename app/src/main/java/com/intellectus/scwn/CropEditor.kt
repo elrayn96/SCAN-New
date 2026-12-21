@@ -45,6 +45,8 @@ internal class CropEditor(
         if (pending == null) return false
         if (apply) pending?.let { history.apply(it) }
         pending = null
+        undo.visibility = View.VISIBLE
+        redo.visibility = View.VISIBLE
         photo.visibility = View.VISIBLE
         rotationPanel.removeAllViews()
         rotationPanel.visibility = View.GONE
@@ -66,6 +68,8 @@ internal class CropEditor(
         tools.visibility = View.GONE
         rotationPanel.visibility = View.VISIBLE
         val value = ui.caption("")
+        undo.visibility = View.INVISIBLE
+        redo.visibility = View.INVISIBLE
         revision++
         val initial = degrees(history.edit.angle + if (quarterTurn) 90 else 0)
         fun showAngle(angle: Int) {
@@ -158,7 +162,8 @@ internal class CropEditor(
     fun attach() {
         val root = ui.root
         root.put(row().apply {
-            addView(Space(host),LinearLayout.LayoutParams(dp(96),0))
+            put(undo)
+            put(redo)
             put(counter,1f)
             put(button(R.drawable.edit_delete,R.string.crop_remove) {
                 AlertDialog.Builder(host).setMessage(R.string.crop_confirm)
@@ -172,8 +177,8 @@ internal class CropEditor(
         root.addView(carousel,LinearLayout.LayoutParams(-1,0,1f))
         carousel.visibility = View.GONE
         val controls = toolbar
-        controls.put(undo)
-        controls.put(redo)
+        undo.isEnabled = false
+        redo.isEnabled = false
         controls.put(button(R.drawable.edit_auto,R.string.redetect) {
             preview = false
             if (detected == null) notice(R.string.adjust_crop)
@@ -196,7 +201,22 @@ internal class CropEditor(
         })
         strip.addView(thumbs)
         session.pages.forEachIndexed { number, item ->
-            val thumb = ImageView(host).apply {
+            val thumb = object : ImageView(host) {
+                private val numberText = (number+1).toString()
+                private val pen = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    textSize = dp(11).toFloat()
+                    textAlign = android.graphics.Paint.Align.CENTER
+                }
+                override fun onDraw(canvas: android.graphics.Canvas) {
+                    super.onDraw(canvas)
+                    val unit = resources.displayMetrics.density
+                    val right = 15*unit+pen.measureText(numberText)
+                    pen.color = if (isSelected) 0xff005fb8.toInt() else 0xdc111922.toInt()
+                    canvas.drawRoundRect(5*unit,height-22*unit,right,height-5*unit,5*unit,5*unit,pen)
+                    pen.color = Color.WHITE
+                    canvas.drawText(numberText,(right+5*unit)/2,height-10*unit,pen)
+                }
+            }.apply {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 contentDescription = str(R.string.crop_page,number+1)
                 isSelected = number == index
@@ -211,39 +231,37 @@ internal class CropEditor(
             thumbs.addView(thumb,LinearLayout.LayoutParams(dp(56),dp(64)).apply { marginEnd = dp(5) })
             ui.thumbnail(item,thumb)
         }
-        thumbs.put(button(R.drawable.add_page,R.string.cam_add) { host.review(-1) })
+        thumbs.put(button(R.drawable.add_page,R.string.cam_add) { host.review(-1) }.apply {
+            background = GradientDrawable().apply {
+                setStroke(dp(1),0xff8493a9.toInt(),dp(4).toFloat(),dp(3).toFloat())
+                cornerRadius = dp(8).toFloat()
+            }
+        })
         strip.post { strip.scrollTo(index*dp(61)-strip.width/2+dp(28),0) }
         strip.setPadding(dp(6),dp(4),dp(6),dp(4))
         val short = resources.configuration.screenHeightDp < 460
         val footer = if (short) row().also { tools.put(it) } else tools
         footer.put(strip, if (short) 1f else 0f)
-        if (session.offerBatch) {
-            val prompt = row().apply { setBackgroundColor(0xff14243a.toInt()) }
-            prompt.put(ui.caption(str(R.string.scan_all)).tap {
-                if (session.chooseBatch(true)) host.review(-1) else notice(R.string.draft_error)
-            },1f)
-            prompt.put(button(R.drawable.edit_close,R.string.batch_dismiss) {
-                if (session.chooseBatch(false)) {
-                    for (i in 0 until prompt.childCount) prompt.getChildAt(i).isEnabled = false
-                    val size = prompt.height
-                    android.animation.ValueAnimator.ofInt(size,0).apply {
-                        duration = 160
-                        addUpdateListener { frame ->
-                            val h = frame.animatedValue as Int
-                            prompt.alpha = 1f-frame.animatedFraction
-                            if (!short) {
-                                prompt.layoutParams.height = h
-                                prompt.requestLayout()
-                            }
-                            if (h == 0) prompt.visibility = View.GONE
-                        }
-                        start()
-                    }
-                } else notice(R.string.draft_error)
-            })
-            footer.put(prompt, if (short) 1f else 0f)
-            prompt.alpha = 0f
-            prompt.animate().alpha(1f).setDuration(150).start()
+        if (session.pages.size >= 2) {
+            val batch = android.widget.Switch(host).apply {
+                text = str(R.string.scan_all)
+                setTextColor(Color.WHITE)
+                textSize = 14f
+                minimumHeight = dp(48)
+                setPadding(dp(14),0,dp(14),0)
+                isChecked = session.batch
+                setOnClickListener {
+                    if (!session.chooseBatch(isChecked)) {
+                        isChecked = session.batch
+                        notice(R.string.draft_error)
+                    } else if (isChecked) host.review(-1)
+                }
+            }
+            if (short) {
+                batch.contentDescription = batch.text
+                batch.text = ""
+            }
+            footer.put(batch)
         }
         action.isEnabled = false
         footer.put(action.tap { preview = !preview; refresh() }, if (short) 1f else 0f)
@@ -307,6 +325,8 @@ internal class CropEditor(
         }
         strip.smoothScrollTo(index*dp(61)-strip.width/2+dp(28),0)
         action.isEnabled = false
+        undo.isEnabled = false
+        redo.isEnabled = false
         for (i in 0 until toolbar.childCount) toolbar.getChildAt(i).isEnabled = false
         loadPage()
     }
