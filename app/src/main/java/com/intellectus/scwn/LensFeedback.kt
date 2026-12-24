@@ -79,11 +79,22 @@ internal class LensFeedback(
                 bar.invalidate()
                 if (user) compensate(value)
             }
-            override fun onStartTrackingTouch(bar: SeekBar) { stage.removeCallbacks(hideControls) }
+            override fun onStartTrackingTouch(bar: SeekBar) {
+                stage.removeCallbacks(hideControls)
+                ring.animate().cancel()
+                bar.animate().cancel()
+                bar.alpha = 1f
+            }
             override fun onStopTrackingTouch(bar: SeekBar) { stage.postDelayed(hideControls,3000) }
         })
     }
-    private val hideControls = Runnable { hideMeter() }
+    private val hideControls = Runnable {
+        val token = generation
+        meter.animate().alpha(0f).setDuration(120).start()
+        ring.animate().alpha(0f).setDuration(120).withEndAction {
+            if (generation==token) hideMeter()
+        }.start()
+    }
     private lateinit var zoomPanel: View
 
     init {
@@ -150,6 +161,9 @@ internal class LensFeedback(
         generation++
         request++
         stage.removeCallbacks(hideControls)
+        ring.animate().cancel()
+        meter.animate().cancel()
+        meter.alpha = 1f
         ring.visibility = View.INVISIBLE
         meter.visibility = View.GONE
     }
@@ -184,7 +198,9 @@ internal class LensFeedback(
             meter.x = (x-dp(40)).coerceIn(0f,(stage.width-dp(80)).coerceAtLeast(0).toFloat())
             val below = y+dp(20)
             meter.y = (if (below+dp(48) <= stage.height) below else y-dp(68)).coerceAtLeast(0f)
+            meter.alpha = 0f
             meter.visibility = View.VISIBLE
+            meter.animate().alpha(1f).setDuration(110).start()
             compensate(100)
         }
         val result = camera.cameraControl.startFocusAndMetering(action)

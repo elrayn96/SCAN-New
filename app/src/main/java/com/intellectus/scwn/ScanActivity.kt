@@ -375,6 +375,7 @@ class ScanActivity : AppCompatActivity() {
                 }
                 setPadding(dp(20), dp(20), dp(20), dp(12))
                 put(row().apply {
+                    gravity = Gravity.CENTER
                     val front = pages.getOrElse(reviewing) { pages.last() }
                     val stack = android.widget.FrameLayout(this@ScanActivity)
                     val covers = pages.asReversed().asSequence().filter { it != front }.take(2).toList().reversed()+front
@@ -397,18 +398,19 @@ class ScanActivity : AppCompatActivity() {
                         thumbnail(shot,cover)
                     }
                     addView(stack,LinearLayout.LayoutParams(dp(76),dp(88)))
-                    put(column().apply {
-                        put(label(str(R.string.cam_close),20,true))
-                        put(label(count,14,true).apply {
-                            setPadding(dp(9),dp(4),dp(9),dp(4))
-                            background = android.graphics.drawable.GradientDrawable().apply {
-                                cornerRadius = dp(10).toFloat()
-                                setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(scanAccent,26))
-                            }
-                        },gap=6)
-                    },1f,14)
+                    put(label(count,14,true).apply {
+                        setPadding(dp(10),dp(5),dp(10),dp(5))
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            cornerRadius = dp(14).toFloat()
+                            setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(scanAccent,26))
+                        }
+                    },gap=8)
                 })
-                put(label(str(R.string.draft_resume),14,false,R.color.muted),gap=8)
+                put(label(str(R.string.cam_close),20,true).apply { gravity = Gravity.CENTER },gap=6)
+                put(label(str(R.string.draft_resume),14,false,R.color.muted).apply {
+                    gravity = Gravity.CENTER
+                    setLineSpacing(dp(2).toFloat(),1f)
+                },gap=8)
             }
             val dialog = AlertDialog.Builder(this@ScanActivity)
                 .setView(ScrollView(this@ScanActivity).apply { addView(panel) }).create()
