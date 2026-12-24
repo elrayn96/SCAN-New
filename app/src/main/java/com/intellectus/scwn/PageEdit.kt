@@ -15,7 +15,8 @@ internal fun validQuad(q: List<Float>): Boolean {
     return true
 }
 
-internal data class PageEdit(val quad: List<Float> = wholePage, val angle: Int = 0, val flip: Boolean = false) {
+internal data class PageEdit(val quad: List<Float> = wholePage, val angle: Int = 0, val flip: Boolean = false,
+    val tone: Tone = Tone(), val curve: Int = 0) {
     fun mirrored(vertical: Boolean): PageEdit =
         copy(angle = ((if (vertical) 180 else 0) - angle + 360) % 360, flip = !flip)
 
@@ -67,7 +68,8 @@ internal class EditHistory(private val file: File) {
             val fields = file.readText().split(',')
             val q = fields.take(8).map(String::toFloat)
             if (validQuad(q)) {
-                edit = PageEdit(q, fields[8].toInt(), fields[9].toBoolean())
+                edit = PageEdit(q, fields[8].toInt(), fields[9].toBoolean(),
+                    Tone.read(fields.drop(10).take(6)),fields.getOrNull(16)?.toIntOrNull()?.coerceIn(-100,100) ?: 0)
                 initialized = true
             }
         }
@@ -86,7 +88,8 @@ internal class EditHistory(private val file: File) {
         if (!initialized) return true
         return try {
             file.replaceMetadata { tmp ->
-                tmp.writeText(edit.quad.joinToString(",") + ",${edit.angle},${edit.flip}")
+                tmp.writeText(edit.quad.joinToString(",") + ",${edit.angle},${edit.flip}," +
+                    edit.tone.args().joinToString(",") + ",${edit.curve}")
             }
             true
         } catch (_: java.io.IOException) {

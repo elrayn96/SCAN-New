@@ -47,7 +47,35 @@ internal object PageImage {
     }
 
     // Always use the upright original, never the output of a previous edit.
+    fun renderFinal(page: Shot, edit: PageEdit): Bitmap =
+        rectify(requireNotNull(read(page,4096)),edit)
+
     fun rectify(source: Bitmap, edit: PageEdit): Bitmap {
+        if (edit.tone == Tone() && edit.curve == 0) return geometry(source,edit)
+        val flat = geometry(source,edit.copy(angle=0,flip=false))
+        val output = if (edit.curve == 0) flat else flatten(flat,edit.curve)
+        if (edit.tone != Tone()) check(NativeBridge.process(output,edit.tone.args()))
+        if (edit.angle == 0 && !edit.flip) return output
+        return geometry(output,PageEdit(angle=edit.angle,flip=edit.flip))
+    }
+
+    // Manual symmetric bow compensation. Keep all four borders fixed.
+    private fun flatten(source: Bitmap, amount: Int): Bitmap {
+        val n = 32
+        val mesh = FloatArray(2*(n+1)*(n+1))
+        var k = 0
+        for (j in 0..n) for (i in 0..n) {
+            val u = i.toFloat()/n
+            val v = j.toFloat()/n
+            mesh[k++] = source.width*u
+            mesh[k++] = source.height*(v + amount*.001f*16*u*(1-u)*v*(1-v))
+        }
+        val out = Bitmap.createBitmap(source.width,source.height,Bitmap.Config.ARGB_8888)
+        Canvas(out).drawBitmapMesh(source,n,n,mesh,0,null,0,Paint(Paint.FILTER_BITMAP_FLAG))
+        return out
+    }
+
+    private fun geometry(source: Bitmap, edit: PageEdit): Bitmap {
         val q = FloatArray(8) { edit.quad[it] * if (it%2 == 0) source.width else source.height }
         fun side(a: Int,b: Int) = hypot(q[a]-q[b],q[a+1]-q[b+1])
         val w = max(side(0,2),side(4,6)).coerceAtLeast(1f)
