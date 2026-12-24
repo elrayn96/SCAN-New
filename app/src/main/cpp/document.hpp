@@ -154,50 +154,57 @@ inline Detection evaluate(const uint8_t* y, int w, int h) {
     return best;
 }
 
-// For an unresolved, noisy frame compare the means of opposing 2x2 cells.
+// For an unresolved, noisy frame compare the means of opposing 2x2 then 4x4 cells.
 // Area reduction averages sensor noise while preserving the outer step.
 inline Detection detect(const uint8_t* y,int w,int h) {
     auto d=evaluate(y,w,h);
     if(d.frameEvidence || d.confidence>=.70f || !y || w<80 || h<80 || w>512 || h>512) return d;
-    int a=w/2,b=h/2;
-    thread_local std::vector<uint8_t> reduced;
-    reduced.resize(a*b);
-    for(int j=0;j<b;j++) for(int i=0;i<a;i++) {
-        auto p=y+2*j*w+2*i;
-        reduced[j*a+i]=(int(p[0])+p[1]+p[w]+p[w+1]+2)/4;
-    }
-    // Increase local separation on a dim page without saturating a bright scene.
-    const int centre=int(d.light);
-    for(auto& v:reduced) v=uint8_t(std::clamp(128+3*(int(v)-centre),0,255));
-    auto candidate=evaluate(reduced.data(),a,b);
-    if(candidate.confidence<.70f) return d;
-    for(int k=0;k<8;k++){
-        int size=k%2?h:w;
-        candidate.corners[k]=(candidate.corners[k]*2*(size/2-1)+.5f)/(size-1);
-    }
-    // Recheck every side against unamplified pixels, including the ends.
-    for(int k=0;k<8;k+=2) {
-        auto q=candidate.corners;
-        float x=q[k]*(w-1),v=q[k+1]*(h-1);
-        float dx=q[(k+2)%8]*(w-1)-x,dy=q[(k+3)%8]*(h-1)-v;
-        float length=std::hypot(dx,dy);
-        if(length<1) return d;
-        int hits=0;
-        for(int t=1;t<=24;t++){
-            int i=std::lround(x+dx*t/25),j=std::lround(v+dy*t/25);
-            auto mean=[&](int side) {
-                int u=i-std::lround(side*dy/length),r=j+std::lround(side*dx/length);
-                int total=0;
-                for(int l=-1;l<=1;l++) for(int m=-1;m<=1;m++)
-                    total+=y[std::clamp(r+l,0,h-1)*w+std::clamp(u+m,0,w-1)];
-                return total;
-            };
-            hits+=mean(3)-mean(-3)>=36;
+    auto recover = [&](int block) -> Detection {
+        int a=w/block,b=h/block;
+        thread_local std::vector<uint8_t> reduced;
+        reduced.resize(a*b);
+        for(int j=0;j<b;j++) for(int i=0;i<a;i++) {
+            auto p=y+block*(j*w+i);
+            int sum=0;
+            for(int row=0;row<block;++row) for(int col=0;col<block;++col) sum+=p[row*w+col];
+            reduced[j*a+i]=(sum+block*block/2)/(block*block);
         }
-        if(hits<22) return d;
-    }
-    candidate.light=d.light;
-    candidate.confidence=std::min(candidate.confidence,.76f);
-    return candidate;
+        // Increase local separation on a dim page without saturating a bright scene.
+        const int centre=int(d.light);
+        for(auto& v:reduced) v=uint8_t(std::clamp(128+3*(int(v)-centre),0,255));
+        auto candidate=evaluate(reduced.data(),a,b);
+        if(candidate.confidence<.70f) return d;
+        for(int k=0;k<8;k++){
+            int size=k%2?h:w;
+            candidate.corners[k]=(candidate.corners[k]*block*(size/block-1)+.5f*(block-1))/(size-1);
+        }
+        // Recheck every side against unamplified pixels, including the ends.
+        for(int k=0;k<8;k+=2) {
+            auto q=candidate.corners;
+            float x=q[k]*(w-1),v=q[k+1]*(h-1);
+            float dx=q[(k+2)%8]*(w-1)-x,dy=q[(k+3)%8]*(h-1)-v;
+            float length=std::hypot(dx,dy);
+            if(length<1) return d;
+            int hits=0;
+            for(int t=1;t<=24;t++){
+                int i=std::lround(x+dx*t/25),j=std::lround(v+dy*t/25);
+                auto mean=[&](int side) {
+                    int u=i-std::lround(side*dy/length),r=j+std::lround(side*dx/length);
+                    int total=0;
+                    for(int l=-1;l<=1;l++) for(int m=-1;m<=1;m++)
+                        total+=y[std::clamp(r+l,0,h-1)*w+std::clamp(u+m,0,w-1)];
+                    return total;
+                };
+                hits+=mean(3)-mean(-3)>=36;
+            }
+            if(hits<22) return d;
+        }
+        candidate.light=d.light;
+        candidate.confidence=std::min(candidate.confidence,.76f);
+        return candidate;
+    };
+    auto result=recover(2);
+    if (result.confidence>=.70f || w<120 || h<120) return result;
+    return recover(4);
 }
 }
