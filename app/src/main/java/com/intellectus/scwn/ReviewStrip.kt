@@ -6,12 +6,12 @@ import android.graphics.*
 import android.view.*
 import kotlin.math.*
 
-/** Three slots only. A pinch owns the gesture until the last pointer leaves. */
+/** Two neighbours per side, outer slots use smaller previews. A pinch owns the gesture until the last pointer leaves. */
 internal class ReviewStrip(context: Context, private val detail: () -> Unit, private val select: (Int)->Unit) : View(context) {
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val box = RectF()
-    private val slots = arrayOfNulls<Bitmap>(3)
-    private val stride get() = width*.89f
+    private val slots = arrayOfNulls<Bitmap>(5)
+    private val stride get() = width*.79f
     private var shift = 0f
     private var zoom = 1f
     private var dx = 0f
@@ -34,16 +34,22 @@ internal class ReviewStrip(context: Context, private val detail: () -> Unit, pri
         }
     })
     private fun clamp() {
-        val b = slots[1] ?: return
-        val fit = min(width*.86f/b.width,height.toFloat()/b.height)*zoom
+        val b = slots[2] ?: return
+        val fit = min(width*.76f/b.width,height*.94f/b.height)*zoom
         val mx = max(0f,(fit*b.width-width)/2)
         val my = max(0f,(fit*b.height-height)/2)
         dx = dx.coerceIn(-mx,mx)
         dy = dy.coerceIn(-my,my)
     }
-    fun neighbour(side: Int) = slots[1+side]
+    fun advance(step: Int) {
+        val previous = slots.copyOf()
+        clear()
+        for (i in slots.indices) slots[i] = previous.getOrNull(i+step)
+    }
+    private var time = 0L
+    private var speed = 0f
     fun bind(offset: Int, image: Bitmap?) {
-        slots[1+offset] = image
+        slots[2+offset] = image
         invalidate()
     }
     fun clear() {
@@ -57,27 +63,30 @@ internal class ReviewStrip(context: Context, private val detail: () -> Unit, pri
     override fun onDetachedFromWindow() { clear(); super.onDetachedFromWindow() }
 
     override fun onDraw(canvas: Canvas) {
-        for (i in -1..1) {
-            val b = slots[i+1] ?: continue
+        for (i in -2..2) {
+            val b = slots[i+2] ?: continue
             if (zoom>1 && i!=0) continue
-            val scale = min(width*.86f/b.width,height.toFloat()/b.height)*zoom
+            val position = i+shift/stride
+            val scale = (1f-.13f*min(1f,abs(position)))*min(width*.76f/b.width,height*.94f/b.height)*zoom
             val cx = width/2f+i*stride+shift+dx
             val cy = height/2f+dy
             val hw = b.width*scale/2
             val hh = b.height*scale/2
             box.set(cx-hw,cy-hh,cx+hw,cy+hh)
-            if (i!=0 && abs(shift)<stride) {
+            if (zoom==1f) {
                 // Align narrow portrait pages towards the viewport until centred.
-                box.offset(-i*(width*.43f-hw)*(1-abs(shift)/stride),0f)
+                box.offset(-position.coerceIn(-1f,1f)*(width*.38f-hw),0f)
             }
             canvas.drawBitmap(b,null,box,paint)
         }
     }
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (settling != null || slots[1]==null) return true
+        if (settling != null || slots[2]==null) return true
         pinch.onTouchEvent(e)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                time = e.eventTime
+                speed = 0f
                 exploring = zoom>1f
                 touchX=e.x; touchY=e.y
             }
@@ -92,8 +101,10 @@ internal class ReviewStrip(context: Context, private val detail: () -> Unit, pri
                         dx+=e.x-touchX; dy+=e.y-touchY
                         clamp()
                     } else {
-                        shift = (shift+e.x-touchX).coerceIn(if (slots[2]==null) 0f else -stride,
-                            if (slots[0]==null) 0f else stride)
+                        speed = .6f*speed+.4f*(e.x-touchX)/(e.eventTime-time).coerceAtLeast(1L)
+                        time = e.eventTime
+                        shift = (shift+e.x-touchX).coerceIn(if (slots[3]==null) 0f else -stride,
+                            if (slots[1]==null) 0f else stride)
                     }
                     touchX=e.x; touchY=e.y
                 }
@@ -102,10 +113,12 @@ internal class ReviewStrip(context: Context, private val detail: () -> Unit, pri
             MotionEvent.ACTION_CANCEL -> { shift=0f; invalidate() }
             MotionEvent.ACTION_UP -> {
                 if (exploring || shift==0f) { performClick(); return true }
-                val step = if (abs(shift)<stride*.18f) 0 else if (shift>0) -1 else 1
+                val fling = e.eventTime-time<85 && speed*shift>0 && abs(speed)>.65f*resources.displayMetrics.density
+                val step = if (abs(shift)<stride*(if (fling) .06f else .24f)) 0 else if (shift>0) -1 else 1
                 val a = ValueAnimator.ofFloat(shift,-step*stride)
                 settling = a
-                a.duration = 165
+                a.interpolator = android.view.animation.DecelerateInterpolator()
+                a.duration = (110+120*abs(shift+step*stride)/stride).toLong()
                 a.addUpdateListener { shift=it.animatedValue as Float; invalidate() }
                 a.addListener(object : android.animation.AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animator: android.animation.Animator) {

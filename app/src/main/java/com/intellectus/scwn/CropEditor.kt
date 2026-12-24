@@ -87,6 +87,7 @@ internal class CropEditor(
             cancelRotation(true)
         }
         photo.visibility = View.INVISIBLE
+        (photo.layoutParams as FrameLayout.LayoutParams).also { it.topMargin = 0; photo.layoutParams = it }
         rotationPanel.put(value)
         rotationPanel.put(AngleRuler(host,initial,::showAngle))
         rotationPanel.put(row().apply {
@@ -136,14 +137,12 @@ internal class CropEditor(
         if (!preview || carousel.visibility != View.VISIBLE) {
             carousel.visibility = View.GONE
             carousel.clear()
-        } else {
-            carousel.bind(-1,null)
-            carousel.bind(1,null)
         }
         lastPreview = null
         photo.visibility = View.VISIBLE
         action.isEnabled = true
         if (!preview) {
+            (photo.layoutParams as FrameLayout.LayoutParams).also { it.topMargin = dp(48); photo.layoutParams = it }
             photo.display(bitmap,edit,true)
             return
         }
@@ -335,17 +334,18 @@ internal class CropEditor(
     }
 
     private fun neighbours(token: Int) {
-        for (offset in listOf(-1,1)) {
+        for (offset in listOf(-1,1,-2,2)) {
             val shot = session.pages.getOrNull(index+offset) ?: continue
             val saved = session.history(shot).let { if (it.initialized) it.edit else null }
             executor.execute {
                 if (token != revision) return@execute
                 val reduced = runCatching {
                     val edit = saved ?: PageEdit(cache.detect(shot,cache.read(shot,1600) ?: return@execute) ?: wholePage)
-                    cache.rendered(shot,edit,reviewSize) { requireNotNull(cache.read(shot,1600)) }
+                    val size = if (kotlin.math.abs(offset)==2) 480 else reviewSize
+                    cache.rendered(shot,edit,size) { requireNotNull(cache.read(shot,size)) }
                 }.getOrNull()
                 host.runOnUiThread {
-                    if (token == revision && stage.parent === ui.root) carousel.bind(offset,reduced)
+                    if (reduced != null && token == revision && stage.parent === ui.root) carousel.bind(offset,reduced)
                 }
             }
         }
@@ -354,7 +354,6 @@ internal class CropEditor(
     private fun switchTo(number: Int) {
         if (number !in session.pages.indices || number == index) return
         val side = number-index
-        val placeholder = if (preview && kotlin.math.abs(side)==1) carousel.neighbour(side) else null
         if (index !in window) (thumbs.getChildAt(index) as ImageView).setImageDrawable(null)
         index = number
         host.selectedPage(number)
@@ -363,8 +362,7 @@ internal class CropEditor(
         history = session.history(page)
         original = null
         lastPreview = null
-        carousel.clear()
-        carousel.bind(0,placeholder)
+        if (preview) carousel.advance(side) else carousel.clear()
         carousel.contentDescription = counter.text
         photo.visibility = if (preview) View.GONE else View.INVISIBLE
         for (i in session.pages.indices) {
