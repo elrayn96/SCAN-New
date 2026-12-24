@@ -205,7 +205,7 @@ internal class HomeScreen(
                                         val accent = host.alertAccent()
                                         val highlight = android.graphics.drawable.GradientDrawable().apply {
                                             cornerRadius = dp(12).toFloat()
-                                            setStroke(dp(1), accent)
+                                            setStroke(dp(1), androidx.core.graphics.ColorUtils.blendARGB(context.getColor(R.color.alert_unread_surface), accent, .14f))
                                             setColor(androidx.core.graphics.ColorUtils.blendARGB(
                                                 context.getColor(R.color.alert_unread_surface), accent, .05f))
                                         }
@@ -241,6 +241,7 @@ internal class HomeScreen(
                     android.widget.PopupWindow(message, minOf(dp(280), page.width - dp(32)), -2, true).apply {
                         setBackgroundDrawable(host.getDrawable(R.drawable.alert_panel))
                         elevation = dp(4).toFloat()
+                        if (android.animation.ValueAnimator.areAnimatorsEnabled()) animationStyle = R.style.ScanPopup
                         isOutsideTouchable = true
 
                         showAsDropDown(bell, 0, 0, Gravity.END)
