@@ -38,6 +38,8 @@ internal class CropEditor(
     private fun notice(title: Int) = Toast.makeText(host,title,Toast.LENGTH_SHORT).show()
     private val tools = column()
     private val rotationPanel = column()
+    private val stage = FrameLayout(host)
+    private val historyBar = row()
     private val toolbar = row()
     private var pending: PageEdit? = null
 
@@ -45,7 +47,7 @@ internal class CropEditor(
         if (pending == null) return false
         if (apply) pending?.let { history.apply(it) }
         pending = null
-        undo.visibility = View.VISIBLE
+        historyBar.visibility = View.VISIBLE
         redo.visibility = View.VISIBLE
         photo.visibility = View.VISIBLE
         rotationPanel.removeAllViews()
@@ -68,20 +70,23 @@ internal class CropEditor(
         tools.visibility = View.GONE
         rotationPanel.visibility = View.VISIBLE
         val value = ui.caption("")
-        undo.visibility = View.INVISIBLE
+        historyBar.visibility = View.GONE
         redo.visibility = View.INVISIBLE
         revision++
+        val token = revision
+        var corrected: Bitmap? = null
+        val geometry = history.edit.copy(angle=0,flip=false)
         val initial = degrees(history.edit.angle + if (quarterTurn) 90 else 0)
         fun showAngle(angle: Int) {
             val edit = history.edit.copy(angle=angle)
             pending = edit
             value.text = str(R.string.angle_value,angle)
-            photo.display(source,edit,true,false)
+            corrected?.let { photo.display(it,edit,false,false,true) }
         }
         val confirm = ui.caption(str(android.R.string.ok)).card(R.drawable.bg_action).tap {
             cancelRotation(true)
         }
-        photo.visibility = View.VISIBLE
+        photo.visibility = View.INVISIBLE
         rotationPanel.put(value)
         rotationPanel.put(AngleRuler(host,initial,::showAngle))
         rotationPanel.put(row().apply {
@@ -89,6 +94,18 @@ internal class CropEditor(
             put(confirm,1f)
         })
         showAngle(initial)
+        executor.execute {
+            val result = runCatching { PageImage.rectify(source,geometry) }.getOrNull()
+            host.runOnUiThread {
+                if (revision != token || stage.parent !== ui.root) return@runOnUiThread
+                if (result == null) { cancelRotation(); notice(R.string.cam_review_error) }
+                else {
+                    corrected = result
+                    photo.visibility = View.VISIBLE
+                    showAngle(requireNotNull(pending).angle)
+                }
+            }
+        }
     }
 
     private fun refresh() {
@@ -105,7 +122,7 @@ internal class CropEditor(
             if (token != revision) return@execute
             val small = runCatching { cache.rendered(editedPage,edit,180) { requireNotNull(cache.read(editedPage,180)) } }.getOrNull()
             if (small != null) host.runOnUiThread {
-                if (photo.parent === ui.root && session.history(editedPage).edit == edit &&
+                if (stage.parent === ui.root && session.history(editedPage).edit == edit &&
                     (editedPage == page || thumbs.indexOfChild(activeThumb) in window))
                     activeThumb.setImageBitmap(small)
             }
@@ -142,7 +159,7 @@ internal class CropEditor(
                 }
             }.getOrNull()
             host.runOnUiThread {
-                if (token == revision && photo.parent === ui.root) {
+                if (token == revision && stage.parent === ui.root) {
                     photo.visibility = View.VISIBLE
                     action.setText(R.string.crop_edit)
                     action.isEnabled = true
@@ -163,8 +180,7 @@ internal class CropEditor(
     fun attach() {
         val root = ui.root
         root.put(row().apply {
-            put(undo)
-            put(redo)
+            addView(Space(host),dp(96),1)
             put(counter,1f)
             put(button(R.drawable.edit_delete,R.string.crop_remove) {
                 AlertDialog.Builder(host).setMessage(R.string.crop_confirm)
@@ -174,8 +190,20 @@ internal class CropEditor(
             put(button(R.drawable.edit_close,R.string.close,host::closeSession))
         })
         photo.contentDescription = str(R.string.crop_edit)
-        root.addView(photo,LinearLayout.LayoutParams(-1,0,1f))
-        root.addView(carousel,LinearLayout.LayoutParams(-1,0,1f))
+        stage.addView(photo)
+        stage.addView(carousel)
+        historyBar.apply {
+            background = GradientDrawable().apply {
+                setColor(0xe01a2432.toInt())
+                cornerRadius = dp(24).toFloat()
+            }
+            gravity = Gravity.CENTER
+            put(undo)
+            addView(View(host).apply { setBackgroundColor(0x44ffffff) },dp(1),dp(20))
+            put(redo)
+        }
+        stage.addView(historyBar,FrameLayout.LayoutParams(-2,-2,Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        root.addView(stage,LinearLayout.LayoutParams(-1,0,1f))
         carousel.visibility = View.GONE
         val controls = toolbar
         undo.isEnabled = false
@@ -183,7 +211,7 @@ internal class CropEditor(
         controls.put(button(R.drawable.edit_auto,R.string.redetect) {
             preview = false
             if (detected == null) notice(R.string.adjust_crop)
-            history.apply(history.edit.copy(quad=detected ?: wholePage))
+            else history.apply(history.edit.copy(quad=requireNotNull(detected)))
             refresh()
         })
         controls.put(button(R.drawable.edit_whole,R.string.full_page) {
@@ -243,26 +271,25 @@ internal class CropEditor(
         val short = resources.configuration.screenHeightDp < 460
         val footer = if (short) row().also { tools.put(it) } else tools
         footer.put(strip, if (short) 1f else 0f)
-        if (session.pages.size >= 2) {
-            val batch = android.widget.Switch(host).apply {
-                text = str(R.string.scan_all)
-                setTextColor(Color.WHITE)
-                textSize = 14f
-                minimumHeight = dp(48)
-                setPadding(dp(14),0,dp(14),0)
-                isChecked = session.batch
-                setOnClickListener {
-                    if (!session.chooseBatch(isChecked)) {
-                        isChecked = session.batch
-                        notice(R.string.draft_error)
-                    } else if (isChecked) host.review(-1)
-                }
+        if (session.offerBatch || session.batch) {
+            val invite = row()
+            fun decide(enable: Boolean) {
+                if (!session.chooseBatch(enable)) notice(R.string.draft_error)
+                else if (enable) host.review(-1)
+                else invite.visibility = View.GONE
             }
-            if (short) {
-                batch.contentDescription = batch.text
-                batch.text = ""
+            invite.apply {
+                gravity = Gravity.CENTER
+                setBackgroundColor(0xff122338.toInt())
+                if (!short) put(ui.caption(str(if (session.batch) R.string.scan_all else R.string.batch_hint)),1f)
+                put(ui.caption(str(if (session.batch) R.string.batch_off else R.string.batch_on)).apply {
+                    setTextColor(0xff87caff.toInt())
+                    setPadding(dp(8),0,dp(8),0)
+                    tap { decide(!session.batch) }
+                })
+                if (!session.batch) put(button(R.drawable.edit_close,R.string.close) { decide(false) })
             }
-            footer.put(batch)
+            footer.put(invite)
         }
         action.isEnabled = false
         footer.put(action.tap { preview = !preview; refresh() }, if (short) 1f else 0f)
@@ -275,7 +302,7 @@ internal class CropEditor(
 
     private var window = IntRange.EMPTY
     private fun visibleThumbs() {
-        if (photo.parent !== ui.root || executor.isShutdown || strip.width<=0) return
+        if (stage.parent !== ui.root || executor.isShutdown || strip.width<=0) return
         val pitch = dp(56)+dp(5)
         val next = (strip.scrollX/pitch-1).coerceAtLeast(0)..
             ((strip.scrollX+strip.width)/pitch+1).coerceAtMost(session.pages.lastIndex)
@@ -318,7 +345,7 @@ internal class CropEditor(
                     cache.rendered(shot,edit,reviewSize) { requireNotNull(cache.read(shot,1600)) }
                 }.getOrNull()
                 host.runOnUiThread {
-                    if (token == revision && carousel.parent === ui.root) carousel.bind(offset,reduced)
+                    if (token == revision && stage.parent === ui.root) carousel.bind(offset,reduced)
                 }
             }
         }
@@ -361,7 +388,7 @@ internal class CropEditor(
             val source = runCatching { cache.read(selected,1600) }.getOrNull()
             val corners = source?.let { cache.detect(selected,it) }
             host.runOnUiThread {
-                if (token != revision || photo.parent !== ui.root) return@runOnUiThread
+                if (token != revision || stage.parent !== ui.root) return@runOnUiThread
                 if (source == null) { notice(R.string.cam_review_error); return@runOnUiThread }
                 original = source
                 detected = corners

@@ -27,4 +27,7 @@
     <string name="discard_error">Não foi possível descartar a sessão.</string>
     <string name="review_count">Rever páginas (%1$d)</string>
     <string name="crop_loading">A ajustar…</string>
+    <string name="batch_hint">Mais páginas?</string>
+    <string name="batch_on">Activar contínua</string>
+    <string name="batch_off">Voltar ao modo individual</string>
 </resources>
