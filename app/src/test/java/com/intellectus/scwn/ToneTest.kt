@@ -31,4 +31,22 @@ class ToneTest {
         file.writeText(wholePage.joinToString(",")+",90,true,99,0,0,0,0,100")
         assertEquals(PageEdit(angle=90,flip=true),EditHistory(file).edit)
     }
+
+    @Test fun bookHalvesSurviveRestorationAndIndependentRemoval() {
+        val dir=tmp.newFolder()
+        val session=CaptureSession(dir)
+        for (mode in listOf(9,1)) session.commit(session.reserve().apply { writeText("test") },mode,1)
+        val h=session.history(session.pages.first())
+        h.apply(PageEdit(tone=Tone(5)))
+        assertTrue(session.splitBook(0))
+        val restored=CaptureSession(dir)
+        restored.restore()
+        assertEquals(listOf(9,9,1),restored.pages.map { it.mode })
+        assertEquals(.5f,restored.history(restored.pages[0]).edit.quad[2])
+        val right=restored.pages[1]
+        assertEquals(.5f,restored.history(right).edit.quad[0])
+        assertEquals(Tone(5),restored.history(right).edit.tone)
+        assertTrue(restored.remove(0))
+        assertEquals("test",right.file.readText())
+    }
 }

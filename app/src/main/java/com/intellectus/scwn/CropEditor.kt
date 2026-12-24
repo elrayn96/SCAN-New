@@ -233,6 +233,17 @@ internal class CropEditor(
                 }.open()
             }
         })
+        val split = button(R.drawable.edit_book,R.string.book_split) {
+            AlertDialog.Builder(host).setMessage(R.string.book_confirm)
+                .setNegativeButton(R.string.cam_keep,null)
+                .setPositiveButton(R.string.book_split) { _,_ ->
+                    if (session.splitBook(index)) host.review(index) else notice(R.string.cam_save_error)
+                }.show()
+        }
+        controls.put(split)
+        fun showBook() { split.visibility = if (page.mode==9) View.VISIBLE else View.GONE }
+        showBook()
+        bookVisibility = ::showBook
         for (i in 0 until controls.childCount) controls.getChildAt(i).isEnabled = false
         controls.gravity = Gravity.CENTER
         controls.setBackgroundColor(0xff10151d.toInt())
@@ -312,6 +323,7 @@ internal class CropEditor(
         strip.post { visibleThumbs() }
     }
 
+    private var bookVisibility: () -> Unit = {}
     private var window = IntRange.EMPTY
     private fun visibleThumbs() {
         if (stage.parent !== ui.root || executor.isShutdown || strip.width<=0) return
@@ -372,6 +384,7 @@ internal class CropEditor(
         host.selectedPage(number)
         counter.text = str(R.string.cam_count,index+1,session.pages.size)
         page = session.pages[number]
+        bookVisibility()
         history = session.history(page)
         original = null
         lastPreview = null

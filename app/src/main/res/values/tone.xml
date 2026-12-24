@@ -18,4 +18,6 @@
     <string-array name="tone_controls">
         <item>Brilho</item><item>Contraste</item><item>Saturação</item><item>Nitidez</item><item>Intensidade</item><item>Curvatura</item>
     </string-array>
+    <string name="book_split">Separar páginas</string>
+    <string name="book_confirm">Dividir o recorte ao meio, da esquerda para a direita? Podes ajustar cada página depois.</string>
 </resources>

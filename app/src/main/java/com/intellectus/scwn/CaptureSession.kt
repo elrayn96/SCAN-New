@@ -33,6 +33,45 @@ internal class CaptureSession(private val dir: File) {
         }
     }
     fun history(page: Shot) = edits.getOrPut(page.file) { EditHistory(File(page.file.path+".edit")) }
+    // JPEGs are immutable. A second directory entry survives deletion of either half.
+    fun splitBook(position: Int): Boolean {
+        val shot = pages.getOrNull(position) ?: return false
+        if (shot.mode != 9) return false
+        val left = history(shot)
+        val edit = left.edit
+        val q = edit.quad
+        val top = listOf((q[0]+q[2])/2,(q[1]+q[3])/2)
+        val bottom = listOf((q[4]+q[6])/2,(q[5]+q[7])/2)
+        val a = q.take(2)+top+bottom+q.takeLast(2)
+        val b = top+q.subList(2,6)+bottom
+        if (!validQuad(a) || !validQuad(b)) return false
+        val target = File(dir,shot.file.nameWithoutExtension+"z.jpg")
+        val meta = File(target.path+".edit")
+        if (target.exists() || meta.exists()) return false
+        val right = shot.copy(file=target)
+        val second = EditHistory(meta)
+        second.apply(edit.copy(quad=b))
+        if (!second.save()) return false
+        try {
+            java.nio.file.Files.createLink(target.toPath(),shot.file.toPath())
+        } catch (_: Exception) {
+            meta.delete()
+            return false
+        }
+        val first = EditHistory(File(shot.file.path+".edit"))
+        first.apply(edit.copy(quad=a))
+        if (!first.save()) {
+            target.delete()
+            meta.delete()
+            return false
+        }
+        left.apply(first.edit)
+        pages.add(position+1,right)
+        edits[target]=second
+        runCatching { writeIndex() }
+        return true
+    }
+
     fun remove(index: Int): Boolean {
         val file = pages[index].file
         if (!file.delete()) return false
