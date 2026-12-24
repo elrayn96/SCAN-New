@@ -14,6 +14,8 @@ internal class CropEditor(
     private val ui: ScanControls, private val executor: ExecutorService
 ) : HomeViews(host) {
     private val cache = ui.cache
+    private val preferences = host.getSharedPreferences("filters",0)
+    private fun initialTone(shot: Shot) = Tone(preferences.getInt(shot.mode.toString(),preferences.getInt("global",0)).coerceIn(0,7))
     private val reviewSize = maxOf(resources.displayMetrics.widthPixels,resources.displayMetrics.heightPixels)
         .coerceIn(1200,1600)
     private var page = session.pages[index]
@@ -220,6 +222,17 @@ internal class CropEditor(
         })
         controls.put(button(R.drawable.edit_rotate,R.string.crop_rotate) { rotate(true) })
         controls.put(button(R.drawable.edit_adjust,R.string.crop_angle) { rotate(false) })
+        controls.put(button(R.drawable.edit_filters,R.string.tone_title) {
+            original?.let { input ->
+                ToneDialog(host,session,index,input,executor) {
+                    preview = true
+                    window = IntRange.EMPTY
+                    visibleThumbs()
+                    carousel.clear()
+                    refresh()
+                }.open()
+            }
+        })
         for (i in 0 until controls.childCount) controls.getChildAt(i).isEnabled = false
         controls.gravity = Gravity.CENTER
         controls.setBackgroundColor(0xff10151d.toInt())
@@ -340,7 +353,7 @@ internal class CropEditor(
             executor.execute {
                 if (token != revision) return@execute
                 val reduced = runCatching {
-                    val edit = saved ?: PageEdit(cache.detect(shot,cache.read(shot,1600) ?: return@execute) ?: wholePage)
+                    val edit = saved ?: PageEdit(cache.detect(shot,cache.read(shot,1600) ?: return@execute) ?: wholePage,tone=initialTone(shot))
                     val size = if (kotlin.math.abs(offset)==2) 480 else reviewSize
                     cache.rendered(shot,edit,size) { requireNotNull(cache.read(shot,size)) }
                 }.getOrNull()
@@ -391,7 +404,7 @@ internal class CropEditor(
                 original = source
                 detected = corners
                 if (!history.initialized) {
-                    history.apply(PageEdit(corners ?: wholePage))
+                    history.apply(PageEdit(corners ?: wholePage,tone=initialTone(selected)))
                     if (corners == null) notice(R.string.adjust_crop)
                 }
                 action.isEnabled = true
