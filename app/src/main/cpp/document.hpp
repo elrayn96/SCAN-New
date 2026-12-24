@@ -10,6 +10,7 @@ struct Point { int x, y; };
 struct Detection {
     std::array<float,8> corners{};
     float confidence = 0, light = 0, sharpness = 0;
+    bool frameEvidence = false;
 };
 
 // Linear-time connected edge components on a small luminance plane.
@@ -74,7 +75,7 @@ inline Detection evaluate(const uint8_t* y, int w, int h) {
                     }
                 }
                 float area=0, support=0, sharp=0, contrast=0, continuity=0;
-                int brighter=0,darker=0;
+                int brighter=0,darker=0, framed=0;
                 bool valid=true;
                 for(int k=0;k<4;k++) {
                     Point a=q[k], b=q[(k+1)%4], c=q[(k+2)%4];
@@ -82,7 +83,7 @@ inline Detection evaluate(const uint8_t* y, int w, int h) {
                     area+=a.x*b.y-a.y*b.x;
                     if(dx*(c.y-b.y)-dy*(c.x-b.x)<w*h/40) { valid=false; break; }
                     if(a.x<3 || a.y<3 || a.x>=w-3 || a.y>=h-3){valid=false;break;}
-                    int hits=0, run=0, gap=0, pos=0, neg=0;
+                    int hits=0, run=0, gap=0, pos=0, neg=0, rim=0;
                     float length=std::hypot(float(dx),float(dy));
                     int nx=std::lround(-3*dy/length), ny=std::lround(3*dx/length);
                     for(int s=1;s<=32;++s) {
@@ -94,6 +95,11 @@ inline Detection evaluate(const uint8_t* y, int w, int h) {
                             return int(y[std::clamp(v+sign*ny,0,h-1)*w+std::clamp(x+sign*nx,0,w-1)]);
                         };
                         int delta=sample(1)-sample(-1);
+                        // A dark band bounded by lighter surfaces on both sides,
+                        // observed from either the inner or outer contour.
+                        int direction = delta>0 ? -1 : 1;
+                        int band = sample(direction);
+                        if (band<48 && sample(-direction)>band+48 && sample(5*direction)>band+48) ++rim;
                         int floor=pass==2?6:10;
                         pos+=delta>=floor;
                         neg+=delta<=-floor;
@@ -103,11 +109,13 @@ inline Detection evaluate(const uint8_t* y, int w, int h) {
                         sharp+=peak;
                     }
                     if(hits<23 || gap>7 || std::max(pos,neg)<21){valid=false;break;}
+                    if (rim>=24) ++framed;
                     brighter+=pos; darker+=neg;
                     continuity+=1-gap/32.f;
                     support+=hits;
                 }
                 area/=2*w*h;
+                if (framed==4) { best.frameEvidence=true; continue; }
                 if(!valid || area<0.13f || area>0.97f) continue;
                 if(std::max(brighter,darker)<94) continue;
                 // Small dark panels are ambiguous. Keep the manual path instead.
@@ -150,7 +158,7 @@ inline Detection evaluate(const uint8_t* y, int w, int h) {
 // Area reduction averages sensor noise while preserving the outer step.
 inline Detection detect(const uint8_t* y,int w,int h) {
     auto d=evaluate(y,w,h);
-    if(d.confidence>=.70f || !y || w<80 || h<80 || w>512 || h>512) return d;
+    if(d.frameEvidence || d.confidence>=.70f || !y || w<80 || h<80 || w>512 || h>512) return d;
     int a=w/2,b=h/2;
     thread_local std::vector<uint8_t> reduced;
     reduced.resize(a*b);
