@@ -363,7 +363,9 @@ class ScanActivity : AppCompatActivity() {
             val count = resources.getQuantityString(R.plurals.session_pages,pages.size,pages.size)
             val panel = column().apply {
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(androidx.core.graphics.ColorUtils.blendARGB(getColor(R.color.surface),scanAccent,.04f))
+                    val tint = androidx.core.graphics.ColorUtils.blendARGB(getColor(R.color.surface),scanAccent,.055f)
+                    setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(tint,246))
+                    setStroke(dp(1),androidx.core.graphics.ColorUtils.setAlphaComponent(scanAccent,45))
                     cornerRadius = dp(22).toFloat()
                 }
                 setPadding(dp(20), dp(20), dp(20), dp(12))
@@ -376,8 +378,8 @@ class ScanActivity : AppCompatActivity() {
                         val cover = ImageView(this@ScanActivity).apply {
                             scaleType = ImageView.ScaleType.CENTER_CROP
                             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                            rotation = -5f*depth
-                            translationX = -dp(depth*3).toFloat()
+                            rotation = -8f*depth
+                            translationX = -dp(depth*5).toFloat()
                             translationY = -dp(depth*2).toFloat()
                             background = android.graphics.drawable.GradientDrawable().apply {
                                 setColor(getColor(R.color.canvas_base))
@@ -392,10 +394,16 @@ class ScanActivity : AppCompatActivity() {
                     addView(stack,LinearLayout.LayoutParams(dp(76),dp(88)))
                     put(column().apply {
                         put(label(str(R.string.cam_close),20,true))
-                        put(label(count,14,false,R.color.muted),gap=3)
+                        put(label(count,14,true).apply {
+                            setPadding(dp(9),dp(4),dp(9),dp(4))
+                            background = android.graphics.drawable.GradientDrawable().apply {
+                                cornerRadius = dp(10).toFloat()
+                                setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(scanAccent,26))
+                            }
+                        },gap=6)
                     },1f,14)
                 })
-                put(label(str(R.string.draft_resume),15,false,R.color.muted),gap=14)
+                put(label(str(R.string.draft_resume),14,false,R.color.muted),gap=8)
             }
             val dialog = AlertDialog.Builder(this@ScanActivity)
                 .setView(ScrollView(this@ScanActivity).apply { addView(panel) }).create()
@@ -429,7 +437,7 @@ class ScanActivity : AppCompatActivity() {
                 view.setCompoundDrawablesRelative(mark,null,null,null)
             }
             decorate(save,R.drawable.edit_draft)
-            panel.put(save,gap=18)
+            panel.put(save,gap=14)
             val discard = choice(R.string.cam_discard,R.color.destructive_text) {
                 if (state.session.discard()) {
                     prefs.edit().remove("draftPage").remove("draftMode").apply()
@@ -451,6 +459,7 @@ class ScanActivity : AppCompatActivity() {
             }
             dialog.show()
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setDimAmount(.52f)
         }
     }
 }
