@@ -146,9 +146,10 @@ internal class CropSurface(context: Context, private val commit: (PageEdit) -> U
         val px = p[2*handle]
         val py = p[2*handle+1]
         val r = min(52*density,min(width,height)/4f)
-        val x = if (px<width/2f) width-r-4*density else r+4*density
+        val gap = 22*density+r
+        val x = px.coerceIn(r,width-r)
+        val y = (if (py >= gap+r || py > height/2f) py-gap else py+gap).coerceIn(r,height-r)
         canvas.save()
-        val y = if (py < height/2f) height-r-3*density else r+3*density
         canvas.translate(x,y)
         canvas.save()
         canvas.clipPath(Path().apply { addCircle(0f,0f,r,Path.Direction.CW) })

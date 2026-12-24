@@ -56,9 +56,10 @@ internal class LensFeedback(
                 val y = bounds.exactCenterY()
                 val x = bounds.width()*progress/200f
                 line.color = Color.YELLOW
-                canvas.drawLine(0f,y,x,y,line)
+                val gap = dp(11).toFloat()
+                if (x > gap) canvas.drawLine(0f,y,x-gap,y,line)
                 line.color = Color.WHITE
-                canvas.drawLine(x,y,bounds.width().toFloat(),y,line)
+                if (x+gap < bounds.width()) canvas.drawLine(x+gap,y,bounds.width().toFloat(),y,line)
             }
             override fun setAlpha(alpha: Int) { line.alpha = alpha }
             override fun setColorFilter(filter: android.graphics.ColorFilter?) { line.colorFilter = filter }
@@ -177,7 +178,7 @@ internal class LensFeedback(
         ring.animate().cancel()
         ring.scaleX = 1.12f
         ring.scaleY = 1.12f
-        ring.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
+        ring.animate().scaleX(1f).scaleY(1f).setInterpolator(android.view.animation.PathInterpolator(.2f,0f,0f,1f)).setDuration(150).start()
         if (supported) {
             meter.progress = 100
             meter.x = (x-dp(40)).coerceIn(0f,(stage.width-dp(80)).coerceAtLeast(0).toFloat())
