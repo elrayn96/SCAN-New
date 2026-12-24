@@ -79,7 +79,15 @@ internal class ToneDialog(
         slider.progress=values[i]
         update()
     }
-    fun open() {
+    fun snapshot() = if (dialog.isShowing) values+parameter else null
+    fun close() = dialog.dismiss()
+
+    fun open(saved: IntArray? = null) {
+        if (saved!=null && saved.size==8) {
+            values=saved.copyOf(7)
+            parameter=saved.last().coerceIn(1,6)
+        }
+        host.toneDialog=this
         val root = column().apply {
             setBackgroundColor(Color.BLACK)
             setOnApplyWindowInsetsListener { v,insets ->
@@ -88,7 +96,10 @@ internal class ToneDialog(
             }
         }
         dialog.setContentView(root)
-        dialog.setOnDismissListener { ticket++ }
+        dialog.setOnDismissListener {
+            ticket++
+            if (host.toneDialog===this) host.toneDialog=null
+        }
         image.contentDescription = str(R.string.tone_compare)
         image.alpha=0f
         image.tooltipText=str(R.string.tone_compare)

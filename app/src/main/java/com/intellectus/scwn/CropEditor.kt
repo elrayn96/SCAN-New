@@ -178,6 +178,18 @@ internal class CropEditor(
         }
     }
 
+    private fun openTone(saved: IntArray?) {
+        original?.let { input ->
+            ToneDialog(host,session,index,input,executor) {
+                preview = true
+                window = IntRange.EMPTY
+                visibleThumbs()
+                carousel.clear()
+                refresh()
+            }.open(saved)
+        }
+    }
+
     fun attach() {
         val root = ui.root
         root.put(row().apply {
@@ -223,15 +235,7 @@ internal class CropEditor(
         controls.put(button(R.drawable.edit_rotate,R.string.crop_rotate) { rotate(true) })
         controls.put(button(R.drawable.edit_adjust,R.string.crop_angle) { rotate(false) })
         controls.put(button(R.drawable.edit_filters,R.string.tone_title) {
-            original?.let { input ->
-                ToneDialog(host,session,index,input,executor) {
-                    preview = true
-                    window = IntRange.EMPTY
-                    visibleThumbs()
-                    carousel.clear()
-                    refresh()
-                }.open()
-            }
+            openTone(null)
         })
         val split = button(R.drawable.edit_book,R.string.book_split) {
             AlertDialog.Builder(host).setMessage(R.string.book_confirm)
@@ -422,6 +426,10 @@ internal class CropEditor(
                 }
                 action.isEnabled = true
                 refresh()
+                host.restoredTone?.let {
+                    host.restoredTone = null
+                    openTone(it)
+                }
             }
         }
     }

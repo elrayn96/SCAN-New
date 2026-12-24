@@ -55,6 +55,8 @@ class ScanActivity : AppCompatActivity() {
     private var provider: ProcessCameraProvider? = null
     private var camera: Camera? = null
     private var capture: ImageCapture? = null
+    internal var toneDialog: ToneDialog? = null
+    internal var restoredTone: IntArray? = null
     internal var inReview = false
     internal fun selectedPage(number: Int) { reviewing = number }
     private var reviewing = -1
@@ -77,6 +79,7 @@ class ScanActivity : AppCompatActivity() {
             v.setPadding(safe.left, safe.top, safe.right, safe.bottom)
             insets
         }
+        restoredTone = savedInstanceState?.getIntArray("tonePanel")
         inReview = savedInstanceState?.getBoolean("reviewMode") ?: false
         reviewing = savedInstanceState?.getInt("page", -1) ?: prefs.getInt("draftPage", -1)
         mode = savedInstanceState?.getInt("mode") ?: prefs.getInt("draftMode",0).coerceIn(resources.getStringArray(R.array.cam_modes).indices)
@@ -95,6 +98,7 @@ class ScanActivity : AppCompatActivity() {
     private fun permitted() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putIntArray("tonePanel",toneDialog?.snapshot() ?: restoredTone)
         outState.putBoolean("reviewMode",inReview)
         outState.putInt("page", reviewing)
         outState.putInt("mode", mode)
@@ -104,7 +108,7 @@ class ScanActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         state.notifyResult = ::receive
-        if (!asking) {
+        if (!asking && toneDialog?.snapshot()==null) {
             if (state.result != null) receive() else render()
         }
     }
@@ -130,6 +134,7 @@ class ScanActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        toneDialog?.close()
         worker.shutdownNow()
         sound.release()
         ui.dispose()
