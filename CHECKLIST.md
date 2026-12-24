@@ -2,6 +2,12 @@
 
 Estado inicial: Phase 01 — Project Foundation.
 
+## 22 de Dezembro de 2026 — 03 e 04
+
+- [ ] Fase 03 integrada localmente. Confirmar detecção real, gestos, arranque, memória e recuperação no A06.
+- [ ] Fase 04, F08-01 a F08-22 implementados para ensaio. Testes nativos parciais. Compilação, instrumentação, fidelidade e validação física pendentes. F08-23 em investigação.
+- [ ] [Evidência e roteiro](docs/testing/PHASE-04.md). Nenhuma aprovação inferida.
+
 ## Regras de acompanhamento
 
 D = especificação aprovada; I = implementação; T = testes executados com resultados registados; V = validação dos critérios de aceitação. Marcar a caixa apenas após validação aplicável. `—` significa estado ainda não registado, não aprovação. Registar bloqueios, adiamentos aprovados e evidências na documentação correspondente. A investigação de concorrentes não equivale a validação da SCAN - New.

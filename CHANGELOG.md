@@ -9,6 +9,12 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+### 03 e 04 — 22 de Dezembro, candidato local
+
+- Correcções de detecção, lupa, exposição, revisão, rotação, histórico, convite, saída, arranque e avisos.
+- Processamento não destrutivo, oito perfis, ajustes, comparação, âmbito por páginas, preferências e divisão de livro. [Relatório e testes pendentes](docs/testing/PHASE-04.md).
+
+
 ### 03-B — 21 de Dezembro, revisão local
 
 - Famílias de captura, detecção multiescala, exposição, cache de revisão, miniaturas, saída, gesto Criar, arranque e avisos internos. [Bancadas, fontes e pendências](docs/testing/03B-REVISAO-21.md).
