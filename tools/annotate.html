@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src blob:; script-src 'unsafe-inline'">
+<title>SCAN · Anotação local</title>
+<style>
+body{font:16px system-ui;background:#101822;color:white;margin:2vw}
+canvas{max-width:95vw;max-height:70vh;cursor:crosshair;touch-action:none}
+button,input,select{padding:10px;border:0;border-radius:8px}
+button{background:#94cdff;color:#081524}button:disabled{opacity:.5}
+</style>
+<h2>Marcar limites</h2>
+<p>Usa uma foto de teste sem dados pessoais. Marca os quatro cantos em sentido horário a partir do superior esquerdo. Para cenas negativas não marques pontos.</p>
+<input type="file" accept="image/jpeg,image/png" id="file">
+<select id="kind"><option>A4</option><option>cartão</option><option>livro</option><option>recibo</option><option>fotografia</option><option>sem documento</option><option>parcial</option></select>
+<input id="group" placeholder="Grupo da cena" required>
+<button id="undo">Desfazer</button>
+<button id="save" disabled>Guardar JSON</button>
+<p id="info" role="status"></p>
+<canvas id="photo"></canvas>
+<script>
+const el=id=>document.getElementById(id), c=el('photo'), g=c.getContext('2d')
+let img=null, points=[]
+function draw(){
+ const neg=el('kind').selectedIndex>=5
+ el('save').disabled=true
+ if(!img)return
+ g.drawImage(img,0,0,c.width,c.height)
+ g.strokeStyle='#008bff';g.lineWidth=3
+ g.beginPath()
+ points.forEach(([x,y])=>g.lineTo(x*c.width,y*c.height))
+ if(points.length===4)g.closePath()
+ g.stroke()
+ const valid=points.length===4 && points.every(([x,y],i)=>{
+  let [a,b]=points[(i+1)%4],[u,v]=points[(i+2)%4]
+  return (a-x)*(v-b)-(b-y)*(u-a)>0
+ })
+ el('info').textContent=neg?'Sem contorno':points.length===4&&!valid?'Ordem ou geometria inválida':points.length+' / 4'
+ el('save').disabled=!(neg?points.length===0:valid)||!el('group').value.trim()
+}
+el('file').onchange=async e=>{
+ const f=e.target.files[0]
+ img=null;points=[];c.width=1;draw()
+ if(!f)return
+ const temp=new Image(), url=URL.createObjectURL(f)
+ temp.src=url
+ try{await temp.decode()}finally{URL.revokeObjectURL(url)}
+ if(f!==el('file').files[0])return
+ img=temp;const scale=Math.min(1,1600/Math.max(img.width,img.height))
+ c.width=img.width*scale;c.height=img.height*scale;draw()
+}
+c.onpointerdown=e=>{
+ if(!img||points.length>=4||el('kind').selectedIndex>=5)return
+ const b=c.getBoundingClientRect()
+ points.push([(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]);draw()
+}
+el('group').oninput=draw
+el('kind').onchange=()=>{points=[];draw()}
+el('undo').onclick=()=>{points.pop();draw()}
+el('save').onclick=()=>{
+ const name=el('file').files[0].name
+ const a=document.createElement('a')
+ a.download=name+'.json'
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({file:name,group:el('group').value.trim(),kind:el('kind').value,quad:points},null,2)],{type:'application/json'}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+</script></html>
