@@ -19,3 +19,4 @@ target_compile_options(
     -Wextra
     -Wpedantic
 )
+target_link_libraries(scan_native PRIVATE jnigraphics)

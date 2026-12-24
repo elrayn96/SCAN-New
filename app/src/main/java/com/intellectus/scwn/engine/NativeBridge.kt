@@ -6,6 +6,8 @@ object NativeBridge {
         System.loadLibrary("scan_native")
     }
 
+    external fun process(bitmap: android.graphics.Bitmap, args: IntArray): Boolean
+
     external fun getEngineVersion(): String
 
     external fun detect(data: ByteArray, width: Int, height: Int): FloatArray?

@@ -35,3 +35,23 @@ Java_com_intellectus_scwn_engine_NativeBridge_detect(JNIEnv* env, jobject, jbyte
     }
     return out;
 }
+
+#include <android/bitmap.h>
+#include "tone.hpp"
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_intellectus_scwn_engine_NativeBridge_process(JNIEnv* env,jobject,jobject bitmap,jintArray args) {
+    AndroidBitmapInfo info{};
+    if (!bitmap || !args || env->GetArrayLength(args)!=6 ||
+        AndroidBitmap_getInfo(env,bitmap,&info)!=ANDROID_BITMAP_RESULT_SUCCESS ||
+        info.format!=ANDROID_BITMAP_FORMAT_RGBA_8888) return JNI_FALSE;
+    jint a[6];
+    env->GetIntArrayRegion(args,0,6,a);
+    void* pixels=nullptr;
+    if (env->ExceptionCheck() || AndroidBitmap_lockPixels(env,bitmap,&pixels)!=ANDROID_BITMAP_RESULT_SUCCESS)
+        return JNI_FALSE;
+    bool ok=false;
+    try { ok=scan::process(static_cast<uint8_t*>(pixels),info.width,info.height,info.stride,a); }
+    catch (...) { ok=false; }
+    return AndroidBitmap_unlockPixels(env,bitmap)==ANDROID_BITMAP_RESULT_SUCCESS && ok;
+}
