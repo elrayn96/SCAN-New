@@ -1,0 +1,42 @@
+package com.intellectus.scwn
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class ScanMathTest {
+    @Test fun familiesCoverEachStoredModeExactlyOnce() {
+        assertEquals((0..9).toList(), scanFamilies.flatten().sorted())
+        assertEquals(listOf(2,3,4),scanFamilies[0])
+        assertEquals(listOf(5,8),scanFamilies[2])
+        assertEquals(1,nearestFamily(listOf(48,180,300,430),121))
+        assertEquals(2,nearestFamily(listOf(48,180,300,430),241))
+    }
+    @Test fun circularScaleAndLabels() {
+        assertEquals(359,degrees(-1))
+        assertEquals(0,degrees(360))
+        for (a in -1080..1080) assertEquals(degrees(a),degrees(a+360))
+        assertEquals(listOf(0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330),
+            (0..359).filter(::notable))
+    }
+
+    @Test fun exposureNeutralAndAsymmetricSteps() {
+        assertEquals(listOf(-6,-3,0,2,4), (0..200 step 50).map { exposureIndex(it,-6,4) })
+        assertEquals(0,exposureIndex(200,0,0))
+        assertEquals(0,exposureIndex(100,-8,0))
+    }
+
+    @Test fun motionNeedsConfirmationAndLossClearsImmediately() {
+        val tracker = OutlineTracker()
+        val q = floatArrayOf(.1f,.1f,.6f,.1f,.6f,.7f,.1f,.7f)
+        assertNull(tracker.update(q,0))
+        val next = q.copyOf().apply { this[0]+=.01f }
+        val x = requireNotNull(tracker.update(next,80))[0]
+        assertTrue(x>q[0] && x<next[0])
+        val jumped = FloatArray(8) { q[it]+.2f }
+        assertNull(tracker.update(jumped,160))
+        assertArrayEquals(jumped,tracker.update(jumped,240),.0001f)
+        assertNull(tracker.update(null,320))
+        assertNull(tracker.update(q,400))
+        assertNull(tracker.update(q,850))
+    }
+}

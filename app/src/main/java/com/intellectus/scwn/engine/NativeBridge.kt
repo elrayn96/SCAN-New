@@ -8,5 +8,7 @@ object NativeBridge {
 
     external fun getEngineVersion(): String
 
+    external fun detect(data: ByteArray, width: Int, height: Int): FloatArray?
+
     external fun add(first: Int, second: Int): Int
 }

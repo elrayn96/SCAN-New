@@ -1,0 +1,377 @@
+package com.intellectus.scwn
+
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.view.Gravity
+import android.view.View
+import android.widget.*
+import androidx.appcompat.app.AlertDialog
+import android.graphics.drawable.GradientDrawable
+import java.util.concurrent.ExecutorService
+
+internal class CropEditor(
+    private val host: ScanActivity, private val session: CaptureSession, private var index: Int,
+    private val ui: ScanControls, private val executor: ExecutorService
+) : HomeViews(host) {
+    private val cache = ui.cache
+    private val reviewSize = maxOf(resources.displayMetrics.widthPixels,resources.displayMetrics.heightPixels)
+        .coerceIn(1200,1600)
+    private var page = session.pages[index]
+    private val persisted = mutableMapOf<Shot,PageEdit>()
+    private var history = session.history(page)
+    private val photo = CropSurface(host) { next -> history.apply(next); refresh() }
+    private var original: Bitmap? = null
+    private var detected: List<Float>? = null
+    private var preview = host.inReview
+    private val counter = ui.caption(str(R.string.cam_count,index+1,session.pages.size))
+    private val carousel = ReviewStrip(host, ::zoomDetail) { step -> switchTo(index+step) }
+    private val strip = HorizontalScrollView(host)
+    private val thumbs = row()
+    @Volatile private var revision = 0
+    private var lastPreview: Bitmap? = null
+    private val undo = button(R.drawable.edit_undo, R.string.crop_undo) { history.undo(); refresh() }
+    private val redo = button(R.drawable.edit_redo, R.string.crop_redo) { history.redo(); refresh() }
+    private val action = ui.caption(str(R.string.crop_review)).card(R.drawable.bg_action)
+    private fun button(image: Int, title: Int, click: () -> Unit) =
+        tool(image,str(title),action=click).apply { setColorFilter(Color.WHITE) }
+
+    private fun notice(title: Int) = Toast.makeText(host,title,Toast.LENGTH_SHORT).show()
+    private val tools = column()
+    private val rotationPanel = column()
+    private val toolbar = row()
+    private var pending: PageEdit? = null
+
+    fun cancelRotation(apply: Boolean = false): Boolean {
+        if (pending == null) return false
+        if (apply) pending?.let { history.apply(it) }
+        pending = null
+        undo.visibility = View.VISIBLE
+        redo.visibility = View.VISIBLE
+        photo.visibility = View.VISIBLE
+        rotationPanel.removeAllViews()
+        rotationPanel.visibility = View.GONE
+        tools.visibility = View.VISIBLE
+        revision++
+        val previous = lastPreview
+        if (!apply && preview && previous != null) {
+            photo.visibility = View.GONE
+            carousel.visibility = View.VISIBLE
+        }
+        else refresh()
+        return true
+    }
+
+    private fun rotate(quarterTurn: Boolean) {
+        val source = original ?: return
+        if (pending != null) return
+        carousel.visibility = View.GONE
+        tools.visibility = View.GONE
+        rotationPanel.visibility = View.VISIBLE
+        val value = ui.caption("")
+        undo.visibility = View.INVISIBLE
+        redo.visibility = View.INVISIBLE
+        revision++
+        val initial = degrees(history.edit.angle + if (quarterTurn) 90 else 0)
+        fun showAngle(angle: Int) {
+            val edit = history.edit.copy(angle=angle)
+            pending = edit
+            value.text = str(R.string.angle_value,angle)
+            photo.display(source,edit,true,false)
+        }
+        val confirm = ui.caption(str(android.R.string.ok)).card(R.drawable.bg_action).tap {
+            cancelRotation(true)
+        }
+        photo.visibility = View.VISIBLE
+        rotationPanel.put(value)
+        rotationPanel.put(AngleRuler(host,initial,::showAngle))
+        rotationPanel.put(row().apply {
+            put(ui.caption(str(R.string.cam_keep)).tap { cancelRotation() },1f)
+            put(confirm,1f)
+        })
+        showAngle(initial)
+    }
+
+    private fun refresh() {
+        val bitmap = original ?: return
+        val edit = history.edit
+        if (persisted[page] != edit) {
+            if (history.save()) persisted[page] = edit else notice(R.string.cam_save_error)
+        }
+        val token = ++revision
+        val activeThumb = thumbs.getChildAt(index) as ImageView
+        activeThumb.tag = null
+        val editedPage = page
+        executor.execute {
+            if (token != revision) return@execute
+            val small = runCatching { cache.rendered(editedPage,edit,180) { requireNotNull(cache.read(editedPage,180)) } }.getOrNull()
+            if (small != null) host.runOnUiThread {
+                if (photo.parent === ui.root && session.history(editedPage).edit == edit &&
+                    (editedPage == page || thumbs.indexOfChild(activeThumb) in window))
+                    activeThumb.setImageBitmap(small)
+            }
+        }
+        for (i in 0 until toolbar.childCount) toolbar.getChildAt(i).isEnabled = true
+        undo.isEnabled = history.canUndo
+        redo.isEnabled = history.canRedo
+        listOf(undo,redo).forEach { it.alpha = if (it.isEnabled) 1f else .35f }
+        action.setText(if (preview) R.string.crop_edit else R.string.crop_review)
+        host.inReview = preview
+        if (!preview || carousel.visibility != View.VISIBLE) {
+            carousel.visibility = View.GONE
+            carousel.clear()
+        } else {
+            carousel.bind(-1,null)
+            carousel.bind(1,null)
+        }
+        lastPreview = null
+        photo.visibility = View.VISIBLE
+        action.isEnabled = true
+        if (!preview) {
+            photo.display(bitmap,edit,true)
+            return
+        }
+        photo.visibility = if (carousel.visibility == View.VISIBLE) View.GONE else View.INVISIBLE
+        action.setText(R.string.crop_loading)
+        action.isEnabled = false
+        val selected = page
+        executor.execute {
+            if (token != revision) return@execute
+            val output = runCatching {
+                cache.rendered(selected,edit,reviewSize) {
+                    bitmap
+                }
+            }.getOrNull()
+            host.runOnUiThread {
+                if (token == revision && photo.parent === ui.root) {
+                    photo.visibility = View.VISIBLE
+                    action.setText(R.string.crop_edit)
+                    action.isEnabled = true
+                    lastPreview = output
+                    if (output != null) {
+                        photo.visibility = View.GONE
+                        carousel.visibility = View.VISIBLE
+                        carousel.bind(0,output)
+                        carousel.contentDescription = counter.text
+                        neighbours(token)
+                    }
+                    else { preview = false; notice(R.string.cam_review_error); refresh() }
+                }
+            }
+        }
+    }
+
+    fun attach() {
+        val root = ui.root
+        root.put(row().apply {
+            put(undo)
+            put(redo)
+            put(counter,1f)
+            put(button(R.drawable.edit_delete,R.string.crop_remove) {
+                AlertDialog.Builder(host).setMessage(R.string.crop_confirm)
+                    .setNegativeButton(R.string.cam_keep,null)
+                    .setPositiveButton(R.string.crop_remove) { _, _ -> host.removePage(index) }.show()
+            })
+            put(button(R.drawable.edit_close,R.string.close,host::closeSession))
+        })
+        photo.contentDescription = str(R.string.crop_edit)
+        root.addView(photo,LinearLayout.LayoutParams(-1,0,1f))
+        root.addView(carousel,LinearLayout.LayoutParams(-1,0,1f))
+        carousel.visibility = View.GONE
+        val controls = toolbar
+        undo.isEnabled = false
+        redo.isEnabled = false
+        controls.put(button(R.drawable.edit_auto,R.string.redetect) {
+            preview = false
+            if (detected == null) notice(R.string.adjust_crop)
+            history.apply(history.edit.copy(quad=detected ?: wholePage))
+            refresh()
+        })
+        controls.put(button(R.drawable.edit_whole,R.string.full_page) {
+            preview = false
+            history.apply(history.edit.copy(quad=wholePage))
+            refresh()
+        })
+        controls.put(button(R.drawable.edit_rotate,R.string.crop_rotate) { rotate(true) })
+        controls.put(button(R.drawable.edit_adjust,R.string.crop_angle) { rotate(false) })
+        for (i in 0 until controls.childCount) controls.getChildAt(i).isEnabled = false
+        controls.gravity = Gravity.CENTER
+        controls.setBackgroundColor(0xff10151d.toInt())
+        tools.put(HorizontalScrollView(host).apply {
+            isFillViewport = true
+            addView(controls)
+        })
+        strip.addView(thumbs)
+        session.pages.forEachIndexed { number, _ ->
+            val thumb = object : ImageView(host) {
+                private val numberText = (number+1).toString()
+                private val pen = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    textSize = dp(11).toFloat()
+                    textAlign = android.graphics.Paint.Align.CENTER
+                }
+                override fun onDraw(canvas: android.graphics.Canvas) {
+                    super.onDraw(canvas)
+                    val unit = resources.displayMetrics.density
+                    val right = 15*unit+pen.measureText(numberText)
+                    pen.color = if (isSelected) 0xff005fb8.toInt() else 0xdc111922.toInt()
+                    canvas.drawRoundRect(5*unit,height-22*unit,right,height-5*unit,5*unit,5*unit,pen)
+                    pen.color = Color.WHITE
+                    canvas.drawText(numberText,(right+5*unit)/2,height-10*unit,pen)
+                }
+            }.apply {
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = str(R.string.crop_page,number+1)
+                isSelected = number == index
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(7).toFloat()
+                    setColor(0xff171b22.toInt())
+                    if (number == index) setStroke(dp(2),Color.rgb(35,148,255))
+                }
+                setPadding(dp(3),dp(3),dp(3),dp(3))
+                tap { if (number != index) switchTo(number) }
+            }
+            thumbs.addView(thumb,LinearLayout.LayoutParams(dp(56),dp(64)).apply { marginEnd = dp(5) })
+
+        }
+        thumbs.put(button(R.drawable.add_page,R.string.cam_add) { host.review(-1) }.apply {
+            background = GradientDrawable().apply {
+                setStroke(dp(1),0xff8493a9.toInt(),dp(4).toFloat(),dp(3).toFloat())
+                cornerRadius = dp(8).toFloat()
+            }
+        })
+        strip.post { strip.scrollTo(index*dp(61)-strip.width/2+dp(28),0) }
+        strip.setPadding(dp(6),dp(4),dp(6),dp(4))
+        val short = resources.configuration.screenHeightDp < 460
+        val footer = if (short) row().also { tools.put(it) } else tools
+        footer.put(strip, if (short) 1f else 0f)
+        if (session.pages.size >= 2) {
+            val batch = android.widget.Switch(host).apply {
+                text = str(R.string.scan_all)
+                setTextColor(Color.WHITE)
+                textSize = 14f
+                minimumHeight = dp(48)
+                setPadding(dp(14),0,dp(14),0)
+                isChecked = session.batch
+                setOnClickListener {
+                    if (!session.chooseBatch(isChecked)) {
+                        isChecked = session.batch
+                        notice(R.string.draft_error)
+                    } else if (isChecked) host.review(-1)
+                }
+            }
+            if (short) {
+                batch.contentDescription = batch.text
+                batch.text = ""
+            }
+            footer.put(batch)
+        }
+        action.isEnabled = false
+        footer.put(action.tap { preview = !preview; refresh() }, if (short) 1f else 0f)
+        root.put(tools)
+        root.put(rotationPanel.apply { visibility = View.GONE })
+        loadPage()
+        strip.setOnScrollChangeListener { _, _, _, _, _ -> visibleThumbs() }
+        strip.post { visibleThumbs() }
+    }
+
+    private var window = IntRange.EMPTY
+    private fun visibleThumbs() {
+        if (photo.parent !== ui.root || executor.isShutdown || strip.width<=0) return
+        val pitch = dp(56)+dp(5)
+        val next = (strip.scrollX/pitch-1).coerceAtLeast(0)..
+            ((strip.scrollX+strip.width)/pitch+1).coerceAtMost(session.pages.lastIndex)
+        if (next == window) return
+        for (i in window) if (i !in next && i!=index) {
+            val thumb = thumbs.getChildAt(i) as ImageView
+            thumb.tag = null
+            thumb.setImageDrawable(null)
+        }
+        for (i in next) if (i !in window && i!=index) {
+            ui.thumbnail(session.pages[i],thumbs.getChildAt(i) as ImageView)
+        }
+        window = next
+    }
+
+    private fun zoomDetail() {
+        val token = revision
+        val shot = page
+        val edit = history.edit
+        val size = if (Runtime.getRuntime().maxMemory() < 256L*1024*1024) 2048 else 3072
+        executor.execute {
+            if (token != revision) return@execute
+            val detail = runCatching {
+                cache.rendered(shot,edit,size) { requireNotNull(PageImage.read(shot,size)) }
+            }.getOrNull() ?: return@execute
+            host.runOnUiThread {
+                if (token == revision && preview && carousel.isAttachedToWindow) carousel.bind(0,detail)
+            }
+        }
+    }
+
+    private fun neighbours(token: Int) {
+        for (offset in listOf(-1,1)) {
+            val shot = session.pages.getOrNull(index+offset) ?: continue
+            val saved = session.history(shot).let { if (it.initialized) it.edit else null }
+            executor.execute {
+                if (token != revision) return@execute
+                val reduced = runCatching {
+                    val edit = saved ?: PageEdit(cache.detect(shot,cache.read(shot,1600) ?: return@execute) ?: wholePage)
+                    cache.rendered(shot,edit,reviewSize) { requireNotNull(cache.read(shot,1600)) }
+                }.getOrNull()
+                host.runOnUiThread {
+                    if (token == revision && carousel.parent === ui.root) carousel.bind(offset,reduced)
+                }
+            }
+        }
+    }
+
+    private fun switchTo(number: Int) {
+        if (number !in session.pages.indices || number == index) return
+        val side = number-index
+        val placeholder = if (preview && kotlin.math.abs(side)==1) carousel.neighbour(side) else null
+        if (index !in window) (thumbs.getChildAt(index) as ImageView).setImageDrawable(null)
+        index = number
+        host.selectedPage(number)
+        counter.text = str(R.string.cam_count,index+1,session.pages.size)
+        page = session.pages[number]
+        history = session.history(page)
+        original = null
+        lastPreview = null
+        carousel.clear()
+        carousel.bind(0,placeholder)
+        carousel.contentDescription = counter.text
+        photo.visibility = if (preview) View.GONE else View.INVISIBLE
+        for (i in session.pages.indices) {
+            val item = thumbs.getChildAt(i)
+            item.isSelected = i==number
+            (item.background as GradientDrawable).setStroke(if (i==number) dp(2) else 0,Color.rgb(35,148,255))
+        }
+        strip.smoothScrollTo(index*dp(61)-strip.width/2+dp(28),0)
+        action.isEnabled = false
+        undo.isEnabled = false
+        redo.isEnabled = false
+        for (i in 0 until toolbar.childCount) toolbar.getChildAt(i).isEnabled = false
+        loadPage()
+    }
+
+    private fun loadPage() {
+        val token = ++revision
+        val selected = page
+        executor.execute {
+            if (token != revision) return@execute
+            val source = runCatching { cache.read(selected,1600) }.getOrNull()
+            val corners = source?.let { cache.detect(selected,it) }
+            host.runOnUiThread {
+                if (token != revision || photo.parent !== ui.root) return@runOnUiThread
+                if (source == null) { notice(R.string.cam_review_error); return@runOnUiThread }
+                original = source
+                detected = corners
+                if (!history.initialized) {
+                    history.apply(PageEdit(corners ?: wholePage))
+                    if (corners == null) notice(R.string.adjust_crop)
+                }
+                action.isEnabled = true
+                refresh()
+            }
+        }
+    }
+}
