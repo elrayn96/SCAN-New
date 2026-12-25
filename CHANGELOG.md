@@ -9,6 +9,10 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+### 25 de Dezembro — consolidação de digitalização
+
+- [Resolução, recuperação, filtros e ensaios](docs/testing/SCAN-25.md). Compilação e validação física pendentes.
+
 ### 03 e 04 — 22 de Dezembro, candidato local
 
 - Correcções de detecção, lupa, exposição, revisão, rotação, histórico, convite, saída, arranque e avisos.

@@ -1,5 +1,9 @@
 # SCAN - New — Development Checklist
 
+## 25 de Dezembro — digitalização
+
+- [ ] [Revisão consolidada](docs/testing/SCAN-25.md). I parcial, T nativo parcial, V pendente. Confirmar JPEG, F18-05, modal, contraste e desempenho no A06.
+
 Estado inicial: Phase 01 — Project Foundation.
 
 ## 22 de Dezembro de 2026 — 03 e 04
