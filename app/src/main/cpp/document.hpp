@@ -205,6 +205,8 @@ inline Detection detect(const uint8_t* y,int w,int h) {
     };
     auto result=recover(2);
     if (result.confidence>=.70f || w<120 || h<120) return result;
-    return recover(4);
+    result=recover(4);
+    if (result.confidence>=.70f) return result;
+    return recover(3);
 }
 }
