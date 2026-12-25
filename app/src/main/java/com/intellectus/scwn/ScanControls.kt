@@ -238,6 +238,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
                 requireNotNull(background), android.graphics.drawable.InsetDrawable(disc,dp(6))
             ))
             tap(host::shoot)
+            scanPress()
             isEnabled = false
         }
         controls.addView(shutter, FrameLayout.LayoutParams(dp(68), dp(68), Gravity.CENTER))
@@ -305,6 +306,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
                     cornerRadius = dp(26).toFloat()
                 })
                 popup.elevation = dp(5).toFloat()
+                if (android.animation.ValueAnimator.areAnimatorsEnabled()) popup.animationStyle = R.style.ScanPopup
                 popup.isOutsideTouchable = true
                 icons.forEachIndexed { i, image ->
                     options.put(tool(image, names[i]) { choose(i); popup.dismiss() }.apply {

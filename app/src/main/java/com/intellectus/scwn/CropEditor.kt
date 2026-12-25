@@ -35,7 +35,7 @@ internal class CropEditor(
     private val redo = button(R.drawable.edit_redo, R.string.crop_redo) { history.redo(); refresh() }
     private val action = ui.caption(str(R.string.crop_review)).card(R.drawable.bg_action)
     private fun button(image: Int, title: Int, click: () -> Unit) =
-        tool(image,str(title),action=click).apply { setColorFilter(Color.WHITE) }
+        tool(image,str(title),action=click).apply { setColorFilter(Color.WHITE); scanPress() }
 
     private fun notice(title: Int) = Toast.makeText(host,title,Toast.LENGTH_SHORT).show()
     private val tools = column()
@@ -71,6 +71,7 @@ internal class CropEditor(
         carousel.visibility = View.GONE
         tools.visibility = View.GONE
         rotationPanel.visibility = View.VISIBLE
+        rotationPanel.scanReveal()
         val value = ui.caption("")
         historyBar.visibility = View.GONE
         redo.visibility = View.INVISIBLE
@@ -317,6 +318,7 @@ internal class CropEditor(
                 if (!session.batch) put(button(R.drawable.edit_close,R.string.close) { decide(false) })
             }
             footer.put(invite)
+            invite.scanReveal()
         }
         action.isEnabled = false
         footer.put(action.tap { preview = !preview; refresh() }, if (short) 1f else 0f)
@@ -398,6 +400,7 @@ internal class CropEditor(
         for (i in session.pages.indices) {
             val item = thumbs.getChildAt(i)
             item.isSelected = i==number
+            if (i==number) item.scanReveal()
             (item.background as GradientDrawable).setStroke(if (i==number) dp(2) else 0,Color.rgb(35,148,255))
         }
         strip.smoothScrollTo(index*dp(61)-strip.width/2+dp(28),0)

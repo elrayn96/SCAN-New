@@ -11,6 +11,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
@@ -40,6 +43,11 @@ class CameraDeviceTest {
                 activity.findViewById<ImageView>(R.id.camera_review)?.drawable != null
             await { it.findViewById<View>(R.id.camera_shutter)?.isEnabled == true }
             onView(withId(R.id.camera_shutter)).perform(click())
+            await(::reviewed)
+            scenario.onActivity { it.closeSession() }
+            onView(withText(R.string.save_draft)).check(matches(isDisplayed()))
+            onView(withText(R.string.cam_discard)).check(matches(isDisplayed()))
+            onView(withText(R.string.cam_keep)).perform(click())
             await(::reviewed)
             scenario.recreate()
             await(::reviewed)

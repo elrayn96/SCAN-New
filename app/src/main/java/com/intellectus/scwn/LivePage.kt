@@ -154,6 +154,8 @@ internal class LivePage(
                     status.text = message
                     status.visibility = if (message.isEmpty()) GONE else VISIBLE
                 }
+                if (message.isNotEmpty() && status.tag!=message) status.scanReveal()
+                status.tag=message
                 if (count == 0) host.shoot()
             }
         } finally { image.close() }

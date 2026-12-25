@@ -385,6 +385,7 @@ class ScanActivity : AppCompatActivity() {
         state.result = null
         if (success == true) {
             if (state.session.batch && capture != null) {
+                ui.shutter.scanReveal()
                 ui.updateCounter(state.session.pages)
                 ui.shutter.isEnabled = true
                 return
@@ -544,6 +545,7 @@ class ScanActivity : AppCompatActivity() {
             panel.put(discard,gap=8)
             panel.put(cancel,gap=8)
             dialog.show()
+            panel.scanReveal()
             dialog.window?.setLayout(minOf(dp(344),resources.displayMetrics.widthPixels-dp(40)),ViewGroup.LayoutParams.WRAP_CONTENT)
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
             dialog.window?.setDimAmount(.52f)
