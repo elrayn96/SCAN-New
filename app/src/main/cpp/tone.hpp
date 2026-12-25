@@ -50,13 +50,24 @@ inline bool process(uint8_t* data,int w,int h,int stride,const int* a) {
             float detail=l-.25f*((y?above[x]:line[x])+line[std::max(x-1,0)]+
                 line[std::min(x+1,w-1)]+light(pixel(x,std::min(h-1,y+1))));
             float gain=std::min(1.8f,249.f/std::max(1.f,bg));
+            // Retain narrow strokes only when both banks are brighter and
+            // the stroke continues in the perpendicular direction.
+            bool stroke=false;
+            if(mode==3 && bg-l>5){
+                int left=line[std::max(0,x-1)], right=line[std::min(w-1,x+1)];
+                int up=y?above[x]:line[x], down=light(pixel(x,std::min(h-1,y+1)));
+                auto ridge=[&](int a,int b,int c,int d){
+                    return std::min(a,b)-l>=5 && std::abs(c-l)<=4 && std::abs(d-l)<=4;
+                };
+                stroke=ridge(left,right,up,down)||ridge(up,down,left,right);
+            }
             float rgb[3];
             for(int k=0;k<3;k++){
                 float c=p[k], f=c;
                 switch(mode){
                     case 1: f=c*(.5f+.5f*gain)+.08f*(l-128); break;
                     case 2: f=l; break;
-                    case 3: f=l<std::max(48.f,bg-std::max(10.f,.085f*bg))?0:255; break;
+                    case 3: f=stroke || l<std::max(48.f,bg-std::max(10.f,.085f*bg))?0:255; break;
                     case 4: f=c+.28f*(c-l)+.09f*(l-128); break;
                     case 5: f=c*gain; break;
                     case 6: f=(c*gain-160)*1.25f+160+.18f*(c-l); break;
