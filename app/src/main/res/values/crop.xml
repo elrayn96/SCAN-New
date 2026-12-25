@@ -5,11 +5,11 @@
     <string name="auto_time">Automática · %1$d s</string>
     <string name="buzz">Vibração</string>
     <string name="full_page">Página inteira</string>
-    <string name="redetect">Detectar novamente</string>
+    <string name="redetect">Auto-recorte</string>
     <string name="adjust_crop">Ajusta os limites manualmente</string>
     <string name="crop_undo">Desfazer</string>
     <string name="crop_redo">Refazer</string>
-    <string name="crop_rotate">Rodar</string>
+    <string name="crop_rotate">Rodar fotografia</string>
     <string name="crop_flip">Espelhar</string>
     <string name="crop_angle">Rotação livre</string>
     <string name="crop_remove">Eliminar página</string>

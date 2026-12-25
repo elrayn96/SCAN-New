@@ -55,7 +55,7 @@ internal class ToneDialog(
                 val plain = requireNotNull(base)
                 val processed = if (curve==0) PageImage.rectify(plain,PageEdit(tone=tone))
                     else PageImage.rectify(input,edit.copy(angle=0,flip=false,tone=tone,curve=curve))
-                plain to processed
+                (if (curve==0) plain else PageImage.rectify(input,edit.copy(angle=0,flip=false,tone=Tone(),curve=curve))) to processed
             }.getOrNull()
             host.runOnUiThread {
                 if (ticket!=token || !dialog.isShowing) return@runOnUiThread
@@ -100,6 +100,7 @@ internal class ToneDialog(
         val history = session.history(shot)
         fun command(iconId: Int, title: Int, enabled: Boolean = true, run: () -> Unit) =
             tool(iconId,str(title),action=run).apply {
+                tooltipText=str(title)
                 setColorFilter(Color.WHITE)
                 isEnabled = enabled
                 alpha = if (enabled) 1f else .35f
@@ -143,12 +144,12 @@ internal class ToneDialog(
         root.addView(image,LinearLayout.LayoutParams(-1,0,1f))
         val icons = names.mapIndexed { i,name ->
             val icon = ImageView(host)
-            choices.put(column().apply {
+            choices.addView(column().apply {
                 gravity = Gravity.CENTER
-                addView(icon,dp(58),dp(48))
+                addView(icon,dp(96),dp(70))
                 put(text(name))
                 tap { values[0]=i; update() }
-            })
+            },LinearLayout.LayoutParams(dp(112),-2).apply { marginEnd=dp(6) })
             icon
         }
         root.put(HorizontalScrollView(host).apply { addView(choices) })
@@ -166,10 +167,11 @@ internal class ToneDialog(
             override fun onStopTrackingTouch(bar: SeekBar) {}
         })
         root.put(row().apply {
-            put(text(str(R.string.cam_keep)).tap { dialog.cancel() },1f)
-            put(text(str(R.string.tone_reset)).tap { values=Tone().args()+0; select(parameter) },1f)
-            put(text(str(R.string.tone_default)).tap { defaults() },1f)
-            put(text(str(R.string.tone_apply)).apply { setTextColor(0xff8dcaff.toInt()) }.tap { scope() },1f)
+            gravity=Gravity.CENTER
+            put(command(R.drawable.edit_close,R.string.cam_keep) { dialog.cancel() })
+            put(command(R.drawable.tone_reset_icon,R.string.tone_reset) { values=Tone().args()+0; select(parameter) },gap=12)
+            put(command(R.drawable.ic_settings,R.string.tone_default) { defaults() },gap=12)
+            put(command(R.drawable.create_check,R.string.tone_apply) { scope() },gap=12)
         })
         dialog.show()
         worker.execute {

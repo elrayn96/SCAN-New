@@ -37,6 +37,7 @@ internal class AngleRuler(context: Context, initial: Int, private val changed: (
         val n = degrees(v.roundToInt())
         if (n != last) {
             last = n
+            if (notable(n) && isHapticFeedbackEnabled) performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
             contentDescription = context.getString(R.string.crop_angle)+" "+labels[n]
             changed(n)
         }
