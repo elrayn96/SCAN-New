@@ -1,0 +1,9 @@
+<resources>
+    <string name="resolution_auto">Auto</string>
+    <string name="resolution_mp">%1$.1f MP</string>
+    <string name="resolution_size">%1$d × %2$d · %3$.1f MP</string>
+    <string name="resolution_label">Resolução de captura · %1$s</string>
+    <string name="resolution_title">Preferência de captura</string>
+    <string name="resolution_fallback">Combinação indisponível. Câmara configurada para %1$s.</string>
+    <string name="resolution_actual">Último JPEG · %1$s</string>
+</resources>

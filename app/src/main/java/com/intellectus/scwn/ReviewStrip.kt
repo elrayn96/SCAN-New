@@ -117,12 +117,14 @@ internal class ReviewStrip(context: Context, private val detail: () -> Unit, pri
                 val step = if (abs(shift)<stride*(if (fling) .06f else .24f)) 0 else if (shift>0) -1 else 1
                 val a = ValueAnimator.ofFloat(shift,-step*stride)
                 settling = a
+                val started=ScanTime.start()
                 a.interpolator = android.view.animation.DecelerateInterpolator()
                 a.duration = (110+120*abs(shift+step*stride)/stride).toLong()
                 a.addUpdateListener { shift=it.animatedValue as Float; invalidate() }
                 a.addListener(object : android.animation.AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animator: android.animation.Animator) {
                         settling=null
+                        ScanTime.end("snap",started)
                         if (step!=0) select(step)
                     }
                 })

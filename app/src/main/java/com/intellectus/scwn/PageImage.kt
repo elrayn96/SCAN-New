@@ -12,7 +12,7 @@ internal object PageImage {
         opts.inSampleSize = 1
         while (max(opts.outWidth,opts.outHeight)/opts.inSampleSize > limit) opts.inSampleSize *= 2
         opts.inJustDecodeBounds = false
-        val raw = BitmapFactory.decodeFile(path, opts) ?: return null
+        val raw = ScanTime.measure("decode") { BitmapFactory.decodeFile(path, opts) } ?: return null
         val angle = when (page.orientation) { 5, 6 -> 90f; 3 -> 180f; 7, 8 -> 270f; else -> 0f }
         if (page.orientation !in 2..8) return raw
         return Bitmap.createBitmap(raw,0,0,raw.width,raw.height,Matrix().apply {
@@ -36,7 +36,7 @@ internal object PageImage {
             val c = pixels[it]
             ((Color.red(c)*77+Color.green(c)*150+Color.blue(c)*29) shr 8).toByte()
         }
-        val result = NativeBridge.detect(plane,w,h) ?: return null
+        val result = ScanTime.measure("detectJni") { NativeBridge.detect(plane,w,h) } ?: return null
         return result.take(8).takeIf { result[8] >= .70f && validQuad(it) }
     }
 
@@ -54,7 +54,7 @@ internal object PageImage {
         if (edit.tone == Tone() && edit.curve == 0) return geometry(source,edit)
         val flat = geometry(source,edit.copy(angle=0,flip=false))
         val output = if (edit.curve == 0) flat else flatten(flat,edit.curve)
-        if (edit.tone != Tone()) check(NativeBridge.process(output,edit.tone.args()))
+        if (edit.tone != Tone()) check(ScanTime.measure("filterJni") { NativeBridge.process(output,edit.tone.args()) })
         if (edit.angle == 0 && !edit.flip) return output
         return geometry(output,PageEdit(angle=edit.angle,flip=edit.flip))
     }
@@ -90,12 +90,14 @@ internal object PageImage {
         rotate.postScale(ratio,ratio)
         val result = Bitmap.createBitmap(ceil(bounds.width()*ratio).toInt().coerceAtLeast(1),
             ceil(bounds.height()*ratio).toInt().coerceAtLeast(1),Bitmap.Config.ARGB_8888)
+        val started=ScanTime.start()
         Canvas(result).apply {
             drawColor(Color.WHITE)
             concat(rotate)
             clipRect(0f,0f,w,h)
             drawBitmap(source,transform,Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
         }
+        ScanTime.end("perspective",started)
         return result
     }
 }

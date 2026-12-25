@@ -18,6 +18,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.*
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import android.util.Size
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
@@ -52,6 +54,7 @@ class ScanActivity : AppCompatActivity() {
     private val main by lazy { ContextCompat.getMainExecutor(this) }
     private val sound = MediaActionSound()
     private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private var watchedPreview: PreviewView? = null
     private var provider: ProcessCameraProvider? = null
     private var camera: Camera? = null
     private var capture: ImageCapture? = null
@@ -73,8 +76,11 @@ class ScanActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ScanTime.enabled = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && android.util.Log.isLoggable("ScanTiming",android.util.Log.DEBUG)
+        val opening = ScanTime.start()
         enableEdgeToEdge()
         setContentView(ui.root)
+        ui.root.postOnAnimation { ScanTime.end("cameraFrameCallback",opening) }
         ViewCompat.setOnApplyWindowInsetsListener(ui.root) { v, insets ->
             val safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             v.setPadding(safe.left, safe.top, safe.right, safe.bottom)
@@ -115,6 +121,8 @@ class ScanActivity : AppCompatActivity() {
     }
 
     private fun releaseCamera() {
+        watchedPreview?.previewStreamState?.removeObservers(this)
+        watchedPreview = null
         generation++
         camera?.cameraInfo?.cameraState?.removeObservers(this)
         camera?.cameraControl?.enableTorch(false)
@@ -192,6 +200,7 @@ class ScanActivity : AppCompatActivity() {
             return
         }
         val token = generation
+        val opening = ScanTime.start()
         val preview = PreviewView(this).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE }
         ui.viewfinder(preview, pages, mode, prefs.getBoolean("sound", true),
             { mode = it }, { prefs.edit().putBoolean("sound", it).apply() })
@@ -211,7 +220,15 @@ class ScanActivity : AppCompatActivity() {
                         return@addListener
                     }
                     val stream = Preview.Builder().build().also { it.setSurfaceProvider(preview.surfaceProvider) }
-                    val shot = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
+                    val request = prefs.getString("jpegSize","").orEmpty()
+                    var sizes = emptyList<Size>()
+                    val selector = ResolutionSelector.Builder().setResolutionFilter { available,_ ->
+                        sizes = available.toList()
+                        available.sortedBy { resolutionPriority(it.width,it.height,request) }
+                    }.build()
+                    val shot = ImageCapture.Builder()
+                        .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+                        .setResolutionSelector(selector).build()
                     val analysis = ImageAnalysis.Builder()
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
                     // PreviewView may not yet expose a viewport. Match its FILL_CENTER
@@ -243,6 +260,19 @@ class ScanActivity : AppCompatActivity() {
                     if (owner.isBound(analysis)) analysis.setAnalyzer(worker,
                         LivePage(this, ui.stage, state.gate, { prefs.getInt("auto", -1) },
                             { generation == token && !state.busy && hasWindowFocus() }))
+                    ScanTime.end("bind",opening)
+                    var waiting=true
+                    watchedPreview = preview
+                    preview.previewStreamState.observe(this) {
+                        if (waiting && token==generation && it==PreviewView.StreamState.STREAMING) {
+                            waiting=false
+                            ScanTime.end("previewStreaming",opening)
+                        }
+                    }
+                    val actual = shot.resolutionInfo?.resolution
+                    if (actual!=null) {
+                        configureSize(actual,sizes,request,token)
+                    }
                     camera = bound
                     capture = shot
                     bound.cameraInfo.cameraState.observe(this) { status ->
@@ -278,6 +308,44 @@ class ScanActivity : AppCompatActivity() {
                 // Allow one more layout for insets and weighted children, never a retry loop.
                 preview.doOnPreDraw { bindPreview() }
                 preview.requestLayout()
+            }
+        }
+    }
+
+    private fun configureSize(actual: Size, candidates: List<Size>, request: String, token: Int) {
+        fun description(size: Size) = getString(R.string.resolution_size,size.width,size.height,
+            megapixels(size.width,size.height))
+        val options = (candidates + actual).distinct().filter { it.width>0 && it.height>0 }
+            .sortedByDescending { it.width.toLong()*it.height }
+        val control = ui.resolution
+        control.text = getString(R.string.resolution_mp,megapixels(actual.width,actual.height))
+        control.contentDescription = getString(R.string.resolution_label,description(actual))
+        control.tooltipText = control.contentDescription
+        if (request.isNotEmpty() && request!=actual.toString()) {
+            Toast.makeText(this,getString(R.string.resolution_fallback,description(actual)),Toast.LENGTH_LONG).show()
+            prefs.edit().remove("jpegSize").apply()
+        }
+        control.setOnClickListener {
+            if (state.busy || token!=generation) return@setOnClickListener
+            PopupMenu(this,control).apply {
+                menu.add(0,0,0,R.string.resolution_auto)
+                options.forEachIndexed { i,size ->
+                    menu.add(0,i+1,i+1,description(size)).apply {
+                        isCheckable=true
+                        isChecked=size==actual
+                    }
+                }
+                prefs.getString("lastJpeg",null)?.let { last ->
+                    menu.add(getString(R.string.resolution_actual,last)).isEnabled=false
+                }
+                setOnMenuItemClickListener { item ->
+                    if (!state.busy && token==generation) {
+                        prefs.edit().putString("jpegSize",options.getOrNull(item.itemId-1)?.toString().orEmpty()).apply()
+                        render()
+                    }
+                    true
+                }
+                show()
             }
         }
     }
@@ -341,7 +409,9 @@ class ScanActivity : AppCompatActivity() {
         if (prefs.getBoolean("buzz", false)) ui.shutter.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
         model.busy = true
         ui.shutter.isEnabled = false
-        fun complete(ok: Boolean) {
+        val started = ScanTime.start()
+        fun complete(ok: Boolean) = main.execute {
+            ScanTime.end("jpeg",started)
             if (!ok) { file.delete(); model.gate.retry() }
             model.busy = false
             model.result = ok
@@ -350,7 +420,7 @@ class ScanActivity : AppCompatActivity() {
         try {
             shot.targetRotation = ui.root.display?.rotation ?: Surface.ROTATION_0
             if (prefs.getBoolean("sound", true)) sound.play(MediaActionSound.SHUTTER_CLICK)
-            shot.takePicture(ImageCapture.OutputFileOptions.Builder(file).build(), main,
+            shot.takePicture(ImageCapture.OutputFileOptions.Builder(file).build(), java.util.concurrent.ForkJoinPool.commonPool(),
                 object : ImageCapture.OnImageSavedCallback {
                     override fun onError(exception: ImageCaptureException) {
                         diagnostic("Capture failed", exception)
@@ -359,6 +429,15 @@ class ScanActivity : AppCompatActivity() {
                     override fun onImageSaved(output: ImageCapture.OutputFileResults) {
                         try {
                             val exif = ExifInterface(file.absolutePath)
+                            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds=true }
+                            android.graphics.BitmapFactory.decodeFile(file.absolutePath,bounds)
+                            val w=bounds.outWidth
+                            val h=bounds.outHeight
+                            if (w>0 && h>0) {
+                                val actual=getString(R.string.resolution_size,w,h,megapixels(w,h))
+                                prefs.edit().putString("lastJpeg",actual).apply()
+                                if (ScanTime.enabled) android.util.Log.d("ScanTiming","jpeg=${w}x$h bytes=${file.length()}")
+                            }
                             model.session.commit(file, selected, exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, 1))
                         } catch (error: Exception) {
                             diagnostic("Cannot commit capture", error)

@@ -44,8 +44,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_SCANNew)
         super.onCreate(savedInstanceState)
+        ScanTime.enabled = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && android.util.Log.isLoggable("ScanTiming",android.util.Log.DEBUG)
+        val opening = ScanTime.start()
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+        findViewById<View>(android.R.id.content).postOnAnimation { ScanTime.end("homeFrameCallback",opening) }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
             val safe = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or

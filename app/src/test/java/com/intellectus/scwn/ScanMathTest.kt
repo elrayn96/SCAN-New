@@ -4,6 +4,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ScanMathTest {
+    @Test fun sizesUsePixelsAndKeepHardwareFallback() {
+        assertEquals(12.0,megapixels(4000,3000),.001)
+        assertEquals(0,resolutionPriority(1920,1080,"1920x1080"))
+        assertEquals(1,resolutionPriority(1920,1080,"4000x3000"))
+        assertEquals(1,resolutionPriority(1920,1080,""))
+    }
     @Test fun familiesCoverEachStoredModeExactlyOnce() {
         assertEquals((0..9).toList(), scanFamilies.flatten().sorted())
         assertEquals(listOf(2,3,4),scanFamilies[0])

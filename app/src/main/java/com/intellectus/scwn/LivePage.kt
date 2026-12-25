@@ -119,7 +119,7 @@ internal class LivePage(
             }
             val sampled = SystemClock.elapsedRealtimeNanos()
             val result = NativeBridge.detect(data,w,h) ?: return
-            if (android.util.Log.isLoggable("ScanTiming", android.util.Log.DEBUG)) {
+            if (ScanTime.enabled) {
                 val done = SystemClock.elapsedRealtimeNanos()
                 android.util.Log.d("ScanTiming","t=$now crop=${crop.width()}x${crop.height()} sample=${w}x$h yUs=${(sampled-started)/1000} jniUs=${(done-sampled)/1000}")
             }

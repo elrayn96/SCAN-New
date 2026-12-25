@@ -25,7 +25,7 @@ internal class ReviewCache {
     }
     fun rendered(page: Shot, edit: PageEdit, size: Int, source: () -> Bitmap): Bitmap {
         val key = Key(page,edit,size)
-        return images.get(key) ?: PageImage.rectify(source(),edit).also { images.put(key,it) }
+        return images.get(key) ?: ScanTime.measure(if (size<=180) "thumbnail" else "render") { PageImage.rectify(source(),edit) }.also { images.put(key,it) }
     }
     fun clear() = images.evictAll()
 }

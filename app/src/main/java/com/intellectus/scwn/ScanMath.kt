@@ -32,3 +32,11 @@ internal fun notable(value: Int) = value%30 == 0 || value%45 == 0
 // Persist the original cam_modes indices, including existing drafts.
 internal val scanFamilies = listOf(listOf(2,3,4),listOf(0,1,9,6),listOf(5,8),listOf(7))
 internal fun nearestFamily(centres: List<Int>, x: Int) = centres.indices.minBy { abs(centres[it]-x) }
+
+internal fun megapixels(width: Int, height: Int): Double {
+    require(width>0 && height>0)
+    return width.toLong()*height/1_000_000.0
+}
+
+internal fun resolutionPriority(width: Int, height: Int, request: String): Int =
+    if ("${width}x${height}"==request) 0 else 1

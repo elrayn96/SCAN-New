@@ -25,6 +25,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     private val decoder = Executors.newSingleThreadExecutor()
     @Volatile private var revision = 0
     lateinit var shutter: View
+    lateinit var resolution: TextView
     private lateinit var flashButton: ImageView
     lateinit var stage: FrameLayout
     private var updateThumb: ((List<Shot>) -> Unit)? = null
@@ -89,7 +90,8 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         audio.setOnClickListener { audible = !audible; setSound(audible); refreshSound() }
         root.put(row().apply {
             put(control(R.drawable.edit_close, R.string.close, host::closeSession))
-            addView(Space(host),LinearLayout.LayoutParams(dp(48),0))
+            resolution = caption(str(R.string.resolution_auto)).apply { textSize = 12f; minimumWidth = dp(48) }
+            put(resolution)
             cameraGap()
             put(flashButton)
             cameraGap()
