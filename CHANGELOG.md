@@ -9,7 +9,53 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
-### Fase 03-A — Em avaliação
+- Corrigida a criação de CreationDock sem XML. [Primeiro ensaio no A06](docs/testing/PRIMEIRO-ENSAIO.md). Compilação e validação pendentes.
+
+### 25 de Dezembro — consolidação de digitalização
+
+- [Resolução, recuperação, filtros e ensaios](docs/testing/SCAN-25.md). Compilação e validação física pendentes.
+
+### 03 e 04 — 22 de Dezembro, candidato local
+
+- Correcções de detecção, lupa, exposição, revisão, rotação, histórico, convite, saída, arranque e avisos.
+- Processamento não destrutivo, oito perfis, ajustes, comparação, âmbito por páginas, preferências e divisão de livro. [Relatório e testes pendentes](docs/testing/PHASE-04.md).
+
+
+### 03-B — 21 de Dezembro, revisão local
+
+- Famílias de captura, detecção multiescala, exposição, cache de revisão, miniaturas, saída, gesto Criar, arranque e avisos internos. [Bancadas, fontes e pendências](docs/testing/03B-REVISAO-21.md).
+
+### 03-B — Correcção local pendente de validação
+
+- Detector por bordas e regiões, estabilização e exposição junto do foco.
+- Régua circular, revisão em carrossel, miniaturas editadas e cores de sessão.
+- Ajustes de arranque e notificações. [Medições e limitações](docs/testing/03B-CORRECCAO.md).
+
+### 03-B — Revisão de 17 de Dezembro
+
+- Rotação sobre a selecção rectificada, lupa, enquadramento alternativo CameraX, exposição contextual e contador separado.
+- Novos símbolos, diálogo com página e quantidade e recuperação do modo do rascunho. Regressões com marcadores assimétricos. Validação Android pendente.
+
+### 03-B — Refinamento do visor e recorte
+
+- Revistos disparador, flash, miniaturas, vectores de edição e diálogo de saída.
+- Corrigidos deslocamento de arestas inclinadas, correspondência dos gestos com a imagem rodada, orientações EXIF reflectidas e confirmação de gravação de lote e rascunho.
+- Adicionados painel de rotação provisória, espelho vertical e testes de regressão. Compilação e avaliação no A06 pendentes. Sem exportação nesta revisão.
+
+### Correcções da 03-B em avaliação
+- A barra da câmara reserva espaço horizontal sem ocupar a altura do visor. Mantidos os controlos, a análise e o recorte. O botão Criar roda apenas o símbolo. Reforçada a sincronização de testes dos diálogos e adicionada uma regressão de medição do visor.
+- Espresso verifica o conteúdo actual de Ficheiros e aguarda a abertura do painel Criar. O teste do visor identifica a tentativa, o estado da transmissão e o disparador em caso de falha.
+- Direcção do enquadramento do CameraX limitada às constantes LTR e RTL para corrigir WrongConstant, sem suprimir o Lint.
+- Substituição explícita do índice e dos recortes guardados, com isolamento das coordenadas no histórico.
+- Medição da pré-visualização antes da ligação à câmara traseira, mensagens locais de recuperação e diagnóstico técnico em debug.
+- Composição de arranque na primeira superfície da aplicação e destaque das notificações por ler nos dois temas. Validação no Galaxy A06 pendente.
+
+### Fase 03-B — Em avaliação
+
+- Detecção de limites, captura automática opcional, recorte com lupa, perspectiva, rotação, espelho e lote.
+- Ajustes de arranque, notificações, contraste, controlos e saída com rascunho. [Limitações e avaliação](docs/testing/PHASE-03B.md).
+
+### Fase 03-A — Integrada no PR #11 com pendências
 
 - Scanear passa a abrir a câmara traseira. Capturas manuais privadas, revisão e recuperação da sessão. Sem processamento ou exportação real.
 - Corrigidos arranque, contraste de painéis e armazenamento, gestos, notificações demonstrativas e edição do nome com extensão fixa.

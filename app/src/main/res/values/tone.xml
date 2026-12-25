@@ -1,0 +1,23 @@
+<resources>
+    <string name="tone_title">Filtros e ajustes</string>
+    <string name="tone_compare">Mantém premido para ver sem filtros</string>
+    <string name="tone_reset">Repor</string>
+    <string name="tone_apply">Aplicar</string>
+    <string name="tone_default">Predefinir</string>
+    <string name="tone_scope">Aplicar filtros e ajustes</string>
+    <string name="tone_page">Página %1$d</string>
+    <string name="tone_for_mode">Para %1$s</string>
+    <string name="tone_global">Global</string>
+    <string name="tone_inherit">Usar global neste tipo</string>
+    <string name="tone_level">%1$s  %2$d</string>
+    <string-array name="tone_scopes"><item>Página actual</item><item>Seleccionar páginas</item><item>Todas as páginas</item></string-array>
+    <string-array name="tone_names">
+        <item>Original</item><item>Automático</item><item>Cinzentos</item><item>Preto e branco</item>
+        <item>Cor melhorada</item><item>Sombras</item><item>Quadro branco</item><item>Fotografia</item>
+    </string-array>
+    <string-array name="tone_controls">
+        <item>Brilho</item><item>Contraste</item><item>Saturação</item><item>Nitidez</item><item>Intensidade</item><item>Curvatura</item>
+    </string-array>
+    <string name="book_split">Separar páginas</string>
+    <string name="book_confirm">Dividir o recorte ao meio, da esquerda para a direita? Podes ajustar cada página depois.</string>
+</resources>

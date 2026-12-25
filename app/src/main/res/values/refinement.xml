@@ -1,15 +1,17 @@
 <resources>
+    <string name="bell_count">Notificações, 1 por ler</string>
     <string name="alert_read">Lida</string><string name="alert_new">Por ler</string>
-    <string name="alert_previous">Demonstração · Documento 01.pdf disponível</string>
+    <string name="alert_previous">Documento 01.pdf disponível</string>
     <string name="use_term">Pesquisar por %1$s</string>
     <item type="id" name="blank_page" />
-    <string name="sample_alert">Demonstração · Recibo.pdf disponível para revisão</string>
+    <string name="sample_alert">Recibo.pdf disponível para revisão</string>
     <string name="toggle_alert">Alternar exemplo</string>
     <string name="search_history">Pesquisas recentes</string>
     <string name="suggestions">Sugestões</string>
     <string name="erase_history">Limpar histórico</string>
     <string name="erase_term">Remover pesquisa %1$s</string>
-    <string name="intellectus">from Intellectus</string>
+    <string name="brand_from">from</string>
+    <string name="intellectus">Intellectus</string>
     <string name="brand_compact">%1$s · %2$s</string>
     <string name="import_action">Importar</string>
     <string name="import_images_choice">Imagens</string>

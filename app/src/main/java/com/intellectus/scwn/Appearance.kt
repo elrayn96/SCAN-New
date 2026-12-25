@@ -9,8 +9,12 @@ import androidx.core.view.setPadding
 
 /** Render an isolated sample, leaving the device theme and real documents untouched. */
 internal class Appearance(private val panel: SettingsPanel) {
-    private val colours = listOf("#2563EB", "#00869C", "#008574", "#7547CE", "#DC6900", "#CC143B",
-        "#D52A81", "#405BA8", "#009FC6", "#91AC13", "#97634C", "#475569")
+    companion object {
+        private val colours = listOf("#2563EB", "#00869C", "#008574", "#7547CE", "#DC6900", "#CC143B",
+            "#D52A81", "#405BA8", "#009FC6", "#91AC13", "#97634C", "#475569")
+
+        fun accent(index: Int) = Color.parseColor(colours[index])
+    }
 
     private fun shape(fill: Int, radius: Int) = GradientDrawable().apply {
         setColor(fill)

@@ -9,11 +9,85 @@ internal data class Shot(val file: File, val mode: Int, val orientation: Int)
 /** A committed JPEG is the journal entry. Rebuild the compact index after interrupted writes. */
 internal class CaptureSession(private val dir: File) {
     val pages = mutableListOf<Shot>()
+    private val edits = mutableMapOf<File, EditHistory>()
+    private val decision get() = File(dir,"batch")
+    var batch = false
+        private set
+    val offerBatch get() = pages.size == 2 && !decision.exists()
+    fun chooseBatch(value: Boolean): Boolean = try {
+        decision.replaceMetadata { it.writeText(value.toString()) }
+        batch = value
+        true
+    } catch (_: IOException) {
+        false
+    }
+
+    fun saveDraft(): Boolean {
+        if (pages.isEmpty() || pages.any { it.file.length() == 0L }) return false
+        if (!edits.values.all { it.save() }) return false
+        return try {
+            writeIndex()
+            true
+        } catch (_: IOException) {
+            false
+        }
+    }
+    fun history(page: Shot) = edits.getOrPut(page.file) { EditHistory(File(page.file.path+".edit")) }
+    // JPEGs are immutable. A second directory entry survives deletion of either half.
+    fun splitBook(position: Int): Boolean {
+        val shot = pages.getOrNull(position) ?: return false
+        if (shot.mode != 9) return false
+        val left = history(shot)
+        val edit = left.edit
+        val q = edit.quad
+        val top = listOf((q[0]+q[2])/2,(q[1]+q[3])/2)
+        val bottom = listOf((q[4]+q[6])/2,(q[5]+q[7])/2)
+        val a = q.take(2)+top+bottom+q.takeLast(2)
+        val b = top+q.subList(2,6)+bottom
+        if (!validQuad(a) || !validQuad(b)) return false
+        val target = File(dir,shot.file.nameWithoutExtension+"z.jpg")
+        val meta = File(target.path+".edit")
+        if (target.exists() || meta.exists()) return false
+        val right = shot.copy(file=target)
+        val second = EditHistory(meta)
+        second.apply(edit.copy(quad=b))
+        if (!second.save()) return false
+        try {
+            java.nio.file.Files.createLink(target.toPath(),shot.file.toPath())
+        } catch (_: Exception) {
+            meta.delete()
+            return false
+        }
+        val first = EditHistory(File(shot.file.path+".edit"))
+        first.apply(edit.copy(quad=a))
+        if (!first.save()) {
+            target.delete()
+            meta.delete()
+            return false
+        }
+        left.apply(first.edit)
+        pages.add(position+1,right)
+        edits[target]=second
+        runCatching { writeIndex() }
+        return true
+    }
+
+    fun remove(index: Int): Boolean {
+        val file = pages[index].file
+        if (!file.delete()) return false
+        pages.removeAt(index)
+        edits.remove(file)
+        File(file.path+".edit").delete()
+        if (pages.isEmpty()) { batch = false; decision.delete() }
+        runCatching { writeIndex() }
+        return true
+    }
     private val index get() = File(dir, "pages.tsv")
 
     fun restore() {
         pages.clear()
         if (!dir.exists()) return
+        batch = decision.isFile && decision.readText().toBoolean()
         val files = dir.listFiles() ?: throw IOException("list")
         for (file in files.sortedBy { it.name }) {
             if (file.extension != "jpg" || file.length() == 0L) continue
@@ -38,17 +112,41 @@ internal class CaptureSession(private val dir: File) {
         writeIndex()
     }
 
-    private fun writeIndex() {
-        val pending = File(dir, "index.tmp")
+    private fun writeIndex() = index.replaceMetadata { pending ->
         pending.bufferedWriter().use { out ->
             pages.forEach { out.appendLine("${it.file.name}\t${it.mode}\t${it.orientation}") }
         }
-        if (!pending.renameTo(index)) throw IOException("index")
     }
 
-    fun discard(): Boolean {
-        if (!dir.deleteRecursively()) return false
+    private val prefix get() = dir.name+".discarded-"
+    fun recoverable(now: Long = System.currentTimeMillis()): File? {
+        val entries = dir.parentFile?.listFiles() ?: return null
+        return entries.filter { file ->
+            if (!file.isDirectory || !file.name.startsWith(prefix)) return@filter false
+            val time = file.name.removePrefix(prefix).toLongOrNull() ?: return@filter false
+            val age = now-time
+            if (age>=600000L) file.deleteRecursively()
+            age in 0L until 600000L
+        }.maxByOrNull { it.name }
+    }
+
+    fun recover(file: File, now: Long = System.currentTimeMillis()): Boolean {
+        if (pages.isNotEmpty() || recoverable(now)!=file) return false
+        if (dir.exists()) {
+            val files = dir.listFiles() ?: return false
+            if (files.any { it != index } || (index.exists() && !index.delete()) || !dir.delete()) return false
+        }
+        if (!file.renameTo(dir)) return false
+        return try { restore(); pages.isNotEmpty() } catch (_: IOException) { false }
+    }
+
+    fun discard(now: Long = System.currentTimeMillis()): Boolean {
+        if (!saveDraft()) return false
+        val target = File(dir.parentFile,prefix+now)
+        if (target.exists() || !dir.renameTo(target)) return false
         pages.clear()
+        edits.clear()
+        batch=false
         return true
     }
 }
