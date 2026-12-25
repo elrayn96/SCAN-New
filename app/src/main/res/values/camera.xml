@@ -46,5 +46,8 @@
         <item quantity="one">%1$d página nesta sessão</item>
         <item quantity="other">%1$d páginas nesta sessão</item>
     </plurals>
-    <string name="draft_resume">Retoma o rascunho em Scanear. Descartar elimina as páginas desta sessão.</string>
+    <string name="draft_resume">%1$s. Podes retomar o rascunho em Scanear.</string>
+    <string name="recover_scan">Recuperar sessão descartada?</string>
+    <string name="recover_now">Recuperar</string>
+    <string name="skip_recovery">Agora não</string>
 </resources>

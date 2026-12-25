@@ -118,9 +118,31 @@ internal class CaptureSession(private val dir: File) {
         }
     }
 
-    fun discard(): Boolean {
-        if (!dir.deleteRecursively()) return false
+    private val prefix get() = dir.name+".discarded-"
+    fun recoverable(now: Long = System.currentTimeMillis()): File? {
+        val entries = dir.parentFile?.listFiles() ?: return null
+        return entries.filter { file ->
+            if (!file.isDirectory || !file.name.startsWith(prefix)) return@filter false
+            val time = file.name.removePrefix(prefix).toLongOrNull() ?: return@filter false
+            val age = now-time
+            if (age>=600000L) file.deleteRecursively()
+            age in 0L until 600000L
+        }.maxByOrNull { it.name }
+    }
+
+    fun recover(file: File, now: Long = System.currentTimeMillis()): Boolean {
+        if (pages.isNotEmpty() || recoverable(now)!=file || dir.exists()) return false
+        if (!file.renameTo(dir)) return false
+        return try { restore(); pages.isNotEmpty() } catch (_: IOException) { false }
+    }
+
+    fun discard(now: Long = System.currentTimeMillis()): Boolean {
+        if (!saveDraft()) return false
+        val target = File(dir.parentFile,prefix+now)
+        if (target.exists() || !dir.renameTo(target)) return false
         pages.clear()
+        edits.clear()
+        batch=false
         return true
     }
 }

@@ -82,4 +82,15 @@ class SessionTest {
             assertEquals(revision.toString(), target.readText())
         }
     }
+    @Test fun discardedSessionHasBoundedRecovery() {
+        val s=CaptureSession(temporary.newFolder())
+        s.commit(s.reserve().apply { writeText("A") },1,1)
+        s.history(s.pages.first()).apply(PageEdit(angle=90))
+        assertTrue(s.discard(1000))
+        val file=requireNotNull(s.recoverable(600999))
+        assertTrue(s.recover(file,600999))
+        assertEquals(90,s.history(s.pages.first()).edit.angle)
+        assertTrue(s.discard(700000))
+        assertTrue(s.recoverable(1300000)==null)
+    }
 }

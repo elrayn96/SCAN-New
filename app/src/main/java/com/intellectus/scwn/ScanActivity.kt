@@ -63,6 +63,7 @@ class ScanActivity : AppCompatActivity() {
     private var generation = 0
     private var exitDialog: AlertDialog? = null
     private var ready = false
+    private var recoveryChecked = false
     private var asking = false
     private var mode = 0
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -150,6 +151,24 @@ class ScanActivity : AppCompatActivity() {
         } catch (error: java.io.IOException) {
             unavailable(error, R.string.cam_session_error)
             return
+        }
+        if (!recoveryChecked && state.session.pages.isEmpty()) {
+            recoveryChecked = true
+            val session = state.session
+            worker.execute {
+                val candidate = session.recoverable() ?: return@execute
+                runOnUiThread {
+                    if (isDestroyed || isFinishing || state.busy || session.pages.isNotEmpty() || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return@runOnUiThread
+                    AlertDialog.Builder(this).setTitle(R.string.recover_scan)
+                        .setNegativeButton(R.string.skip_recovery,null)
+                        .setPositiveButton(R.string.recover_now) { _,_ ->
+                            if (!state.busy && session.recover(candidate)) {
+                                mode = session.pages.last().mode
+                                review(session.pages.lastIndex)
+                            } else Toast.makeText(this,R.string.cam_session_error,Toast.LENGTH_LONG).show()
+                        }.show()
+                }
+            }
         }
         val pages = state.session.pages
         if (state.busy) {
@@ -310,7 +329,7 @@ class ScanActivity : AppCompatActivity() {
 
     internal fun shoot() {
         val shot = capture ?: return
-        if (state.busy || exitDialog != null || isFinishing || !hasWindowFocus() || !permitted()) return
+        if (state.busy || exitDialog != null || isFinishing || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) || !permitted()) return
         if (camera?.cameraInfo?.cameraState?.value?.type != CameraState.Type.OPEN) return
         val model = state
         val selected = mode
@@ -374,43 +393,23 @@ class ScanActivity : AppCompatActivity() {
                     cornerRadius = dp(22).toFloat()
                 }
                 setPadding(dp(20), dp(20), dp(20), dp(12))
-                put(row().apply {
-                    gravity = Gravity.CENTER
-                    val front = pages.getOrElse(reviewing) { pages.last() }
-                    val stack = android.widget.FrameLayout(this@ScanActivity)
-                    val covers = pages.asReversed().asSequence().filter { it != front }.take(2).toList().reversed()+front
-                    covers.forEachIndexed { i, shot ->
-                        val depth = covers.lastIndex-i
-                        val cover = ImageView(this@ScanActivity).apply {
-                            scaleType = ImageView.ScaleType.CENTER_CROP
-                            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                            rotation = -8f*depth
-                            translationX = -dp(depth*5).toFloat()
-                            translationY = -dp(depth*2).toFloat()
-                            background = android.graphics.drawable.GradientDrawable().apply {
-                                setColor(getColor(R.color.canvas_base))
-                                cornerRadius = dp(6).toFloat()
-                            }
-                            clipToOutline = true
-                            setPadding(dp(1),dp(1),dp(1),dp(1))
-                        }
-                        stack.addView(cover,android.widget.FrameLayout.LayoutParams(dp(54),dp(68),Gravity.CENTER))
-                        thumbnail(shot,cover)
+                gravity = Gravity.CENTER_HORIZONTAL
+                val warning = ImageView(this@ScanActivity).apply {
+                    setImageResource(R.drawable.scan_warning)
+                    setPadding(dp(12),dp(12),dp(12),dp(12))
+                    if (androidx.core.graphics.ColorUtils.calculateLuminance(getColor(R.color.surface))>.5)
+                        setColorFilter(0xff925400.toInt())
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL
+                        setColor(0x24ffb638)
                     }
-                    addView(stack,LinearLayout.LayoutParams(dp(76),dp(88)))
-                    put(label(count,14,true).apply {
-                        setPadding(dp(10),dp(5),dp(10),dp(5))
-                        background = android.graphics.drawable.GradientDrawable().apply {
-                            cornerRadius = dp(14).toFloat()
-                            setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(scanAccent,26))
-                        }
-                    },gap=8)
-                })
-                put(label(str(R.string.cam_close),20,true).apply { gravity = Gravity.CENTER },gap=6)
-                put(label(str(R.string.draft_resume),14,false,R.color.muted).apply {
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }
+                addView(warning,dp(50),dp(50))
+                put(label(str(R.string.cam_close),19,true).apply { gravity = Gravity.CENTER },gap=12)
+                put(label(str(R.string.draft_resume,count),14,false,R.color.muted).apply {
                     gravity = Gravity.CENTER
-                    setLineSpacing(dp(2).toFloat(),1f)
-                },gap=8)
+                },gap=6)
             }
             val dialog = AlertDialog.Builder(this@ScanActivity)
                 .setView(ScrollView(this@ScanActivity).apply { addView(panel) }).create()
@@ -454,17 +453,19 @@ class ScanActivity : AppCompatActivity() {
             }
             decorate(discard,R.drawable.edit_delete)
             val cancel = choice(R.string.cam_keep,R.color.ink) { dialog.cancel() }
-            val required = listOf(discard,cancel).maxOf { it.paint.measureText(it.text.toString()) + it.compoundPaddingLeft + it.compoundPaddingRight }
-            if (compact || 2*required + dp(96) > resources.displayMetrics.widthPixels) {
-                panel.put(discard,gap=6)
-                panel.put(cancel)
-            } else {
-                panel.put(row().apply {
-                    put(discard,1f)
-                    put(cancel,1f)
-                },gap=8)
+            decorate(cancel,R.drawable.edit_close)
+            discard.background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1),androidx.core.graphics.ColorUtils.setAlphaComponent(discard.currentTextColor,85))
             }
+            cancel.background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(cancel.currentTextColor,20))
+            }
+            panel.put(discard,gap=8)
+            panel.put(cancel,gap=8)
             dialog.show()
+            dialog.window?.setLayout(minOf(dp(344),resources.displayMetrics.widthPixels-dp(40)),ViewGroup.LayoutParams.WRAP_CONTENT)
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
             dialog.window?.setDimAmount(.52f)
         }
