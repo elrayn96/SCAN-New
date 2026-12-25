@@ -7,7 +7,7 @@ import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
-class CreationDock(context: Context, attrs: AttributeSet) : FrameLayout(context,attrs) {
+class CreationDock(context: Context, attrs: AttributeSet?) : FrameLayout(context,attrs) {
     var open: (() -> Unit)? = null
     private var x0 = 0f
     private var y0 = 0f
