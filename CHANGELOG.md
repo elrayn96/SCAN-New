@@ -1,5 +1,9 @@
 # SCAN - New — Changelog
 
+## Fase 05 em ensaio · 25 de Dezembro de 2026
+
+Adicionados documentos locais, importação, partilha e operações de páginas. Ajustados detector, filtros, câmara, diálogo de pasta e revisão. Sem APK validado. [Matriz e roteiro](docs/testing/PHASE-05.md).
+
 Todas as alterações relevantes ao projecto SCAN - New serão documentadas neste ficheiro.
 
 A organização deste documento é baseada no Keep a Changelog e a estratégia de versionamento do projecto é baseada no Semantic Versioning, complementada pelos identificadores de versão exigidos pelo Android.

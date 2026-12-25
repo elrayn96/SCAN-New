@@ -1,5 +1,9 @@
 # SCAN - New — Development Checklist
 
+## Fase 05 em ensaio · 25 de Dezembro de 2026
+
+- [ ] F09 e F10 com implementação parcial. Testes Android e validação física pendentes. Não encerrar 04 ou 05. [Matriz e roteiro](docs/testing/PHASE-05.md).
+
 ## 25 de Dezembro — digitalização
 
 - [ ] [Revisão consolidada](docs/testing/SCAN-25.md). I parcial, T nativo parcial, V pendente. Confirmar JPEG, F18-05, modal, contraste e desempenho no A06.

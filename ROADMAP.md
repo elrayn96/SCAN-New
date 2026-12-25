@@ -258,7 +258,7 @@ A remoção automática de dedos não faz parte dos requisitos obrigatórios da 
 
 ## 9. Phase 05 — Document Editor and Import
 
-**Estado:** planeada.
+**Estado:** implementação parcial em ensaio. [Cobertura, riscos e testes](docs/testing/PHASE-05.md).
 
 ### Objectivos
 

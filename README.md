@@ -1,4 +1,8 @@
 <p align="center">
+
+## Fase 05 em ensaio · 25 de Dezembro de 2026
+
+Em Ficheiros, abre Documentos locais. Em Criar, usa Abrir no editor local. Usa apenas dados de ensaio. [Matriz e roteiro](docs/testing/PHASE-05.md).
   <img src="assets/branding/logo.png"
        alt="SCAN - New"
        width="128">
