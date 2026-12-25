@@ -9,6 +9,8 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 
 ## [Unreleased]
 
+- Corrigida a criação de CreationDock sem XML. [Primeiro ensaio no A06](docs/testing/PRIMEIRO-ENSAIO.md). Compilação e validação pendentes.
+
 ### 25 de Dezembro — consolidação de digitalização
 
 - [Resolução, recuperação, filtros e ensaios](docs/testing/SCAN-25.md). Compilação e validação física pendentes.
