@@ -819,3 +819,6 @@ As alterações aprovadas deverão ser reflectidas no roadmap, no checklist e na
 Copyright © 2026 Armando Alberto Massingue.
 
 SCAN - New. All rights reserved.
+### Candidato de finalização
+
+A escrita PDF para páginas de imagem foi antecipada para a branch de ensaio da Fase 05. Composição de páginas PDF nativas, integração completa da biblioteca e validação permanecem por concluir. [Matriz de execução](docs/testing/PDF-CANDIDATE.md).

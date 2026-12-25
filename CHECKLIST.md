@@ -846,3 +846,7 @@ Fonte funcional: `docs/research/phase-00-a2/revised-a1/FUNCTIONAL_COVERAGE.csv` 
 Matriz original: `docs/research/phase-00-a1/FUNCTIONAL_COVERAGE.csv` do pacote Phase 00-A.1.
 
 Copyright © 2026 Armando Alberto Massingue. All rights reserved.
+
+### Ensaio de finalização PDF
+
+Rastreabilidade do pedido de finalização e verificação por ID no [candidato PDF](docs/testing/PDF-CANDIDATE.md). A validação pelo titular continua pendente.

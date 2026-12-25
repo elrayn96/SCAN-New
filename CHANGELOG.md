@@ -12,6 +12,7 @@ A organização deste documento é baseada no Keep a Changelog e a estratégia d
 - Semantic Versioning: https://semver.org/
 
 ## [Unreleased]
+- Candidato 0.1.0-alpha com escrita PDF para páginas de imagem, destino SAF e grelha de ordem. [Verificação e limites](docs/testing/PDF-CANDIDATE.md).
 
 - Corrigida a criação de CreationDock sem XML. [Primeiro ensaio no A06](docs/testing/PRIMEIRO-ENSAIO.md). Compilação e validação pendentes.
 
