@@ -30,7 +30,7 @@ internal fun clickNameDialogButton(id: Int) {
                 controller.loopMainThreadForAtLeast(16)
                 view.getLocationOnScreen(location)
                 val keyboard = ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime())
-                stable = if (keyboard != true && !view.isLayoutRequested && location[1] == lastY) stable + 1 else 0
+                stable = if (keyboard != true && view.hasWindowFocus() && view.isEnabled && view.isShown && !view.isLayoutRequested && location[1] == lastY) stable + 1 else 0
                 lastY = location[1]
             }
         }

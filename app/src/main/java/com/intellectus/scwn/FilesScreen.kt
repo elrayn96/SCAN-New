@@ -386,9 +386,12 @@ internal class FilesScreen(
             .setView(row().apply { setPadding(dp(16)); put(field, 1f); if (suffix.isNotEmpty()) put(label(suffix)) })
             .setNegativeButton(R.string.files_cancel, null).setPositiveButton(positive, null).show()
         field.requestFocus()
-        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
-        field.keyboard(true)
-        field.post { field.selectAll() }
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        field.post { if (dialog.isShowing) field.selectAll() }
+        dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).setOnClickListener {
+            field.keyboard(false)
+            dialog.cancel()
+        }
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             if (accept(fixedName(field.text.toString(), suffix))) dialog.dismiss()
             else field.error = str(R.string.files_invalid)
