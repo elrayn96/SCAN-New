@@ -47,6 +47,13 @@ internal class ScanState : ViewModel() {
 }
 
 class ScanActivity : AppCompatActivity() {
+    private val bridgeId by lazy { intent.getStringExtra("bridge")?.takeIf { it.matches(Regex("[a-f0-9-]{36}")) } }
+    internal val embedded get() = bridgeId != null
+    internal fun acceptPage() {
+        if (!state.busy && state.session.saveDraft()) {
+            if (embedded) { setResult(RESULT_OK); finish() } else work("scan")
+        } else Toast.makeText(this,R.string.draft_error,Toast.LENGTH_LONG).show()
+    }
     internal val capturing get() = state.busy
     internal val scanAccent get() = intent.getIntExtra("scanAccent",getColor(R.color.accent))
     private val state by lazy { ViewModelProvider(this)[ScanState::class.java] }
@@ -92,8 +99,8 @@ class ScanActivity : AppCompatActivity() {
         restoredAngle = savedInstanceState?.getInt("rotationPanel",-1)?.takeIf { it >= 0 }
         restoredTone = savedInstanceState?.getIntArray("tonePanel")
         inReview = savedInstanceState?.getBoolean("reviewMode") ?: false
-        reviewing = savedInstanceState?.getInt("page", -1) ?: prefs.getInt("draftPage", -1)
-        mode = savedInstanceState?.getInt("mode") ?: prefs.getInt("draftMode",0).coerceIn(resources.getStringArray(R.array.cam_modes).indices)
+        reviewing = savedInstanceState?.getInt("page", -1) ?: if (embedded) (if(intent.getBooleanExtra("edit",false)) 0 else -1) else prefs.getInt("draftPage", -1)
+        mode = savedInstanceState?.getInt("mode") ?: if (embedded) 0 else prefs.getInt("draftMode",0).coerceIn(resources.getStringArray(R.array.cam_modes).indices)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (!ui.cancelRotation()) closeSession()
@@ -161,13 +168,13 @@ class ScanActivity : AppCompatActivity() {
         releaseCamera()
         ui.reset()
         try {
-            state.load(File(noBackupFilesDir, "manual-camera"))
+            state.load(File(noBackupFilesDir, bridgeId?.let { "bridge-$it" } ?: "manual-camera"))
             ready = true
         } catch (error: java.io.IOException) {
             unavailable(error, R.string.cam_session_error)
             return
         }
-        if (!recoveryChecked) {
+        if (!embedded && !recoveryChecked) {
             recoveryChecked = true
             val session = state.session
             worker.execute {
@@ -486,7 +493,7 @@ class ScanActivity : AppCompatActivity() {
 
     internal fun closeSession() {
         if (state.busy || exitDialog != null || isFinishing) return
-        if (!ready || state.session.pages.isEmpty()) { finish(); return }
+        if (embedded || !ready || state.session.pages.isEmpty()) { finish(); return }
         with(ui) {
             val accentBase = ColorUtils.setAlphaComponent(scanAccent, 255)
             val surface = ColorUtils.blendARGB(getColor(R.color.surface), accentBase, .065f)

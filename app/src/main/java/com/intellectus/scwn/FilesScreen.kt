@@ -153,6 +153,7 @@ internal class FilesScreen(
             put(sort.tap { orderPopup(sort, order) { model.sort = it; render(true) } }, 1f)
             put(modeButton(model.mode, R.id.files_mode, ::viewMode))
         })
+        body.put(link(R.string.work_library) { host.work() })
         body.put(results)
         update()
         selectionBar()

@@ -116,7 +116,7 @@ internal class ToneDialog(
             put(command(R.drawable.edit_undo,R.string.crop_undo,history.canUndo) { navigate(false) })
             put(text(str(R.string.cam_count,index+1,session.pages.size)),1f)
             put(command(R.drawable.edit_redo,R.string.crop_redo,history.canRedo) { navigate(true) })
-            put(command(R.drawable.edit_delete,R.string.crop_remove) {
+            if (!host.embedded) put(command(R.drawable.edit_delete,R.string.crop_remove) {
                 AlertDialog.Builder(host).setMessage(R.string.crop_confirm)
                     .setNegativeButton(R.string.cam_keep,null)
                     .setPositiveButton(R.string.crop_remove) { _,_ ->

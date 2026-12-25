@@ -1,0 +1,40 @@
+<resources>
+    <string name="work_library">Documentos locais</string>
+    <string name="work_new">Novo documento</string>
+    <string name="work_name">Digitalização %1$d</string>
+    <string name="work_invalid">Verifica o valor indicado.</string>
+    <string name="work_error">Operação interrompida. Verifica o ficheiro e o espaço disponível.</string>
+    <string name="work_replace_confirm">Substituir a página actual pela selecção?</string>
+    <string name="work_overwrite">Substituir as páginas do documento escolhido?</string>
+    <string name="work_blank">Página em branco</string>
+    <string name="work_raster">Editar a representação visual desta página? O PDF original fica intacto. A imagem não mantém texto seleccionável nem ligações activas.</string>
+    <string name="work_locked">É necessário Android 15 ou superior para abrir este PDF com senha.</string>
+    <string name="work_show">Mostrar senha</string>
+    <string name="work_password">Senha do PDF</string>
+    <string name="work_wrong">Não foi possível abrir o PDF com esta senha.</string>
+    <string name="work_import">Importar ficheiros</string>
+    <string name="work_failed">Não foi possível importar %1$d ficheiro(s).</string>
+    <string name="work_continue">Usar os restantes</string>
+    <string name="work_empty">Sem páginas seleccionadas. Adiciona uma página.</string>
+    <string name="work_move">Mover para a posição</string>
+    <string name="work_count">%1$d de %2$d seleccionadas</string>
+    <string name="work_all">Seleccionar todas / limpar</string>
+    <string name="work_order">Reordenar · toca ou arrasta a miniatura</string>
+    <string name="work_split">Dividir após a página</string>
+    <string name="work_done">Guardado em Documentos locais</string>
+    <string name="work_actions">Opções do documento</string>
+    <string name="work_save">Guardar cópia local</string>
+    <string name="work_conflict">Já existe um documento com esse nome.</string>
+    <string name="work_delete">Eliminar as páginas seleccionadas?</string>
+    <string name="work_extract">Nome do novo documento</string>
+    <string name="work_open">Abrir no editor local</string>
+    <string-array name="work_actions">
+        <item>Documentos locais</item><item>Alternar vista contínua</item><item>Guardar cópia local</item>
+        <item>Seleccionar todas / limpar</item><item>Duplicar selecção</item><item>Substituir página actual</item>
+        <item>Inverter ordem</item><item>Eliminar selecção</item><item>Extrair selecção</item>
+        <item>Dividir mantendo o original</item><item>Substituir outro documento</item><item>Juntar documento local</item>
+    </string-array>
+    <string-array name="work_sources"><item>Imagens ou PDFs</item><item>Câmara</item><item>Página em branco</item><item>Documento local</item></string-array>
+    <string-array name="work_sizes"><item>A4 vertical</item><item>A4 horizontal</item><item>A5 vertical</item><item>A5 horizontal</item></string-array>
+    <string-array name="work_insert"><item>Antes</item><item>Depois</item><item>No fim</item></string-array>
+</resources>

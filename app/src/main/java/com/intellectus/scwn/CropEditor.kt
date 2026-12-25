@@ -239,9 +239,11 @@ internal class CropEditor(
     fun attach() {
         val root = ui.root
         root.put(row().apply {
-            addView(Space(host),dp(96),1)
+            if (host.embedded) put(button(R.drawable.create_check,R.string.tone_apply,host::acceptPage))
+            else put(button(R.drawable.home_stack,R.string.work_open,host::acceptPage))
+            if (!host.embedded) addView(Space(host),dp(48),1)
             put(counter,1f)
-            put(button(R.drawable.edit_delete,R.string.crop_remove) {
+            if (!host.embedded) put(button(R.drawable.edit_delete,R.string.crop_remove) {
                 AlertDialog.Builder(host).setMessage(R.string.crop_confirm)
                     .setNegativeButton(R.string.cam_keep,null)
                     .setPositiveButton(R.string.crop_remove) { _, _ -> host.removePage(index) }.show()
@@ -330,7 +332,7 @@ internal class CropEditor(
             thumbs.addView(thumb,LinearLayout.LayoutParams(dp(56),dp(64)).apply { marginEnd = dp(5) })
 
         }
-        thumbs.put(button(R.drawable.add_page,R.string.cam_add) { host.review(-1) }.apply {
+        if (!host.embedded) thumbs.put(button(R.drawable.add_page,R.string.cam_add) { host.review(-1) }.apply {
             background = GradientDrawable().apply {
                 setStroke(dp(1),0xff8493a9.toInt(),dp(4).toFloat(),dp(3).toFloat())
                 cornerRadius = dp(8).toFloat()

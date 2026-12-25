@@ -49,6 +49,15 @@ internal class CreateContent(
             id = R.id.creation_heading
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }, 1f)
+        if (flow.step == CreateStep.ENTRY && flow.action != Creation.SCAN) {
+            val operation = when(flow.action) {
+                Creation.IMAGES -> "pictures"
+                Creation.PDF -> "pdf"
+                Creation.BLANK -> "blank"
+                else -> "join"
+            }
+            body.put(primary(R.string.work_open) { host.work(operation) })
+        }
         body.put(centered(str(R.string.create_demo)).apply { textSize = 12f })
         when (flow.step) {
             CreateStep.ENTRY -> entry()
