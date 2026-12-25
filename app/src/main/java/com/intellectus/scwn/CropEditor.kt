@@ -332,7 +332,7 @@ internal class CropEditor(
             invite.apply {
                 gravity = Gravity.CENTER
                 setBackgroundColor(0xff122338.toInt())
-                if (!short) put(ui.caption(str(if (session.batch) R.string.scan_all else R.string.batch_hint)),1f)
+                put(ui.caption(str(if (session.batch) R.string.scan_all else R.string.batch_hint)),1f)
                 put(ui.caption(str(if (session.batch) R.string.batch_off else R.string.batch_on)).apply {
                     setTextColor(0xff87caff.toInt())
                     setPadding(dp(8),0,dp(8),0)
@@ -340,7 +340,7 @@ internal class CropEditor(
                 })
                 if (!session.batch) put(button(R.drawable.edit_close,R.string.close) { decide(false) })
             }
-            footer.put(invite)
+            if (short) tools.put(invite) else footer.put(invite)
             invite.scanReveal()
         }
         action.isEnabled = false
@@ -354,6 +354,8 @@ internal class CropEditor(
 
     private var bookVisibility: () -> Unit = {}
     private var window = IntRange.EMPTY
+    fun captureTarget(shot: Shot): View? = if (shot == page) thumbs.getChildAt(index) else null
+
     private fun visibleThumbs() {
         if (stage.parent !== ui.root || executor.isShutdown || strip.width<=0) return
         val pitch = dp(56)+dp(5)

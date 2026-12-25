@@ -133,6 +133,7 @@ class ScanActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        ui.stopFlight()
         state.notifyResult = null
         releaseCamera()
         super.onPause()
@@ -389,6 +390,7 @@ class ScanActivity : AppCompatActivity() {
             if (state.session.batch && capture != null) {
                 ui.shutter.scanReveal()
                 ui.updateCounter(state.session.pages)
+                ui.captureFeedback(state.session.pages.last())
                 ui.shutter.isEnabled = true
                 return
             }
@@ -396,6 +398,7 @@ class ScanActivity : AppCompatActivity() {
         }
         else Toast.makeText(this, R.string.cam_save_error, Toast.LENGTH_LONG).show()
         render()
+        if (success == true) ui.captureFeedback(state.session.pages.last())
     }
 
     internal fun shoot() {

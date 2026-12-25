@@ -32,7 +32,56 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     fun updateCounter(pages: List<Shot>) { updateThumb?.invoke(pages) }
     private var editor: CropEditor? = null
     fun cancelRotation() = editor?.cancelRotation() == true
-    fun reset() { editor = null; updateThumb = null; revision++; root.removeAllViews() }
+    private var flight: ImageView? = null
+    private var destination: View? = null
+    private var flightId = 0
+    fun stopFlight() {
+        flightId++
+        flight?.let { it.animate().cancel(); root.overlay.remove(it) }
+        flight = null
+    }
+
+    fun captureFeedback(page: Shot) {
+        stopFlight()
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return
+        val token = revision
+        val id = flightId
+        decoder.execute {
+            val bitmap = runCatching { cache.read(page, 384) }.getOrNull() ?: return@execute
+            root.post {
+                if (id != flightId || revision != token || !root.isShown || root.width == 0 || !host.hasWindowFocus()) return@post
+                stopFlight()
+                val target = editor?.captureTarget(page) ?: destination ?: return@post
+                if (!target.isShown || target.width == 0) return@post
+                val here = IntArray(2)
+                val there = IntArray(2)
+                root.getLocationInWindow(here)
+                target.getLocationInWindow(there)
+                val side = minOf(root.width,root.height)/2
+                if (side <= dp(54)) return@post
+                val tile = ImageView(host).apply {
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    setImageBitmap(bitmap)
+                    layout(0,0,side,side)
+                    translationX = (root.width-side)/2f
+                    translationY = (root.height-side)/2f
+                }
+                root.overlay.add(tile)
+                flight = tile
+                val scale = dp(54).toFloat()/side
+                tile.animate().scaleX(scale).scaleY(scale)
+                    .translationX(there[0]-here[0]+(target.width-side)/2f)
+                    .translationY(there[1]-here[1]+(target.height-side)/2f)
+                    .setDuration(270).setInterpolator(android.view.animation.DecelerateInterpolator())
+                    .withEndAction {
+                        root.overlay.remove(tile)
+                        if (flight === tile) flight = null
+                    }.start()
+            }
+        }
+    }
+
+    fun reset() { stopFlight(); destination = null; editor = null; updateThumb = null; revision++; root.removeAllViews() }
     fun dispose() { revision++; decoder.shutdownNow(); cache.clear() }
 
     fun caption(value: String) = label(value, 15, true, android.R.color.white).apply {
@@ -265,6 +314,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
                 },FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM or Gravity.END))
                 tap { host.review(pages.lastIndex) }
             }
+            destination = thumb
             updateThumb = { current ->
                 thumb.contentDescription = str(R.string.review_count,current.size)
                 decode(current.last(),image,true)

@@ -13,9 +13,29 @@ internal class CaptureSession(private val dir: File) {
     private val decision get() = File(dir,"batch")
     var batch = false
         private set
-    val offerBatch get() = pages.size == 2 && !decision.exists()
+    private var captures = 0
+    private var invitation = 0
+    private var reachedTen = false
+    val offerBatch get() = !batch && invitation != 0
+    private fun record(enabled: Boolean, prompt: Int) {
+        decision.replaceMetadata { it.writeText("$enabled,$captures,$prompt,$reachedTen") }
+    }
+    private fun advance() {
+        if (!reachedTen && pages.size >= 10) {
+            reachedTen = true
+            invitation = if (batch) 0 else 10
+        }
+        runCatching { record(batch,invitation) }
+    }
+    private fun resetBatch() {
+        captures = 0
+        invitation = 0
+        reachedTen = false
+        batch = false
+    }
     fun chooseBatch(value: Boolean): Boolean = try {
-        decision.replaceMetadata { it.writeText(value.toString()) }
+        record(value,0)
+        invitation = 0
         batch = value
         true
     } catch (_: IOException) {
@@ -67,6 +87,7 @@ internal class CaptureSession(private val dir: File) {
         }
         left.apply(first.edit)
         pages.add(position+1,right)
+        advance()
         edits[target]=second
         runCatching { writeIndex() }
         return true
@@ -78,7 +99,7 @@ internal class CaptureSession(private val dir: File) {
         pages.removeAt(index)
         edits.remove(file)
         File(file.path+".edit").delete()
-        if (pages.isEmpty()) { batch = false; decision.delete() }
+        if (pages.isEmpty()) { resetBatch(); decision.delete() }
         runCatching { writeIndex() }
         return true
     }
@@ -86,8 +107,10 @@ internal class CaptureSession(private val dir: File) {
 
     fun restore() {
         pages.clear()
+        resetBatch()
         if (!dir.exists()) return
-        batch = decision.isFile && decision.readText().toBoolean()
+        val flags = if (decision.isFile) decision.readText().split(',') else emptyList()
+        batch = flags.firstOrNull().toBoolean()
         val files = dir.listFiles() ?: throw IOException("list")
         for (file in files.sortedBy { it.name }) {
             if (file.extension != "jpg" || file.length() == 0L) continue
@@ -95,6 +118,9 @@ internal class CaptureSession(private val dir: File) {
             if (parts.size != 4) continue
             pages.add(Shot(file, parts[1].toIntOrNull() ?: continue, parts[2].toIntOrNull() ?: continue))
         }
+        captures = flags.getOrNull(1)?.toIntOrNull() ?: pages.size
+        invitation = flags.getOrNull(2)?.toIntOrNull() ?: if (flags.isEmpty() && pages.size in 2..4) 2 else 0
+        reachedTen = pages.size >= 10 || flags.getOrNull(3).toBoolean()
         writeIndex()
     }
 
@@ -109,7 +135,15 @@ internal class CaptureSession(private val dir: File) {
         val target = File(dir, "${order.toString().padStart(12, '0')}_${mode}_${orientation}_${temp.nameWithoutExtension}.jpg")
         if (temp.length() == 0L || !temp.renameTo(target)) throw IOException("capture")
         pages.add(Shot(target, mode, orientation))
-        writeIndex()
+        try { writeIndex() } catch (e: IOException) {
+            pages.removeAt(pages.lastIndex)
+            target.delete()
+            throw e
+        }
+        captures++
+        if (!batch && captures == 2 && !reachedTen) invitation = 2
+        if (invitation == 2 && captures >= 5) invitation = 0
+        advance()
     }
 
     private fun writeIndex() = index.replaceMetadata { pending ->
@@ -146,7 +180,7 @@ internal class CaptureSession(private val dir: File) {
         if (target.exists() || !dir.renameTo(target)) return false
         pages.clear()
         edits.clear()
-        batch=false
+        resetBatch()
         return true
     }
 }

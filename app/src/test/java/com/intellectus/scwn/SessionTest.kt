@@ -7,6 +7,25 @@ import org.junit.rules.TemporaryFolder
 import java.io.IOException
 
 class SessionTest {
+    @Test fun invitationCountsSuccessfulCapturesAndSurvivesRestore() {
+        val dir = temporary.newFolder()
+        val s = CaptureSession(dir)
+        fun shoot() = s.commit(s.reserve().apply { writeText("fixture") },0,1)
+        repeat(2) { shoot() }
+        assertTrue(s.offerBatch)
+        try { s.commit(s.reserve(),0,1); fail() } catch (_: IOException) {}
+        repeat(2) { shoot() }
+        assertTrue(s.offerBatch)
+        shoot()
+        assertFalse(s.offerBatch)
+        repeat(4) { shoot() }
+        assertFalse(s.offerBatch)
+        shoot()
+        assertTrue(s.offerBatch)
+        assertTrue(s.chooseBatch(false))
+        shoot()
+        assertFalse(CaptureSession(dir).apply { restore() }.offerBatch)
+    }
     @get:Rule val temporary = TemporaryFolder()
 
     @Test fun recoversOrderModeAndExifWithoutIndex() {
