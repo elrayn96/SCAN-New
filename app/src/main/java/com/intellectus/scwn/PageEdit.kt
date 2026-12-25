@@ -77,7 +77,10 @@ internal class EditHistory(private val file: File) {
     fun apply(next: PageEdit) {
         if (!validQuad(next.quad)) return
         if (initialized && edit == next) return
-        if (initialized) past.add(edit)
+        if (initialized) {
+            if (past.size >= 64) past.removeAt(0)
+            past.add(edit)
+        }
         initialized = true
         future.clear()
         edit = next.copy(quad = next.quad.toList())

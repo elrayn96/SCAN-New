@@ -23,6 +23,7 @@ internal class ToneDialog(
     private var parameter = 1
     private val level = text("")
     private val choices = row()
+    @Volatile private var closed = false
     private var comparing = false
     private var current: Bitmap? = null
     private var before: Bitmap? = null
@@ -96,8 +97,37 @@ internal class ToneDialog(
                 insets
             }
         }
+        val history = session.history(shot)
+        fun command(iconId: Int, title: Int, enabled: Boolean = true, run: () -> Unit) =
+            tool(iconId,str(title),action=run).apply {
+                setColorFilter(Color.WHITE)
+                isEnabled = enabled
+                alpha = if (enabled) 1f else .35f
+                scanPress()
+            }
+        fun navigate(forward: Boolean) {
+            dialog.dismiss()
+            if (forward) history.redo() else history.undo()
+            done()
+            ToneDialog(host,session,index,source,worker,done).open()
+        }
+        root.put(row().apply {
+            put(command(R.drawable.edit_close,R.string.close) { host.closeSession() })
+            put(command(R.drawable.edit_undo,R.string.crop_undo,history.canUndo) { navigate(false) })
+            put(text(str(R.string.cam_count,index+1,session.pages.size)),1f)
+            put(command(R.drawable.edit_redo,R.string.crop_redo,history.canRedo) { navigate(true) })
+            put(command(R.drawable.edit_delete,R.string.crop_remove) {
+                AlertDialog.Builder(host).setMessage(R.string.crop_confirm)
+                    .setNegativeButton(R.string.cam_keep,null)
+                    .setPositiveButton(R.string.crop_remove) { _,_ ->
+                        dialog.dismiss()
+                        host.removePage(index)
+                    }.show()
+            })
+        })
         dialog.setContentView(root)
         dialog.setOnDismissListener {
+            closed = true
             ticket++
             if (host.toneDialog===this) host.toneDialog=null
         }
@@ -150,8 +180,11 @@ internal class ToneDialog(
                 small=input
                 val plain = PageImage.rectify(input,edit.copy(angle=0,flip=false,tone=Tone(),curve=0))
                 base=plain
-                val mini = Bitmap.createScaledBitmap(plain,96,(96L*plain.height/plain.width).toInt().coerceIn(1,192),true)
+                val factor = minOf(128f/plain.width,96f/plain.height)
+                val mini = Bitmap.createScaledBitmap(plain,(plain.width*factor).toInt().coerceAtLeast(1),
+                    (plain.height*factor).toInt().coerceAtLeast(1),true)
                 icons.forEachIndexed { i,icon ->
+                    if (closed) return@execute
                     val b=PageImage.rectify(mini,PageEdit(tone=Tone(i)))
                     host.runOnUiThread { if (dialog.isShowing) icon.setImageBitmap(b) }
                 }

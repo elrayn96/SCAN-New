@@ -54,8 +54,8 @@ internal class CropEditor(
     private val thumbs = row()
     @Volatile private var revision = 0
     private var lastPreview: Bitmap? = null
-    private val undo = button(R.drawable.edit_undo, R.string.crop_undo) { history.undo(); refresh() }
-    private val redo = button(R.drawable.edit_redo, R.string.crop_redo) { history.redo(); refresh() }
+    private val undo = button(R.drawable.edit_undo, R.string.crop_undo) { navigateHistory(false) }
+    private val redo = button(R.drawable.edit_redo, R.string.crop_redo) { navigateHistory(true) }
     private val action = ui.caption(str(R.string.crop_review)).card(R.drawable.bg_action)
     private fun button(image: Int, title: Int, click: () -> Unit) =
         tool(image,str(title),action=click).apply { setColorFilter(Color.WHITE); scanPress() }
@@ -66,6 +66,7 @@ internal class CropEditor(
     private val stage = FrameLayout(host)
     private val historyBar = row()
     private val toolbar = row()
+    private lateinit var wholeControl: View
     private var pending: PageEdit? = null
 
     fun cancelRotation(apply: Boolean = false): Boolean {
@@ -88,7 +89,14 @@ internal class CropEditor(
         return true
     }
 
-    private fun rotate(quarterTurn: Boolean) {
+    private fun navigateHistory(forward: Boolean) {
+        val reopen = cancelRotation()
+        if (forward) history.redo() else history.undo()
+        refresh()
+        if (reopen) rotate()
+    }
+
+    private fun rotate() {
         detecting.visibility = View.GONE
         val source = original ?: return
         if (pending != null) return
@@ -97,14 +105,14 @@ internal class CropEditor(
         rotationPanel.visibility = View.VISIBLE
         rotationPanel.scanReveal()
         val value = ui.caption("")
-        historyBar.visibility = View.GONE
-        redo.visibility = View.INVISIBLE
+        historyBar.visibility = View.VISIBLE
         revision++
         val token = revision
         var corrected: Bitmap? = null
         val geometry = history.edit.copy(angle=0,flip=false)
-        val initial = degrees(history.edit.angle + if (quarterTurn) 90 else 0)
+        val initial = degrees(history.edit.angle)
         fun showAngle(angle: Int) {
+            if (revision != token) return
             val edit = history.edit.copy(angle=angle)
             pending = edit
             value.text = str(R.string.angle_value,angle)
@@ -114,9 +122,15 @@ internal class CropEditor(
             cancelRotation(true)
         }
         photo.visibility = View.INVISIBLE
-        (photo.layoutParams as FrameLayout.LayoutParams).also { it.topMargin = 0; photo.layoutParams = it }
-        rotationPanel.put(value)
-        rotationPanel.put(AngleRuler(host,initial,::showAngle))
+        (photo.layoutParams as FrameLayout.LayoutParams).also { it.topMargin = dp(48); photo.layoutParams = it }
+        val ruler = AngleRuler(host,initial,::showAngle)
+        rotationPanel.put(row().apply {
+            gravity = Gravity.CENTER
+            put(button(R.drawable.scan_left, R.string.turn_left) { ruler.turn(-90) })
+            put(value)
+            put(button(R.drawable.scan_right, R.string.turn_right) { ruler.turn(90) })
+        })
+        rotationPanel.put(ruler)
         rotationPanel.put(row().apply {
             put(ui.caption(str(R.string.cam_keep)).tap { cancelRotation() },1f)
             put(confirm,1f)
@@ -161,6 +175,7 @@ internal class CropEditor(
         redo.isEnabled = history.canRedo
         listOf(undo,redo).forEach { it.alpha = if (it.isEnabled) 1f else .35f }
         action.setText(if (preview) R.string.crop_edit else R.string.crop_review)
+        wholeControl.visibility = if (preview) View.GONE else View.VISIBLE
         host.inReview = preview
         if (!preview || carousel.visibility != View.VISIBLE) {
             carousel.visibility = View.GONE
@@ -212,7 +227,6 @@ internal class CropEditor(
                 preview = true
                 window = IntRange.EMPTY
                 visibleThumbs()
-                carousel.clear()
                 refresh()
             }.open(saved)
         }
@@ -251,13 +265,14 @@ internal class CropEditor(
         redo.isEnabled = false
         stage.addView(detecting, FrameLayout.LayoutParams(dp(40),dp(40),Gravity.CENTER))
         controls.put(button(R.drawable.edit_auto,R.string.redetect,::redetect))
-        controls.put(button(R.drawable.edit_whole,R.string.full_page) {
+        val whole = button(R.drawable.edit_whole,R.string.full_page) {
             preview = false
             history.apply(history.edit.copy(quad=wholePage))
             refresh()
-        })
-        controls.put(button(R.drawable.edit_rotate,R.string.crop_rotate) { rotate(true) })
-        controls.put(button(R.drawable.edit_adjust,R.string.crop_angle) { rotate(false) })
+        }
+        controls.put(whole)
+        wholeControl = whole
+        controls.put(button(R.drawable.edit_rotate,R.string.crop_rotate,::rotate))
         controls.put(button(R.drawable.edit_filters,R.string.tone_title) {
             openTone(null)
         })

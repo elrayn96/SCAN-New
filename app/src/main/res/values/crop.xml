@@ -30,4 +30,6 @@
     <string name="batch_hint">Scanear todas páginas</string>
     <string name="batch_on">Sim</string>
     <string name="batch_off">Voltar ao modo individual</string>
+    <string name="turn_left">Rodar 90° à esquerda</string>
+    <string name="turn_right">Rodar 90° à direita</string>
 </resources>

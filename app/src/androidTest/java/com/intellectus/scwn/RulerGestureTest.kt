@@ -7,6 +7,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RulerGestureTest {
+    @Test fun quarterTurnsAccumulateFromFineAngle() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { host ->
+                val angles = mutableListOf<Int>()
+                val ruler = AngleRuler(host,30) { angles.add(it) }
+                ruler.turn(90)
+                ruler.turn(-90)
+                ruler.turn(-90)
+                assertEquals(listOf(120,30,300),angles)
+            }
+        }
+    }
     @Test fun cancellingDragRestoresOpeningAngle() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { host ->
