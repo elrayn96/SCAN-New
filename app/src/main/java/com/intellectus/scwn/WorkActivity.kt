@@ -28,6 +28,7 @@ class WorkActivity : AppCompatActivity() {
     private val current get()=pages.getOrNull(doc.now.index)
     private lateinit var root:LinearLayout
     private val selected=linkedSetOf<String>()
+    private var temporary=emptySet<String>()
     private var insertion=0
     private var replacing=false
     private var bridge:String?=null
@@ -112,8 +113,16 @@ class WorkActivity : AppCompatActivity() {
             message(R.string.work_error)
             return
         }
-        val action={ change(doc.now.insert(insertion,items,replacing)) }
-        if(replacing) confirm(R.string.work_replace_confirm,action) else action()
+        val action={
+            temporary=temporary-items.map { it.source }.toSet()
+            dropStaged()
+            change(doc.now.insert(insertion,items,replacing))
+        }
+        if(replacing) AlertDialog.Builder(this).setMessage(R.string.work_replace_confirm)
+            .setPositiveButton(android.R.string.ok) { _,_->action() }
+            .setNegativeButton(R.string.cam_keep) { _,_->dropStaged() }
+            .setOnCancelListener { dropStaged() }.show()
+        else action()
     }
     private fun newName()=getString(R.string.work_name,System.currentTimeMillis())
     private fun saved(merge:Boolean=false,replace:Boolean=false,opened:()->Unit={}) {
@@ -277,6 +286,7 @@ class WorkActivity : AppCompatActivity() {
                     worker.execute { keys.forEach { store.file(it).delete() } }
                     return
                 }
+                temporary=accepted.map { it.source }.toSet()
                 if(failures.isEmpty()) confirmImport(accepted)
                 else AlertDialog.Builder(this).setMessage(getString(R.string.work_failed,failures.size))
                     .setPositiveButton(R.string.cam_retry) { _,_->importFiles(failures,accepted) }
@@ -308,6 +318,11 @@ class WorkActivity : AppCompatActivity() {
             inspect(null)
         }
         advance()
+    }
+    private fun dropStaged() {
+        val keys=temporary
+        temporary=emptySet()
+        if(keys.isNotEmpty() && !worker.isShutdown) worker.execute { keys.forEach { store.file(it).delete() } }
     }
     private fun confirmImport(items:List<Leaf>) {
         if(items.isEmpty()) { message(R.string.work_empty); return }
@@ -423,7 +438,8 @@ class WorkActivity : AppCompatActivity() {
         })
         panel.addView(list,LinearLayout.LayoutParams(-1,ui.dp(280)))
         val d=AlertDialog.Builder(this).setTitle(R.string.work_order).setView(panel)
-            .setNegativeButton(R.string.cam_keep,null).setPositiveButton(R.string.tone_apply,null).show()
+            .setOnCancelListener { if(importing) dropStaged() }
+            .setNegativeButton(R.string.cam_keep) { _,_->if(importing) dropStaged() }.setPositiveButton(R.string.tone_apply,null).show()
         d.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             if(included.isEmpty()) message(R.string.work_empty)
             else {
