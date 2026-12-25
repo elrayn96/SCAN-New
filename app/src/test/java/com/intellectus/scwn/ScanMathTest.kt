@@ -4,6 +4,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ScanMathTest {
+    @Test fun jitterAndOneDropDoNotMoveTheOverlay() {
+        val tracker = OutlineTracker()
+        val q = floatArrayOf(.1f,.1f,.6f,.1f,.6f,.7f,.1f,.7f)
+        assertNull(tracker.display(q,0,.8f))
+        assertArrayEquals(q,tracker.display(q.map { it+.002f }.toFloatArray(),80,.8f),.0001f)
+        assertArrayEquals(q,tracker.display(null,160,0f),.0001f)
+        assertNull(tracker.display(null,260,0f))
+    }
     @Test fun sizesUsePixelsAndKeepHardwareFallback() {
         assertEquals(12.0,megapixels(4000,3000),.001)
         assertEquals(0,resolutionPriority(1920,1080,"1920x1080"))

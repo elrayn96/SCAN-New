@@ -121,7 +121,7 @@ internal class CropSurface(context: Context, private val commit: (PageEdit) -> U
         canvas.drawColor(0x70000000)
         canvas.restore()
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 1.6f*density
+        paint.strokeWidth = 1.9f*density
         paint.color = blue
         canvas.drawPath(path,paint)
         if (!interactive) return

@@ -23,7 +23,30 @@ internal class CropEditor(
     private var history = session.history(page)
     private val photo = CropSurface(host) { next -> history.apply(next); refresh() }
     private var original: Bitmap? = null
-    private var detected: List<Float>? = null
+    private val detecting = ProgressBar(host).apply {
+        visibility = View.GONE
+        contentDescription = str(R.string.redetect)
+    }
+    private fun redetect() {
+        val input = original ?: return
+        if (detecting.visibility == View.VISIBLE) return
+        val token = ++revision
+        val selected = page
+        detecting.visibility = View.VISIBLE
+        executor.execute {
+            val result = runCatching {
+                PageImage.detect(input,512) ?: PageImage.detect(input,288)
+            }.getOrNull()
+            host.runOnUiThread {
+                if (token != revision || page != selected || stage.parent !== ui.root || host.isDestroyed) return@runOnUiThread
+                detecting.visibility = View.GONE
+                preview = false
+                if (result == null) notice(R.string.adjust_crop)
+                else history.apply(history.edit.copy(quad=result))
+                refresh()
+            }
+        }
+    }
     private var preview = host.inReview
     private val counter = ui.caption(str(R.string.cam_count,index+1,session.pages.size))
     private val carousel = ReviewStrip(host, ::zoomDetail) { step -> switchTo(index+step) }
@@ -66,6 +89,7 @@ internal class CropEditor(
     }
 
     private fun rotate(quarterTurn: Boolean) {
+        detecting.visibility = View.GONE
         val source = original ?: return
         if (pending != null) return
         carousel.visibility = View.GONE
@@ -113,6 +137,7 @@ internal class CropEditor(
     }
 
     private fun refresh() {
+        detecting.visibility = View.GONE
         val bitmap = original ?: return
         val edit = history.edit
         if (persisted[page] != edit) {
@@ -180,6 +205,8 @@ internal class CropEditor(
     }
 
     private fun openTone(saved: IntArray?) {
+        detecting.visibility = View.GONE
+        revision++
         original?.let { input ->
             ToneDialog(host,session,index,input,executor) {
                 preview = true
@@ -222,12 +249,8 @@ internal class CropEditor(
         val controls = toolbar
         undo.isEnabled = false
         redo.isEnabled = false
-        controls.put(button(R.drawable.edit_auto,R.string.redetect) {
-            preview = false
-            if (detected == null) notice(R.string.adjust_crop)
-            else history.apply(history.edit.copy(quad=requireNotNull(detected)))
-            refresh()
-        })
+        stage.addView(detecting, FrameLayout.LayoutParams(dp(40),dp(40),Gravity.CENTER))
+        controls.put(button(R.drawable.edit_auto,R.string.redetect,::redetect))
         controls.put(button(R.drawable.edit_whole,R.string.full_page) {
             preview = false
             history.apply(history.edit.copy(quad=wholePage))
@@ -412,17 +435,18 @@ internal class CropEditor(
     }
 
     private fun loadPage() {
+        detecting.visibility = View.GONE
+        val needsProposal = !history.initialized
         val token = ++revision
         val selected = page
         executor.execute {
             if (token != revision) return@execute
             val source = runCatching { cache.read(selected,1600) }.getOrNull()
-            val corners = source?.let { cache.detect(selected,it) }
+            val corners = if (needsProposal) source?.let { cache.detect(selected,it) } else null
             host.runOnUiThread {
                 if (token != revision || stage.parent !== ui.root) return@runOnUiThread
                 if (source == null) { notice(R.string.cam_review_error); return@runOnUiThread }
                 original = source
-                detected = corners
                 if (!history.initialized) {
                     history.apply(PageEdit(corners ?: wholePage,tone=initialTone(selected)))
                     if (corners == null) notice(R.string.adjust_crop)

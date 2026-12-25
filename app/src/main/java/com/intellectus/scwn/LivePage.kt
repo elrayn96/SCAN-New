@@ -69,7 +69,7 @@ internal class LivePage(
     }
     private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = host.getColor(R.color.accent)
-        strokeWidth = 1.6f * resources.displayMetrics.density
+        strokeWidth = 2.1f * resources.displayMetrics.density
         style = Paint.Style.STROKE
     }
     private var outline: FloatArray? = null
@@ -138,10 +138,10 @@ internal class LivePage(
                 if (SystemClock.elapsedRealtime()-now > 220) return@runOnUiThread
                 removeCallbacks(clearOld)
                 postDelayed(clearOld,320)
-                outline = tracker.update(corners,now)
+                outline = tracker.display(corners,now,result[8])
                 invalidate()
                 val seconds = delay()
-                val count = gate.update(corners, signature, seconds >= 0 && outline != null && result[8] >= .78f &&
+                val count = gate.update(corners, signature, seconds >= 0 && corners != null && outline != null && result[8] >= .78f &&
                     result[9] in 32f..244f && result[10] > 45f, now, seconds)
                 if (corners != null) missingSince = -1L
                 else if (missingSince < 0) missingSince = now

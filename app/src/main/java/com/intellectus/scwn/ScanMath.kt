@@ -7,7 +7,19 @@ internal class OutlineTracker {
     private var previous: FloatArray? = null
     private var lastTime = 0L
 
-    fun update(candidate: FloatArray?, time: Long): FloatArray? {
+    private var stable: FloatArray? = null
+    private var acceptedAt = -1L
+
+    // Only the overlay can coast. Shutter decisions always require fresh evidence.
+    fun display(q: FloatArray?, time: Long, confidence: Float): FloatArray? {
+        if (q == null && time - acceptedAt in 0L..165L) return stable
+        val next = update(q,time,confidence)
+        stable = next
+        if (next != null) acceptedAt = time
+        return next
+    }
+
+    fun update(candidate: FloatArray?, time: Long, confidence: Float = 1f): FloatArray? {
         val old = previous
         previous = candidate
         val elapsed = time-lastTime
@@ -15,7 +27,9 @@ internal class OutlineTracker {
         if (candidate == null || old == null || elapsed > 300) return null
         val motion = candidate.indices.maxOf { abs(candidate[it]-old[it]) }
         if (motion > .12f) return null
-        val weight = (.24f + motion*12).coerceAtMost(.95f)
+        val dead = .003f + .004f*(1f-confidence.coerceIn(0f,1f))
+        if (motion < dead) { previous = old; return old }
+        val weight = (.16f + .08f*confidence + motion*12).coerceIn(.16f,.95f)
         return FloatArray(8) { old[it]+weight*(candidate[it]-old[it]) }.also { previous = it }
     }
 }
