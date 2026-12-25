@@ -1,4 +1,5 @@
 <resources>
+    <string name="work_image_source">Imagens</string>
     <string name="work_library">Documentos locais</string>
     <string name="work_new">Novo documento</string>
     <string name="work_name">Digitalização %1$d</string>
@@ -37,4 +38,23 @@
     <string-array name="work_sources"><item>Imagens ou PDFs</item><item>Câmara</item><item>Página em branco</item><item>Documento local</item></string-array>
     <string-array name="work_sizes"><item>A4 vertical</item><item>A4 horizontal</item><item>A5 vertical</item><item>A5 horizontal</item></string-array>
     <string-array name="work_insert"><item>Antes</item><item>Depois</item><item>No fim</item></string-array>
+    <string name="pdf_finalize">Finalizar</string>
+    <string name="pdf_save">Guardar PDF</string>
+    <string name="pdf_name">Nome do documento</string>
+    <string name="pdf_destination">Destino do PDF</string>
+    <string name="pdf_use_folder">Guardar nesta pasta</string>
+    <string name="pdf_new_folder">Criar pasta</string>
+    <string name="pdf_other_folder">Escolher outra localização</string>
+    <string name="pdf_parent">Pasta anterior</string>
+    <string name="pdf_saving">A gerar PDF</string>
+    <string name="pdf_saved">PDF guardado</string>
+    <string name="pdf_native_required">Esta sessão contém páginas PDF. A exportação depende de um motor que conserve o conteúdo original dessas páginas.</string>
+    <string name="pdf_paper">Formato</string>
+    <string name="pdf_orientation">Orientação</string>
+    <string name="pdf_size">Tamanho</string>
+    <string-array name="pdf_papers"><item>Auto</item><item>A4</item><item>A5</item><item>Letter</item></string-array>
+    <string-array name="pdf_directions"><item>Auto</item><item>Retrato</item><item>Paisagem</item></string-array>
+    <string-array name="pdf_sizes"><item>Muito pequeno</item><item>Pequeno</item><item>Médio</item><item>Grande</item><item>Muito grande</item></string-array>
+    <string name="pdf_move_before">Mover para antes</string>
+    <string name="pdf_move_after">Mover para depois</string>
 </resources>

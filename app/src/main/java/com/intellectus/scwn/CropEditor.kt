@@ -68,7 +68,9 @@ internal class CropEditor(
     private val stage = FrameLayout(host)
     private val historyBar = row()
     private val toolbar = row()
-    private lateinit var wholeControl: View
+    private lateinit var reviewBack: View
+    private var cropControls: List<View> = emptyList()
+    private var reviewControls: List<View> = emptyList()
     private var pending: PageEdit? = null
     fun rotationAngle() = pending?.angle
 
@@ -177,8 +179,11 @@ internal class CropEditor(
         undo.isEnabled = history.canUndo
         redo.isEnabled = history.canRedo
         listOf(undo,redo).forEach { it.alpha = if (it.isEnabled) 1f else .35f }
-        action.setText(if (preview) R.string.crop_edit else R.string.crop_review)
-        wholeControl.visibility = if (preview) View.GONE else View.VISIBLE
+        action.setText(if (!preview) R.string.crop_review else if (host.embedded) R.string.tone_apply else R.string.pdf_finalize)
+        cropControls.forEach { it.visibility = if (preview) View.GONE else View.VISIBLE }
+        reviewControls.forEach { it.visibility = if (preview) View.VISIBLE else View.GONE }
+        reviewBack.visibility = if (preview) View.VISIBLE else View.INVISIBLE
+        bookVisibility()
         host.inReview = preview
         if (!preview || carousel.visibility != View.VISIBLE) {
             carousel.visibility = View.GONE
@@ -206,7 +211,7 @@ internal class CropEditor(
             host.runOnUiThread {
                 if (token == revision && stage.parent === ui.root) {
                     photo.visibility = View.VISIBLE
-                    action.setText(R.string.crop_edit)
+                    action.setText(if (host.embedded) R.string.tone_apply else R.string.pdf_finalize)
                     action.isEnabled = true
                     lastPreview = output
                     if (output != null) {
@@ -240,8 +245,11 @@ internal class CropEditor(
     fun attach() {
         val root = ui.root
         root.put(row().apply {
-            if (host.embedded) put(button(R.drawable.create_check,R.string.tone_apply,host::acceptPage))
-            else put(button(R.drawable.home_stack,R.string.work_open,host::acceptPage))
+            reviewBack = button(R.drawable.home_back, R.string.crop_edit) {
+                preview = false
+                refresh()
+            }.apply { visibility = if (preview) View.VISIBLE else View.INVISIBLE }
+            put(reviewBack)
             if (!host.embedded) addView(Space(host),dp(48),1)
             put(counter,1f)
             if (!host.embedded) put(button(R.drawable.edit_delete,R.string.crop_remove) {
@@ -271,18 +279,21 @@ internal class CropEditor(
         undo.isEnabled = false
         redo.isEnabled = false
         stage.addView(detecting, FrameLayout.LayoutParams(dp(40),dp(40),Gravity.CENTER))
-        controls.put(button(R.drawable.edit_auto,R.string.redetect,::redetect))
+        val auto = button(R.drawable.edit_auto,R.string.redetect,::redetect)
+        controls.put(auto)
+        auto.visibility = if (preview) View.GONE else View.VISIBLE
         val whole = button(R.drawable.edit_whole,R.string.full_page) {
             preview = false
             history.apply(history.edit.copy(quad=wholePage))
             refresh()
         }
         controls.put(whole)
-        wholeControl = whole
-        controls.put(button(R.drawable.edit_rotate,R.string.crop_rotate) { rotate() })
-        controls.put(button(R.drawable.edit_filters,R.string.tone_title) {
-            openTone(null)
-        })
+        whole.visibility = auto.visibility
+        cropControls = listOf(auto, whole)
+        val rotation = button(R.drawable.edit_rotate,R.string.crop_rotate) { rotate() }
+        val filters = button(R.drawable.edit_filters,R.string.tone_title) { openTone(null) }
+        reviewControls = listOf(rotation, filters)
+        reviewControls.forEach { controls.put(it); it.visibility = if (preview) View.VISIBLE else View.GONE }
         val split = button(R.drawable.edit_book,R.string.book_split) {
             AlertDialog.Builder(host).setMessage(R.string.book_confirm)
                 .setNegativeButton(R.string.cam_keep,null)
@@ -291,7 +302,7 @@ internal class CropEditor(
                 }.show()
         }
         controls.put(split)
-        fun showBook() { split.visibility = if (page.mode==9) View.VISIBLE else View.GONE }
+        fun showBook() { split.visibility = if (!preview && page.mode==9) View.VISIBLE else View.GONE }
         showBook()
         bookVisibility = ::showBook
         for (i in 0 until controls.childCount) controls.getChildAt(i).isEnabled = false
@@ -367,7 +378,10 @@ internal class CropEditor(
             invite.scanReveal()
         }
         action.isEnabled = false
-        footer.put(action.tap { preview = !preview; refresh() }, if (short) 1f else 0f)
+        footer.put(action.tap {
+            if (preview) host.acceptPage()
+            else { preview = true; refresh() }
+        }, if (short) 1f else 0f)
         root.put(tools)
         root.put(rotationPanel.apply { visibility = View.GONE })
         loadPage()

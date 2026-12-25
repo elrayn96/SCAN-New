@@ -5,6 +5,8 @@ import android.content.*
 import android.graphics.*
 import android.net.Uri
 import android.os.Bundle
+import android.provider.DocumentsContract
+import android.provider.DocumentsContract.Document
 import android.view.*
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,6 +22,10 @@ internal fun Context.work(action:String="list",title:String?=null) {
 }
 
 class WorkActivity : AppCompatActivity() {
+    private companion object {
+        val exporting = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    }
+
     private val ui by lazy { HomeViews(this) }
     private val store by lazy { WorkStore(this) }
     private val worker = Executors.newSingleThreadExecutor()
@@ -34,10 +40,178 @@ class WorkActivity : AppCompatActivity() {
     private var bridge:String?=null
     private var editing:String?=null
     private var busy=false
+    private var ordering=false
     @Volatile private var generation=0
     @Volatile private var cancelled=false
-    private val picker=registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if(uris.isNotEmpty()) importFiles(uris.distinct())
+    private val pdfPreferences by lazy { getSharedPreferences("pdf-destination", MODE_PRIVATE) }
+    private val destinationPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        if (tree != null) {
+            runCatching {
+                contentResolver.takePersistableUriPermission(
+                    tree, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+                pdfPreferences.edit().putString("tree", tree.toString()).apply()
+                chooseDestination(tree)
+            }.onFailure { message(R.string.work_error) }
+        }
+    }
+
+    private fun chooseDestination(tree: Uri, path: List<Pair<String, String>> = emptyList()) {
+        val id = path.lastOrNull()?.first ?: DocumentsContract.getTreeDocumentId(tree)
+        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, id)
+        val contents = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id)
+        task({
+            val columns = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE)
+            requireNotNull(contentResolver.query(contents, columns, null, null, null)).use { rows ->
+                buildList {
+                    while (rows.moveToNext()) add(Triple(rows.getString(0), rows.getString(1), rows.getString(2)))
+                }
+            }
+        }) { entries ->
+            val folders = entries.filter { it.third == Document.MIME_TYPE_DIR }.sortedBy { it.second.lowercase() }
+            val actions = listOf(
+                getString(R.string.pdf_use_folder), getString(R.string.pdf_new_folder),
+                getString(R.string.pdf_other_folder)
+            )
+            val title = path.joinToString(" / ") { it.second }.ifEmpty { getString(R.string.pdf_destination) }
+            val dialog = AlertDialog.Builder(this).setTitle(title)
+                .setItems((actions + folders.map { it.second }).toTypedArray()) { _, choice ->
+                    when (choice) {
+                        0 -> pdfOptions(parent, entries.map { it.second })
+                        1 -> input(R.string.pdf_new_folder, "") { name ->
+                            if (!validPdfName(name)) false
+                            else {
+                                task({
+                                    requireNotNull(DocumentsContract.createDocument(
+                                        contentResolver, parent, Document.MIME_TYPE_DIR, name
+                                    ))
+                                }) { uri ->
+                                    chooseDestination(tree, path + (DocumentsContract.getDocumentId(uri) to name))
+                                }
+                                true
+                            }
+                        }
+                        2 -> destinationPicker.launch(tree)
+                        else -> {
+                            val folder = folders[choice - actions.size]
+                            chooseDestination(tree, path + (folder.first to folder.second))
+                        }
+                    }
+                }
+            if (path.isNotEmpty()) dialog.setNeutralButton(R.string.pdf_parent) { _, _ ->
+                chooseDestination(tree, path.dropLast(1))
+            }
+            dialog.setNegativeButton(R.string.cam_keep, null).show()
+        }
+    }
+
+    private fun validPdfName(name: String): Boolean =
+        name.isNotBlank() && name != "." && name != ".." &&
+            name.none { it in "/\\:*?\"<>|" || it.isISOControl() }
+
+    private fun finalizePdf() {
+        if (busy || pages.isEmpty()) return
+        if (doc.id in exporting) { message(R.string.pdf_saving); return }
+        if (pages.any { it.kind == Origin.PDF }) {
+            AlertDialog.Builder(this).setMessage(R.string.pdf_native_required)
+                .setPositiveButton(android.R.string.ok, null).show()
+            return
+        }
+        val tree = pdfPreferences.getString("tree", null)?.let(Uri::parse)
+        if (tree != null && contentResolver.persistedUriPermissions.any { it.uri == tree && it.isWritePermission }) {
+            chooseDestination(tree)
+        } else destinationPicker.launch(null)
+    }
+
+    private fun pdfOptions(parent: Uri, existing: List<String>) {
+        val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), 0, ui.dp(20), 0) }
+        val filename = EditText(this).apply {
+            setSingleLine()
+            hint = getString(R.string.pdf_name)
+            setText(doc.name)
+            selectAll()
+        }
+        panel.addView(filename)
+        fun select(label: Int, options: List<String>, initial: Int): Spinner {
+            panel.addView(TextView(this).apply { setText(label) })
+            return Spinner(this).apply {
+                adapter = ArrayAdapter(this@WorkActivity, android.R.layout.simple_spinner_dropdown_item, options)
+                setSelection(initial)
+                contentDescription = getString(label)
+                panel.addView(this)
+            }
+        }
+        val paper = select(R.string.pdf_paper, resources.getStringArray(R.array.pdf_papers).toList(), 1)
+        val direction = select(R.string.pdf_orientation, resources.getStringArray(R.array.pdf_directions).toList(), 0)
+        val size = select(R.string.pdf_size, resources.getStringArray(R.array.pdf_sizes).toList(), 2)
+        val dialog = AlertDialog.Builder(this).setTitle(R.string.pdf_finalize).setView(panel)
+            .setNegativeButton(R.string.cam_keep, null).setPositiveButton(R.string.pdf_save, null).show()
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            val name = fixedName(filename.text.toString(), ".pdf")
+            if (!validPdfName(name) || name.length > 120) {
+                filename.error = getString(R.string.work_invalid)
+            } else if (existing.any { it.equals(name, true) }) {
+                val base = name.dropLast(4)
+                val available = generateSequence(2) { it + 1 }.map { "$base ($it).pdf" }
+                    .first { candidate -> existing.none { it.equals(candidate, true) } }
+                filename.setText(available)
+                filename.error = getString(R.string.work_conflict)
+            } else {
+                dialog.dismiss()
+                writePdf(parent, name, ScanPaper.entries[paper.selectedItemPosition],
+                    direction.selectedItemPosition, size.selectedItemPosition)
+            }
+        }
+    }
+
+    private fun writePdf(parent: Uri, name: String, paper: ScanPaper, direction: Int, size: Int) {
+        val snapshot = doc
+        if (!exporting.add(snapshot.id)) { message(R.string.pdf_saving); return }
+        val progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = snapshot.now.pages.size
+        }
+        val dialog = AlertDialog.Builder(this).setTitle(R.string.pdf_saving).setView(progress)
+            .setCancelable(false).show()
+        busy = true
+        worker.execute {
+            val result = runCatching {
+                store.save(snapshot)
+                val pending = File.createTempFile("scan-pdf-", ".tmp", cacheDir)
+                try {
+                    ScanPdf(store, contentResolver).save(snapshot.now.pages, pending, parent, name, paper, direction, size) { count ->
+                        runOnUiThread { if (!isDestroyed) progress.progress = count }
+                    }
+                } finally {
+                    pending.delete()
+                }
+            }
+            exporting.remove(snapshot.id)
+            runOnUiThread {
+                busy = false
+                if (isDestroyed || isFinishing) return@runOnUiThread
+                dialog.dismiss()
+                message(if (result.isSuccess) R.string.pdf_saved else R.string.work_error)
+            }
+        }
+    }
+
+    private val imagePicker = registerForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia()
+    ) { uris ->
+        if (uris.isNotEmpty()) importFiles(uris.distinct(), direct = true)
+    }
+    private val pdfPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importFiles(listOf(uri), direct = true)
+    }
+    private fun pickImages() {
+        imagePicker.launch(androidx.activity.result.PickVisualMediaRequest(
+            ActivityResultContracts.PickVisualMedia.ImageOnly
+        ))
+    }
+    private fun pickImport() {
+        choose(R.string.work_import, listOf(getString(R.string.work_image_source), "PDF")) { choice ->
+            if (choice == 0) pickImages() else pdfPicker.launch(arrayOf("application/pdf"))
+        }
     }
     private val scanner=registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val key=bridge ?: return@registerForActivityResult
@@ -107,7 +281,7 @@ class WorkActivity : AppCompatActivity() {
         }
     }
     private fun change(next:Spread)=persist(doc.apply(next))
-    private fun insert(items:List<Leaf>) {
+    private fun insert(items:List<Leaf>, after: () -> Unit = {}) {
         if(items.isEmpty()) return
         if(insertion !in 0..pages.size || (replacing && insertion !in pages.indices)) {
             message(R.string.work_error)
@@ -116,7 +290,7 @@ class WorkActivity : AppCompatActivity() {
         val action={
             temporary=temporary-items.map { it.source }.toSet()
             dropStaged()
-            change(doc.now.insert(insertion,items,replacing))
+            persist(doc.apply(doc.now.insert(insertion,items,replacing)), after)
         }
         if(replacing) AlertDialog.Builder(this).setMessage(R.string.work_replace_confirm)
             .setPositiveButton(android.R.string.ok) { _,_->action() }
@@ -149,6 +323,11 @@ class WorkActivity : AppCompatActivity() {
         super.onCreate(state)
         root=ui.column()
         setContentView(root)
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (ordering) draw() else finish()
+            }
+        })
         ViewCompat.setOnApplyWindowInsetsListener(root) { view,ins ->
             val safe=ins.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.setPadding(safe.left,safe.top,safe.right,safe.bottom)
@@ -178,10 +357,10 @@ class WorkActivity : AppCompatActivity() {
             "scan" -> task({
                 val session=CaptureSession(File(noBackupFilesDir,"manual-camera")).apply { restore() }
                 session.pages.map { store.fromScan(it,session.history(it).takeIf { h->h.initialized }?.edit) }
-            }) { items -> insert(items) }
+            }) { items -> insert(items, ::finalizePdf) }
             "join" -> source()
-            "pictures" -> picker.launch(arrayOf("image/*"))
-            "pdf" -> picker.launch(arrayOf("application/pdf"))
+            "pictures" -> pickImages()
+            "pdf" -> pdfPicker.launch(arrayOf("application/pdf"))
             "blank" -> blank()
         }
     }
@@ -205,7 +384,7 @@ class WorkActivity : AppCompatActivity() {
     private fun source() {
         choose(R.string.cam_add,resources.getStringArray(R.array.work_sources).toList()) { i ->
             when(i) {
-                0 -> picker.launch(arrayOf("image/*","application/pdf"))
+                0 -> pickImport()
                 1 -> launchScan(null)
                 2 -> blank()
                 3 -> saved(merge=true)
@@ -268,7 +447,10 @@ class WorkActivity : AppCompatActivity() {
         }
     }
 
-    private fun importFiles(uris:List<Uri>,prior:List<Leaf> = emptyList()) {
+    private fun importFiles(uris:List<Uri>,prior:List<Leaf> = emptyList(), direct:Boolean = false) {
+        fun accept(items: List<Leaf>) {
+            if (direct && items.isNotEmpty()) insert(items) else confirmImport(items)
+        }
         val accepted=prior.toMutableList()
         val failures=mutableListOf<Uri>()
         var index=0
@@ -287,10 +469,10 @@ class WorkActivity : AppCompatActivity() {
                     return
                 }
                 temporary=accepted.map { it.source }.toSet()
-                if(failures.isEmpty()) confirmImport(accepted)
+                if(failures.isEmpty()) accept(accepted)
                 else AlertDialog.Builder(this).setMessage(getString(R.string.work_failed,failures.size))
-                    .setPositiveButton(R.string.cam_retry) { _,_->importFiles(failures,accepted) }
-                    .setNegativeButton(R.string.work_continue) { _,_->confirmImport(accepted) }.show()
+                    .setPositiveButton(R.string.cam_retry) { _,_->importFiles(failures,accepted,direct) }
+                    .setNegativeButton(R.string.work_continue) { _,_->accept(accepted) }.show()
                 return
             }
             val uri=uris[index++]
@@ -365,6 +547,134 @@ class WorkActivity : AppCompatActivity() {
         },FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM or Gravity.START))
         if(request) load(p,if(height>80) 800 else 192) { image.setImageBitmap(it) }
         return box
+    }
+
+    private fun reorder() {
+        ordering = true
+        generation++
+        val original = doc.now
+        var order = original
+        val past = ArrayDeque<Spread>()
+        val future = ArrayDeque<Spread>()
+        var dragging: Spread? = null
+        val top = ui.row()
+        val grid = GridView(this).apply {
+            numColumns = if (resources.configuration.screenWidthDp >= 600) 3 else 2
+            verticalSpacing = ui.dp(8)
+            horizontalSpacing = ui.dp(8)
+            stretchMode = GridView.STRETCH_COLUMN_WIDTH
+        }
+        lateinit var undo: View
+        lateinit var redo: View
+        lateinit var adapter: BaseAdapter
+        fun refresh() {
+            adapter.notifyDataSetChanged()
+            undo.isEnabled = past.isNotEmpty() && dragging == null
+            redo.isEnabled = future.isNotEmpty() && dragging == null
+        }
+        fun record(before: Spread) {
+            if (before != order) {
+                past.addLast(before)
+                future.clear()
+            }
+        }
+        fun move(id: String, destination: Int) {
+            if (destination !in order.pages.indices || order.pages[destination].id == id) return
+            val before = order
+            order = order.move(id, destination)
+            if (dragging == null) record(before)
+            refresh()
+        }
+        adapter = object : BaseAdapter() {
+            override fun getCount() = order.pages.size
+            override fun getItem(position: Int) = order.pages[position]
+            override fun getItemId(position: Int) = original.pages.indexOfFirst { it.id == getItem(position).id }.toLong()
+            override fun hasStableIds() = true
+            override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
+                val leaf = getItem(position)
+                val picture = ImageView(this@WorkActivity).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+                return ui.column().apply {
+                    isFocusable = true
+                    contentDescription = getString(R.string.crop_page, position + 1)
+                    if (leaf.id == order.active) setBackgroundColor(0x224696ff)
+                    addView(picture, LinearLayout.LayoutParams(-1, ui.dp(144)))
+                    addView(ui.label((position + 1).toString(), 13, true).apply { gravity = Gravity.CENTER })
+                    load(leaf, 192) { picture.setImageBitmap(it) }
+                    setOnLongClickListener { card ->
+                        dragging = order
+                        val started = card.startDragAndDrop(ClipData.newPlainText("", ""), View.DragShadowBuilder(card), leaf.id, 0)
+                        if (!started) dragging = null
+                        else card.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                        started
+                    }
+                    val actions = listOf(R.string.pdf_move_before to -1, R.string.pdf_move_after to 1)
+                    for ((label, offset) in actions) {
+                        if (position + offset in order.pages.indices) {
+                            androidx.core.view.ViewCompat.addAccessibilityAction(this, getString(label)) { _, _ ->
+                                move(leaf.id, order.pages.indexOfFirst { it.id == leaf.id } + offset)
+                                true
+                            }
+                        }
+                    }
+                    setOnKeyListener { _, key, event ->
+                        if (!event.isAltPressed || event.action != KeyEvent.ACTION_DOWN) false
+                        else when (key) {
+                            KeyEvent.KEYCODE_DPAD_LEFT -> { move(leaf.id, position - 1); true }
+                            KeyEvent.KEYCODE_DPAD_RIGHT -> { move(leaf.id, position + 1); true }
+                            else -> false
+                        }
+                    }
+                }
+            }
+        }
+        grid.adapter = adapter
+        undo = ui.tool(R.drawable.edit_undo, getString(R.string.crop_undo)) {
+            if (dragging == null && past.isNotEmpty()) {
+                future.addLast(order)
+                order = past.removeLast()
+                refresh()
+            }
+        }
+        redo = ui.tool(R.drawable.edit_redo, getString(R.string.crop_redo)) {
+            if (dragging == null && future.isNotEmpty()) {
+                past.addLast(order)
+                order = future.removeLast()
+                refresh()
+            }
+        }
+        grid.setOnDragListener { _, event ->
+            val id = event.localState as? String ?: return@setOnDragListener false
+            val before = dragging ?: return@setOnDragListener false
+            when (event.action) {
+                DragEvent.ACTION_DRAG_LOCATION -> {
+                    val y = event.y.toInt()
+                    move(id, grid.pointToPosition(event.x.toInt(), y))
+                    when {
+                        y < ui.dp(36) -> grid.smoothScrollBy(-ui.dp(55), 100)
+                        y > grid.height - ui.dp(36) -> grid.smoothScrollBy(ui.dp(55), 100)
+                    }
+                }
+                DragEvent.ACTION_DRAG_ENDED -> {
+                    dragging = null
+                    if (event.result) record(before) else order = before
+                    refresh()
+                }
+            }
+            true
+        }
+        with(ui) {
+            top.put(tool(R.drawable.home_back, str(R.string.close)) { draw() })
+            top.put(label(str(R.string.work_order), 16, true), 1f)
+            top.put(undo)
+            top.put(redo)
+            top.put(tool(R.drawable.create_check, str(R.string.tone_apply)) {
+                if (dragging == null) change(order)
+            })
+        }
+        root.removeAllViews()
+        root.addView(top)
+        root.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
+        refresh()
     }
 
     private fun arrange(items:List<Leaf>,importing:Boolean) {
@@ -496,6 +806,7 @@ class WorkActivity : AppCompatActivity() {
     }
 
     private fun draw() {
+        ordering = false
         generation++
         root.removeAllViews()
         val at=doc.now.index
@@ -594,13 +905,14 @@ class WorkActivity : AppCompatActivity() {
             })
             if(current!=null) {
                 bottom.put(tool(R.drawable.edit_adjust,str(R.string.crop_review)) { launchScan(current) })
-                bottom.put(tool(R.drawable.home_grid,str(R.string.work_order)) { arrange(pages,false) })
+                bottom.put(tool(R.drawable.home_grid,str(R.string.work_order)) { reorder() })
                 bottom.put(tool(R.drawable.edit_delete,str(R.string.crop_remove)) {
                     val ids=selected.ifEmpty { setOfNotNull(current?.id) }.toSet()
                     confirm(R.string.work_delete) { change(doc.now.remove(ids)) }
                 })
             }
             root.put(bottom)
+            if (pages.isNotEmpty()) root.put(link(R.string.pdf_finalize, ::finalizePdf))
         }
     }
 }

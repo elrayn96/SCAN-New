@@ -47,6 +47,8 @@ class CameraDeviceTest {
             await(::reviewed)
             onView(withContentDescription(R.string.redetect)).perform(click())
             await { it.findViewById<View>(R.id.scan_detect_progress)?.visibility == View.GONE && reviewed(it) }
+            onView(withText(R.string.crop_review)).perform(click())
+            onView(withText(R.string.pdf_finalize)).check(matches(isDisplayed()))
             onView(withContentDescription(R.string.crop_rotate)).perform(click())
             onView(withContentDescription(R.string.turn_right)).perform(click())
             onView(withText(context.getString(R.string.angle_value,90))).check(matches(isDisplayed()))
