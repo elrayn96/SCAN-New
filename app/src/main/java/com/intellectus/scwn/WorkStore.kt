@@ -34,6 +34,14 @@ internal class WorkStore(context: Context) {
             DataOutputStream(temp.outputStream().buffered()).use { doc.write(it) }
         }
     }
+    fun savePair(a:WorkDocument,b:WorkDocument) {
+        require(a.id!=b.id && !manifest(a.id).exists() && !manifest(b.id).exists())
+        save(a)
+        try { save(b) } catch(error:Exception) {
+            manifest(a.id).delete()
+            throw error
+        }
+    }
     fun copy(uri:Uri,stop:()->Boolean):String {
         require(uri.scheme=="content")
         val key=workId()

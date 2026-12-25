@@ -34,6 +34,7 @@ internal class ActivityPanel(context: Context, state: InterfaceState) :
             state.collapsed.clear()
             render()
         }
+        body.put(link(R.string.work_library) { context.work() })
         val groups = state.groups()
         if (groups.isEmpty()) body.put(centered(str(R.string.empty_feed)), gap = 28)
         groups.forEach { stage ->

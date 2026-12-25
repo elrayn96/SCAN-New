@@ -108,6 +108,10 @@ class WorkActivity : AppCompatActivity() {
     private fun change(next:Spread)=persist(doc.apply(next))
     private fun insert(items:List<Leaf>) {
         if(items.isEmpty()) return
+        if(insertion !in 0..pages.size || (replacing && insertion !in pages.indices)) {
+            message(R.string.work_error)
+            return
+        }
         val action={ change(doc.now.insert(insertion,items,replacing)) }
         if(replacing) confirm(R.string.work_replace_confirm,action) else action()
     }
@@ -115,6 +119,7 @@ class WorkActivity : AppCompatActivity() {
     private fun saved(merge:Boolean=false,replace:Boolean=false,opened:()->Unit={}) {
         task({store.list().filter { !(merge || replace) || it.first!=doc.id }}) { rows ->
             val names=rows.map { it.second }
+            if((merge || replace) && names.isEmpty()) { message(R.string.work_empty); return@task }
             choose(R.string.work_library,if(merge || replace) names else listOf(getString(R.string.work_new))+names) { i ->
                 if(!merge && !replace && i==0) {
                     doc=WorkDocument(newName()); draw(); opened()
@@ -146,6 +151,7 @@ class WorkActivity : AppCompatActivity() {
         replacing=state?.getBoolean("replace") ?: false
         bridge=state?.getString("bridge")
         editing=state?.getString("editing")
+        selected.addAll(state?.getStringArrayList("selected").orEmpty())
         val key=state?.getString("doc")
         if(key!=null) {
             doc=runCatching { store.read(key) }.getOrElse { message(R.string.work_error); finish(); return }
@@ -172,6 +178,7 @@ class WorkActivity : AppCompatActivity() {
     }
     override fun onSaveInstanceState(out:Bundle) {
         if(File(noBackupFilesDir,"works5/${doc.id}.work").exists()) out.putString("doc",doc.id)
+        out.putStringArrayList("selected",ArrayList(selected))
         out.putInt("at",insertion); out.putBoolean("replace",replacing)
         out.putString("bridge",bridge); out.putString("editing",editing)
         super.onSaveInstanceState(out)
@@ -265,6 +272,11 @@ class WorkActivity : AppCompatActivity() {
             progress.progress=index
             if(cancelled || index==uris.size) {
                 dialog.dismiss()
+                if(cancelled) {
+                    val keys=accepted.map { it.source }.distinct()
+                    worker.execute { keys.forEach { store.file(it).delete() } }
+                    return
+                }
                 if(failures.isEmpty()) confirmImport(accepted)
                 else AlertDialog.Builder(this).setMessage(getString(R.string.work_failed,failures.size))
                     .setPositiveButton(R.string.cam_retry) { _,_->importFiles(failures,accepted) }
@@ -322,7 +334,7 @@ class WorkActivity : AppCompatActivity() {
         }
     }
 
-    private fun tile(p:Leaf,i:Int,height:Int,checked:Boolean):View {
+    private fun tile(p:Leaf,i:Int,height:Int,checked:Boolean,request:Boolean=true):View {
         val box=FrameLayout(this)
         val image=androidx.appcompat.widget.AppCompatImageView(this)
         box.addView(image,ui.dp(if(height==72) 62 else if(height==80) 110 else 260),ui.dp(height))
@@ -335,14 +347,14 @@ class WorkActivity : AppCompatActivity() {
             setPadding(8,3,8,3)
             setBackgroundColor(if(checked) 0xff0762bb.toInt() else 0xaa000000.toInt())
         },FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM or Gravity.START))
-        load(p,if(height>80) 800 else 192) { image.setImageBitmap(it) }
+        if(request) load(p,if(height>80) 800 else 192) { image.setImageBitmap(it) }
         return box
     }
 
     private fun arrange(items:List<Leaf>,importing:Boolean) {
         val order=items.toMutableList()
         val included=items.mapTo(mutableSetOf()) { it.id }
-        val list=ListView(this)
+        val list=ListView(this).apply { dividerHeight=ui.dp(4) }
         val panel=ui.column()
         val title=ui.label("",16,true)
         val adapter=object:BaseAdapter() {
@@ -415,7 +427,7 @@ class WorkActivity : AppCompatActivity() {
             if(included.isEmpty()) message(R.string.work_empty)
             else {
                 d.dismiss()
-                if(importing) insert(order.filter { it.id in included }) else change(doc.now.copy(pages=order))
+                if(importing) insert(order.filter { it.id in included }) else change(doc.now.copy(pages=order.toList()))
             }
         }
     }
@@ -428,7 +440,7 @@ class WorkActivity : AppCompatActivity() {
                 val b=doc.extract(doc.name+" ("+(at+1)+"–"+pages.size+")",pages.drop(at).map { it.id }.toSet())
                 AlertDialog.Builder(this).setMessage(a.name+"\n"+b.name)
                     .setNegativeButton(R.string.cam_keep,null).setPositiveButton(android.R.string.ok) { _,_ ->
-                        task({ store.save(a); store.save(b) }) { message(R.string.work_done) }
+                        task({ store.savePair(a,b) }) { message(R.string.work_done) }
                     }.show()
                 true
             }
@@ -474,7 +486,7 @@ class WorkActivity : AppCompatActivity() {
             val p=pages.getOrNull(i) ?: return
             doc=doc.copy(now=doc.now.copy(active=p.id))
             val snapshot=doc
-            worker.execute { runCatching { store.save(snapshot) } }
+            worker.execute { runCatching { store.save(snapshot) }.onFailure { runOnUiThread { if(!isDestroyed) message(R.string.work_error) } } }
             draw()
         }
         fun toggle(p:Leaf) {
@@ -522,12 +534,25 @@ class WorkActivity : AppCompatActivity() {
             val scroll=HorizontalScrollView(context)
             scroll.addView(bar)
             for((i,p) in pages.withIndex()) {
-                bar.put(tile(p,i,72,if(selected.isEmpty()) at==i else p.id in selected).apply {
+                bar.put(tile(p,i,72,if(selected.isEmpty()) at==i else p.id in selected,false).apply {
                     setOnClickListener { if(selected.isEmpty()) go(i) else toggle(p) }
                     setOnLongClickListener { toggle(p); true }
                 },gap=4)
             }
-            scroll.post { scroll.scrollTo(dp(66)*at-scroll.width/2+dp(33),0) }
+            val snapshot=pages
+            val epoch=generation
+            var visible=IntRange.EMPTY
+            fun updateThumbs() {
+                if(epoch!=generation || scroll.width==0) return
+                val range=maxOf(0,scroll.scrollX/dp(66)-1)..minOf(snapshot.lastIndex,(scroll.scrollX+scroll.width)/dp(66)+1)
+                val old=visible
+                visible=range
+                fun view(i:Int)=(bar.getChildAt(i) as FrameLayout).getChildAt(0) as ImageView
+                for(i in old) if(i !in range) view(i).setImageDrawable(null)
+                for(i in range) if(i !in old) load(snapshot[i],192) { if(i in visible) view(i).setImageBitmap(it) }
+            }
+            scroll.setOnScrollChangeListener { _,_,_,_,_-> updateThumbs() }
+            scroll.post { scroll.scrollTo(dp(66)*at-scroll.width/2+dp(33),0); updateThumbs() }
             root.put(scroll)
             val bottom=row()
             bottom.gravity=Gravity.CENTER
