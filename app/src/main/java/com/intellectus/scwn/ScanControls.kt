@@ -90,7 +90,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         audio.setOnClickListener { audible = !audible; setSound(audible); refreshSound() }
         root.put(row().apply {
             put(control(R.drawable.edit_close, R.string.close, host::closeSession))
-            resolution = caption(str(R.string.resolution_auto)).apply { textSize = 12f; minimumWidth = dp(48) }
+            resolution = caption(str(R.string.resolution_auto)).apply { isEnabled=false; textSize = 12f; minimumWidth = dp(48) }
             put(resolution)
             cameraGap()
             put(flashButton)

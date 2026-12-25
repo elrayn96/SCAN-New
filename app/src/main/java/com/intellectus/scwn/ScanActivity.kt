@@ -160,13 +160,13 @@ class ScanActivity : AppCompatActivity() {
             unavailable(error, R.string.cam_session_error)
             return
         }
-        if (!recoveryChecked && state.session.pages.isEmpty()) {
+        if (!recoveryChecked) {
             recoveryChecked = true
             val session = state.session
             worker.execute {
                 val candidate = session.recoverable() ?: return@execute
                 runOnUiThread {
-                    if (isDestroyed || isFinishing || state.busy || session.pages.isNotEmpty() || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return@runOnUiThread
+                    if (isDestroyed || isFinishing || exitDialog!=null || state.busy || session.pages.isNotEmpty() || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return@runOnUiThread
                     AlertDialog.Builder(this).setTitle(R.string.recover_scan)
                         .setNegativeButton(R.string.skip_recovery,null)
                         .setPositiveButton(R.string.recover_now) { _,_ ->
@@ -270,6 +270,7 @@ class ScanActivity : AppCompatActivity() {
                         }
                     }
                     val actual = shot.resolutionInfo?.resolution
+                    ui.resolution.isEnabled = actual!=null
                     if (actual!=null) {
                         configureSize(actual,sizes,request,token)
                     }

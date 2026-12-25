@@ -131,7 +131,11 @@ internal class CaptureSession(private val dir: File) {
     }
 
     fun recover(file: File, now: Long = System.currentTimeMillis()): Boolean {
-        if (pages.isNotEmpty() || recoverable(now)!=file || dir.exists()) return false
+        if (pages.isNotEmpty() || recoverable(now)!=file) return false
+        if (dir.exists()) {
+            val files = dir.listFiles() ?: return false
+            if (files.any { it != index } || (index.exists() && !index.delete()) || !dir.delete()) return false
+        }
         if (!file.renameTo(dir)) return false
         return try { restore(); pages.isNotEmpty() } catch (_: IOException) { false }
     }

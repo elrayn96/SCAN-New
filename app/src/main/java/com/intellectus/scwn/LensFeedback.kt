@@ -203,7 +203,11 @@ internal class LensFeedback(
             meter.animate().alpha(1f).setDuration(110).start()
             compensate(100)
         }
-        val result = camera.cameraControl.startFocusAndMetering(action)
+        val result = try { camera.cameraControl.startFocusAndMetering(action) } catch (_: IllegalArgumentException) {
+            ring.alpha=.45f
+            stage.postDelayed(hideControls,3000)
+            return
+        }
         result.addListener({
             if (token == generation && stage.isAttachedToWindow) {
                 val locked = runCatching { result.get().isFocusSuccessful }.getOrDefault(false)
