@@ -258,7 +258,7 @@ internal class CropEditor(
         })
         strip.addView(thumbs)
         session.pages.forEachIndexed { number, _ ->
-            val thumb = object : ImageView(host) {
+            val thumb = object : androidx.appcompat.widget.AppCompatImageView(host) {
                 private val numberText = (number+1).toString()
                 private val pen = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                     textSize = dp(11).toFloat()
