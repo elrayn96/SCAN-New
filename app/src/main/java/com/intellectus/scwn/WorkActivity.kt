@@ -122,7 +122,7 @@ class WorkActivity : AppCompatActivity() {
             if((merge || replace) && names.isEmpty()) { message(R.string.work_empty); return@task }
             choose(R.string.work_library,if(merge || replace) names else listOf(getString(R.string.work_new))+names) { i ->
                 if(!merge && !replace && i==0) {
-                    doc=WorkDocument(newName()); draw(); opened()
+                    doc=WorkDocument(newName()); selected.clear(); draw(); opened()
                 } else {
                     val id=rows[if(merge || replace) i else i-1].first
                     if(replace) confirm(R.string.work_overwrite) {
@@ -314,7 +314,7 @@ class WorkActivity : AppCompatActivity() {
         arrange(items,true)
     }
 
-    private fun load(p:Leaf,size:Int,done:(Bitmap)->Unit) {
+    private fun load(p:Leaf,size:Int,failed:()->Unit={},done:(Bitmap)->Unit) {
         store.cached(p,size)?.let { done(it); return }
         val ticket=generation
         if(worker.isShutdown) return
@@ -324,6 +324,7 @@ class WorkActivity : AppCompatActivity() {
             runOnUiThread {
                 if(ticket==generation && !isFinishing && !isDestroyed) {
                     result.onSuccess(done).onFailure {
+                        failed()
                         if(size>=1000 && p==current) {
                             if(it is SecurityException) unlock(p.source,{draw()},{})
                             else message(R.string.work_error)
@@ -523,10 +524,22 @@ class WorkActivity : AppCompatActivity() {
                 else -> {
                     lateinit var strip:ReviewStrip
                     strip=ReviewStrip(context,{ current?.let { p -> load(p,1800) { strip.bind(0,it) } } },{ go(at+it) })
-                    for(offset in listOf(0,-1,1,-2,2)) pages.getOrNull(at+offset)?.let { p ->
-                        load(p,if(offset==0) 1200 else 640) { strip.bind(offset,it) }
+                    val stage=FrameLayout(context)
+                    stage.addView(strip)
+                    val loading=LoadingPage(context)
+                    val active=pages[at]
+                    if(store.cached(active,1200)==null) {
+                        val small=store.cached(active,640) ?: store.cached(active,192)
+                        if(small!=null) strip.bind(0,small)
+                        else stage.addView(loading,FrameLayout.LayoutParams(dp(190),dp(255),Gravity.CENTER))
                     }
-                    strip
+                    for(offset in listOf(0,-1,1,-2,2)) pages.getOrNull(at+offset)?.let { p ->
+                        load(p,if(offset==0) 1200 else 640,{ if(offset==0) stage.removeView(loading) }) {
+                            if(offset==0) stage.removeView(loading)
+                            strip.bind(offset,it)
+                        }
+                    }
+                    stage
                 }
             }
             root.addView(main,LinearLayout.LayoutParams(-1,0,1f))

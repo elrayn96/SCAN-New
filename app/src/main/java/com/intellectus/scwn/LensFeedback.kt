@@ -190,9 +190,14 @@ internal class LensFeedback(
         ring.visibility = View.VISIBLE
         ring.alpha = 1f
         ring.animate().cancel()
-        ring.scaleX = 1.12f
-        ring.scaleY = 1.12f
-        ring.animate().scaleX(1f).scaleY(1f).setInterpolator(android.view.animation.PathInterpolator(.2f,0f,0f,1f)).setDuration(150).start()
+        ring.scaleX = 1f
+        ring.scaleY = 1f
+        if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            ring.animate().scaleX(1.13f).scaleY(1.13f).setDuration(62).withEndAction {
+                if(token==generation) ring.animate().scaleX(1f).scaleY(1f)
+                    .setInterpolator(android.view.animation.PathInterpolator(.2f,0f,0f,1f)).setDuration(135).start()
+            }.start()
+        }
         if (supported) {
             meter.progress = 100
             meter.x = (x-dp(40)).coerceIn(0f,(stage.width-dp(80)).coerceAtLeast(0).toFloat())

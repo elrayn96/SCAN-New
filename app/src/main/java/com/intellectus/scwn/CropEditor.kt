@@ -359,6 +359,7 @@ internal class CropEditor(
                     setTextColor(0xff87caff.toInt())
                     setPadding(dp(8),0,dp(8),0)
                     tap { decide(!session.batch) }
+                    scanPress()
                 })
                 if (!session.batch) put(button(R.drawable.edit_close,R.string.close) { decide(false) })
             }

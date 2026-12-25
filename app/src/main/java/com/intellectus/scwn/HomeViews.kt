@@ -73,6 +73,7 @@ internal open class HomeViews(val context: Context) {
         minimumWidth = dp(48)
         isFocusable = true
         foreground = context.getDrawable(R.drawable.touch_feedback)
+        if (this is ImageView) scanPress()
         setOnClickListener { action() }
     }
 

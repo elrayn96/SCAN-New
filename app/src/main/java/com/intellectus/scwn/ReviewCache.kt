@@ -19,13 +19,16 @@ internal class ReviewCache {
         if (known != null) return known.corners
         return PageImage.detect(source).also { proposals.put(page,Proposal(it)) }
     }
+    private fun hit(key:Key):Bitmap? = images.get(key)?.also {
+        if(ScanTime.enabled) android.util.Log.d("ScanTiming","cacheHit size=${key.size} edited=${key.edit!=null}")
+    }
     fun read(page: Shot, size: Int): Bitmap? {
         val key = Key(page,null,size)
-        return images.get(key) ?: PageImage.read(page,size)?.also { images.put(key,it) }
+        return hit(key) ?: PageImage.read(page,size)?.also { images.put(key,it) }
     }
     fun rendered(page: Shot, edit: PageEdit, size: Int, source: () -> Bitmap): Bitmap {
         val key = Key(page,edit,size)
-        return images.get(key) ?: ScanTime.measure(if (size<=180) "thumbnail" else "render") { PageImage.rectify(source(),edit) }.also { images.put(key,it) }
+        return hit(key) ?: ScanTime.measure(if (size<=180) "thumbnail" else "render") { PageImage.rectify(source(),edit) }.also { images.put(key,it) }
     }
     fun clear() = images.evictAll()
 }
