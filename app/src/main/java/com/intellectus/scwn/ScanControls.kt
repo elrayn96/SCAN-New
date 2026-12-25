@@ -31,6 +31,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
     private var updateThumb: ((List<Shot>) -> Unit)? = null
     fun updateCounter(pages: List<Shot>) { updateThumb?.invoke(pages) }
     private var editor: CropEditor? = null
+    fun rotationAngle() = editor?.rotationAngle()
     fun cancelRotation() = editor?.cancelRotation() == true
     private var flight: ImageView? = null
     private var destination: View? = null
@@ -45,11 +46,11 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         stopFlight()
         if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return
         val token = revision
-        val id = flightId
+        val launchId = flightId
         decoder.execute {
             val bitmap = runCatching { cache.read(page, 384) }.getOrNull() ?: return@execute
             root.post {
-                if (id != flightId || revision != token || !root.isShown || root.width == 0 || !host.hasWindowFocus()) return@post
+                if (launchId != flightId || revision != token || !root.isShown || root.width == 0 || !host.hasWindowFocus()) return@post
                 stopFlight()
                 val target = editor?.captureTarget(page) ?: destination ?: return@post
                 if (!target.isShown || target.width == 0) return@post

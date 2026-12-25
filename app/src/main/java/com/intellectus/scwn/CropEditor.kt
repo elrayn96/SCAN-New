@@ -24,6 +24,7 @@ internal class CropEditor(
     private val photo = CropSurface(host) { next -> history.apply(next); refresh() }
     private var original: Bitmap? = null
     private val detecting = ProgressBar(host).apply {
+        id = R.id.scan_detect_progress
         visibility = View.GONE
         contentDescription = str(R.string.redetect)
     }
@@ -68,6 +69,7 @@ internal class CropEditor(
     private val toolbar = row()
     private lateinit var wholeControl: View
     private var pending: PageEdit? = null
+    fun rotationAngle() = pending?.angle
 
     fun cancelRotation(apply: Boolean = false): Boolean {
         if (pending == null) return false
@@ -96,7 +98,7 @@ internal class CropEditor(
         if (reopen) rotate()
     }
 
-    private fun rotate() {
+    private fun rotate(restored: Int? = null) {
         detecting.visibility = View.GONE
         val source = original ?: return
         if (pending != null) return
@@ -110,7 +112,7 @@ internal class CropEditor(
         val token = revision
         var corrected: Bitmap? = null
         val geometry = history.edit.copy(angle=0,flip=false)
-        val initial = degrees(history.edit.angle)
+        val initial = degrees(restored ?: history.edit.angle)
         fun showAngle(angle: Int) {
             if (revision != token) return
             val edit = history.edit.copy(angle=angle)
@@ -220,8 +222,10 @@ internal class CropEditor(
     }
 
     private fun openTone(saved: IntArray?) {
-        detecting.visibility = View.GONE
-        revision++
+        if (detecting.visibility == View.VISIBLE) {
+            detecting.visibility = View.GONE
+            refresh()
+        }
         original?.let { input ->
             ToneDialog(host,session,index,input,executor) {
                 preview = true
@@ -272,7 +276,7 @@ internal class CropEditor(
         }
         controls.put(whole)
         wholeControl = whole
-        controls.put(button(R.drawable.edit_rotate,R.string.crop_rotate,::rotate))
+        controls.put(button(R.drawable.edit_rotate,R.string.crop_rotate) { rotate() })
         controls.put(button(R.drawable.edit_filters,R.string.tone_title) {
             openTone(null)
         })
@@ -470,6 +474,10 @@ internal class CropEditor(
                 }
                 action.isEnabled = true
                 refresh()
+                host.restoredAngle?.let {
+                    host.restoredAngle = null
+                    rotate(it)
+                }
                 host.restoredTone?.let {
                     host.restoredTone = null
                     openTone(it)

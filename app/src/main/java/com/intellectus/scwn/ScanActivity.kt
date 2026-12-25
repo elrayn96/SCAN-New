@@ -60,6 +60,7 @@ class ScanActivity : AppCompatActivity() {
     private var camera: Camera? = null
     private var capture: ImageCapture? = null
     internal var toneDialog: ToneDialog? = null
+    internal var restoredAngle: Int? = null
     internal var restoredTone: IntArray? = null
     internal var inReview = false
     internal fun selectedPage(number: Int) { reviewing = number }
@@ -88,6 +89,7 @@ class ScanActivity : AppCompatActivity() {
             v.setPadding(safe.left, safe.top, safe.right, safe.bottom)
             insets
         }
+        restoredAngle = savedInstanceState?.getInt("rotationPanel",-1)?.takeIf { it >= 0 }
         restoredTone = savedInstanceState?.getIntArray("tonePanel")
         inReview = savedInstanceState?.getBoolean("reviewMode") ?: false
         reviewing = savedInstanceState?.getInt("page", -1) ?: prefs.getInt("draftPage", -1)
@@ -107,6 +109,7 @@ class ScanActivity : AppCompatActivity() {
     private fun permitted() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("rotationPanel",ui.rotationAngle() ?: restoredAngle ?: -1)
         outState.putIntArray("tonePanel",toneDialog?.snapshot() ?: restoredTone)
         outState.putBoolean("reviewMode",inReview)
         outState.putInt("page", reviewing)
@@ -118,6 +121,7 @@ class ScanActivity : AppCompatActivity() {
         super.onResume()
         state.notifyResult = ::receive
         if (!asking && toneDialog?.snapshot()==null) {
+            ui.rotationAngle()?.let { restoredAngle = it }
             if (state.result != null) receive() else render()
         }
     }
@@ -228,9 +232,9 @@ class ScanActivity : AppCompatActivity() {
                     val selector = ResolutionSelector.Builder()
                         .setAllowedResolutionMode(ResolutionSelector.PREFER_HIGHER_RESOLUTION_OVER_CAPTURE_RATE)
                         .setResolutionFilter { available,_ ->
-                        sizes = available.toList()
-                        available.sortedBy { resolutionPriority(it.width,it.height,request) }
-                    }.build()
+                            sizes = available.toList()
+                            available.sortedBy { resolutionPriority(it.width,it.height,request) }
+                        }.build()
                     val shot = ImageCapture.Builder()
                         .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
                         .setJpegQuality(100)
@@ -355,7 +359,7 @@ class ScanActivity : AppCompatActivity() {
                 options.forEachIndexed { i,size ->
                     menu.add(0,i+1,i+1,description(size)).apply {
                         isCheckable=true
-                        isChecked=request.isNotEmpty() && size==actual
+                        isChecked=request==actual.toString() && size==actual
                     }
                 }
                 setOnMenuItemClickListener { item ->

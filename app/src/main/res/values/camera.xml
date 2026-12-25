@@ -50,4 +50,5 @@
     <string name="recover_scan">Recuperar sessão descartada?</string>
     <string name="recover_now">Recuperar</string>
     <string name="skip_recovery">Agora não</string>
+    <item type="id" name="scan_detect_progress"/>
 </resources>

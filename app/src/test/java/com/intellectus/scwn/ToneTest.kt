@@ -8,6 +8,26 @@ import org.junit.rules.TemporaryFolder
 class ToneTest {
     @get:Rule val tmp = TemporaryFolder()
 
+    @Test fun mixedOperationsBranchAndStayLocal() {
+        val a = EditHistory(tmp.newFile())
+        val b = EditHistory(tmp.newFile())
+        val crop = PageEdit().move(0,.1f,.1f)
+        val rotated = crop.copy(angle=120)
+        val filtered = rotated.copy(tone=Tone(1))
+        listOf(crop,rotated,filtered,filtered.copy(tone=Tone(1,12,10,5,20,60))).forEach(a::apply)
+        a.undo()
+        assertEquals(filtered,a.edit)
+        a.undo()
+        assertEquals(rotated,a.edit)
+        a.undo()
+        assertEquals(crop,a.edit)
+        a.redo()
+        a.apply(a.edit.copy(angle=30))
+        assertFalse(a.canRedo)
+        assertFalse(b.initialized)
+        assertTrue(a.save())
+    }
+
     @Test fun oldDraftAndHistory() {
         val file = tmp.newFile()
         file.writeText(wholePage.joinToString(",")+",270,false")
