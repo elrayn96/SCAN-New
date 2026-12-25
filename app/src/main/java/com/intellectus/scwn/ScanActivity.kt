@@ -352,7 +352,7 @@ class ScanActivity : AppCompatActivity() {
             .map { Size(it.first,it.second) }.filter { it.toString() !in rejectedSizes }
         if (ScanTime.enabled) android.util.Log.d("ScanTiming","requested=$request negotiated=$actual")
         val control = ui.resolution
-        control.text = getString(R.string.resolution_mp,megapixels(actual.width,actual.height))
+        control.text = if (request.isEmpty() || request!=actual.toString()) getString(R.string.resolution_auto) else description(actual)
         control.contentDescription = getString(R.string.resolution_label,description(actual))
         control.tooltipText = control.contentDescription
         if (request.isNotEmpty() && request!=actual.toString()) {
@@ -419,7 +419,8 @@ class ScanActivity : AppCompatActivity() {
                 ui.shutter.scanReveal()
                 ui.updateCounter(state.session.pages)
                 ui.captureFeedback(state.session.pages.last())
-                ui.shutter.isEnabled = true
+                ui.shutter.isEnabled = camera?.cameraInfo?.cameraState?.value?.type == CameraState.Type.OPEN
+                ui.shutter.alpha = 1f
                 return
             }
             reviewing = if (state.session.batch) -1 else state.session.pages.lastIndex
@@ -443,8 +444,11 @@ class ScanActivity : AppCompatActivity() {
         if (prefs.getBoolean("buzz", false)) ui.shutter.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
         model.busy = true
         ui.shutter.isEnabled = false
+        ui.shutter.alpha = .42f
         val started = ScanTime.start()
+        val delivered = java.util.concurrent.atomic.AtomicBoolean()
         fun complete(ok: Boolean) = main.execute {
+            if (!delivered.compareAndSet(false,true)) return@execute
             ScanTime.end("jpeg",started)
             if (!ok) { file.delete(); model.gate.retry() }
             model.busy = false
@@ -462,6 +466,7 @@ class ScanActivity : AppCompatActivity() {
                     }
                     override fun onImageSaved(output: ImageCapture.OutputFileResults) {
                         try {
+                            ScanTime.end("requestToJpeg",started)
                             val exif = ScanTime.measure("exif") { ExifInterface(file.absolutePath) }
                             val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds=true }
                             android.graphics.BitmapFactory.decodeFile(file.absolutePath,bounds)
@@ -471,7 +476,7 @@ class ScanActivity : AppCompatActivity() {
                             if (ScanTime.enabled) {
                                 android.util.Log.d("ScanTiming","jpeg=${w}x$h bytes=${file.length()}")
                             }
-                            model.session.commit(file, selected, exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, 1))
+                            ScanTime.measure("persist") { model.session.commit(file, selected, exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) }
                         } catch (error: Exception) {
                             diagnostic("Cannot commit capture", error)
                             complete(false)

@@ -333,7 +333,7 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         val info = camera.cameraInfo
         val control = camera.cameraControl
         info.cameraState.observe(host) { status ->
-            shutter.isEnabled = status.type == androidx.camera.core.CameraState.Type.OPEN
+            shutter.isEnabled = !host.capturing && status.type == androidx.camera.core.CameraState.Type.OPEN
         }
         if (info.hasFlashUnit()) {
             val names = resources.getStringArray(R.array.cam_flash)

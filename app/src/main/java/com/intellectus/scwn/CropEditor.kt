@@ -36,7 +36,8 @@ internal class CropEditor(
         detecting.visibility = View.VISIBLE
         executor.execute {
             val result = runCatching {
-                PageImage.detect(input,512) ?: PageImage.detect(input,288)
+                val uncropped = PageImage.read(selected,2048) ?: input
+                PageImage.detect(uncropped,512) ?: PageImage.detect(uncropped,288)
             }.getOrNull()
             host.runOnUiThread {
                 if (token != revision || page != selected || stage.parent !== ui.root || host.isDestroyed) return@runOnUiThread
