@@ -4,6 +4,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ScanMathTest {
+    @Test fun principalSizesRequireCameraAndStreamSupport() {
+        val standard = 4000 to 3000
+        val large = 8000 to 6000
+        val outputs = listOf(standard,standard,1920 to 1080,0 to 0)
+        val groups = listOf(outputs,listOf(large))
+        assertEquals(listOf(standard),principalSizes(emptyList(),emptyList(),standard))
+        assertEquals(listOf(standard),principalSizes(outputs,groups,standard))
+        assertEquals(listOf(large,standard),principalSizes(outputs+listOf(large),groups,standard))
+    }
     @Test fun jitterAndOneDropDoNotMoveTheOverlay() {
         val tracker = OutlineTracker()
         val q = floatArrayOf(.1f,.1f,.6f,.1f,.6f,.7f,.1f,.7f)

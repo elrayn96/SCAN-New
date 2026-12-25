@@ -64,6 +64,7 @@ class ScanActivity : AppCompatActivity() {
     internal var inReview = false
     internal fun selectedPage(number: Int) { reviewing = number }
     private var reviewing = -1
+    private val rejectedSizes = mutableSetOf<String>()
     private var generation = 0
     private var exitDialog: AlertDialog? = null
     private var ready = false
@@ -224,12 +225,15 @@ class ScanActivity : AppCompatActivity() {
                     val stream = Preview.Builder().build().also { it.setSurfaceProvider(preview.surfaceProvider) }
                     val request = prefs.getString("jpegSize","").orEmpty()
                     var sizes = emptyList<Size>()
-                    val selector = ResolutionSelector.Builder().setResolutionFilter { available,_ ->
+                    val selector = ResolutionSelector.Builder()
+                        .setAllowedResolutionMode(ResolutionSelector.PREFER_HIGHER_RESOLUTION_OVER_CAPTURE_RATE)
+                        .setResolutionFilter { available,_ ->
                         sizes = available.toList()
                         available.sortedBy { resolutionPriority(it.width,it.height,request) }
                     }.build()
                     val shot = ImageCapture.Builder()
                         .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+                        .setJpegQuality(100)
                         .setResolutionSelector(selector).build()
                     val analysis = ImageAnalysis.Builder()
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
@@ -252,6 +256,13 @@ class ScanActivity : AppCompatActivity() {
                     val bound = try {
                         owner.bindToLifecycle(this, rear, group)
                     } catch (error: IllegalArgumentException) {
+                        if (request.isNotEmpty()) {
+                            rejectedSizes.add(request)
+                            prefs.edit().remove("jpegSize").apply()
+                            Toast.makeText(this,R.string.resolution_retry,Toast.LENGTH_LONG).show()
+                            render()
+                            return@addListener
+                        }
                         diagnostic("Analysis binding failed", error)
                         owner.unbindAll()
                         Toast.makeText(this, R.string.no_edges, Toast.LENGTH_LONG).show()
@@ -274,7 +285,7 @@ class ScanActivity : AppCompatActivity() {
                     val actual = shot.resolutionInfo?.resolution
                     ui.resolution.isEnabled = actual!=null
                     if (actual!=null) {
-                        configureSize(actual,sizes,request,token)
+                        configureSize(actual,sizes,request,token,bound.cameraInfo)
                     }
                     camera = bound
                     capture = shot
@@ -315,11 +326,20 @@ class ScanActivity : AppCompatActivity() {
         }
     }
 
-    private fun configureSize(actual: Size, candidates: List<Size>, request: String, token: Int) {
-        fun description(size: Size) = getString(R.string.resolution_size,size.width,size.height,
-            megapixels(size.width,size.height))
-        val options = (candidates + actual).distinct().filter { it.width>0 && it.height>0 }
-            .sortedByDescending { it.width.toLong()*it.height }
+    @androidx.annotation.OptIn(markerClass = [androidx.camera.camera2.interop.ExperimentalCamera2Interop::class])
+    private fun configureSize(actual: Size, candidates: List<Size>, request: String, token: Int, info: CameraInfo) {
+        fun description(size: Size) = getString(R.string.resolution_mp,megapixels(size.width,size.height))
+        if (request.isNotEmpty() && request != actual.toString()) rejectedSizes.add(request)
+        val groups = runCatching {
+            val map = androidx.camera.camera2.interop.Camera2CameraInfo.from(info)
+                .getCameraCharacteristic(android.hardware.camera2.CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+            val jpeg = android.graphics.ImageFormat.JPEG
+            listOf(map?.getOutputSizes(jpeg),map?.getHighResolutionOutputSizes(jpeg))
+                .map { sizes -> sizes.orEmpty().map { it.width to it.height } }
+        }.getOrDefault(emptyList())
+        val options = principalSizes(candidates.map { it.width to it.height }, groups, actual.width to actual.height)
+            .map { Size(it.first,it.second) }.filter { it.toString() !in rejectedSizes }
+        if (ScanTime.enabled) android.util.Log.d("ScanTiming","requested=$request negotiated=$actual")
         val control = ui.resolution
         control.text = getString(R.string.resolution_mp,megapixels(actual.width,actual.height))
         control.contentDescription = getString(R.string.resolution_label,description(actual))
@@ -331,15 +351,12 @@ class ScanActivity : AppCompatActivity() {
         control.setOnClickListener {
             if (state.busy || token!=generation) return@setOnClickListener
             PopupMenu(this,control).apply {
-                menu.add(0,0,0,R.string.resolution_auto)
+                menu.add(0,0,0,R.string.resolution_auto).apply { isCheckable=true; isChecked=request.isEmpty() || request!=actual.toString() }
                 options.forEachIndexed { i,size ->
                     menu.add(0,i+1,i+1,description(size)).apply {
                         isCheckable=true
-                        isChecked=size==actual
+                        isChecked=request.isNotEmpty() && size==actual
                     }
-                }
-                prefs.getString("lastJpeg",null)?.let { last ->
-                    menu.add(getString(R.string.resolution_actual,last)).isEnabled=false
                 }
                 setOnMenuItemClickListener { item ->
                     if (!state.busy && token==generation) {
@@ -434,15 +451,14 @@ class ScanActivity : AppCompatActivity() {
                     }
                     override fun onImageSaved(output: ImageCapture.OutputFileResults) {
                         try {
-                            val exif = ExifInterface(file.absolutePath)
+                            val exif = ScanTime.measure("exif") { ExifInterface(file.absolutePath) }
                             val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds=true }
                             android.graphics.BitmapFactory.decodeFile(file.absolutePath,bounds)
                             val w=bounds.outWidth
                             val h=bounds.outHeight
-                            if (w>0 && h>0) {
-                                val actual=getString(R.string.resolution_size,w,h,megapixels(w,h))
-                                prefs.edit().putString("lastJpeg",actual).apply()
-                                if (ScanTime.enabled) android.util.Log.d("ScanTiming","jpeg=${w}x$h bytes=${file.length()}")
+                            check(w>0 && h>0 && bounds.outMimeType=="image/jpeg")
+                            if (ScanTime.enabled) {
+                                android.util.Log.d("ScanTiming","jpeg=${w}x$h bytes=${file.length()}")
                             }
                             model.session.commit(file, selected, exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, 1))
                         } catch (error: Exception) {

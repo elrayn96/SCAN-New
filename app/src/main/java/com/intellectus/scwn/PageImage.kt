@@ -13,6 +13,7 @@ internal object PageImage {
         while (max(opts.outWidth,opts.outHeight)/opts.inSampleSize > limit) opts.inSampleSize *= 2
         opts.inJustDecodeBounds = false
         val raw = ScanTime.measure("decode") { BitmapFactory.decodeFile(path, opts) } ?: return null
+        ScanTime.bitmap("decoded",raw)
         val angle = when (page.orientation) { 5, 6 -> 90f; 3 -> 180f; 7, 8 -> 270f; else -> 0f }
         if (page.orientation !in 2..8) return raw
         return Bitmap.createBitmap(raw,0,0,raw.width,raw.height,Matrix().apply {
@@ -29,7 +30,7 @@ internal object PageImage {
         val w = (bitmap.width * scale).toInt()
         val h = (bitmap.height * scale).toInt()
         if (min(w,h)<20) return null
-        val small = Bitmap.createScaledBitmap(bitmap,w,h,true)
+        val small = ScanTime.measure("downsample") { Bitmap.createScaledBitmap(bitmap,w,h,true) }
         val pixels = IntArray(w*h)
         small.getPixels(pixels,0,w,0,0,w,h)
         val plane = ByteArray(pixels.size) {
@@ -48,7 +49,11 @@ internal object PageImage {
 
     // Always use the upright original, never the output of a previous edit.
     fun renderFinal(page: Shot, edit: PageEdit): Bitmap =
-        rectify(requireNotNull(read(page,4096)),edit)
+        ScanTime.measure("final") {
+            val cap = if (Runtime.getRuntime().maxMemory() < 192L*1024*1024) 2560 else 4096
+            val source = read(page,cap) ?: read(page,cap/2)
+            rectify(requireNotNull(source),edit).also { ScanTime.bitmap("final",it) }
+        }
 
     fun rectify(source: Bitmap, edit: PageEdit): Bitmap {
         if (edit.tone == Tone() && edit.curve == 0) return geometry(source,edit)
@@ -56,7 +61,7 @@ internal object PageImage {
         val output = if (edit.curve == 0) flat else flatten(flat,edit.curve)
         if (edit.tone != Tone()) check(ScanTime.measure("filterJni") { NativeBridge.process(output,edit.tone.args()) })
         if (edit.angle == 0 && !edit.flip) return output
-        return geometry(output,PageEdit(angle=edit.angle,flip=edit.flip))
+        return ScanTime.measure("rotation") { geometry(output,PageEdit(angle=edit.angle,flip=edit.flip)) }
     }
 
     // Manual symmetric bow compensation. Keep all four borders fixed.
@@ -98,6 +103,7 @@ internal object PageImage {
             drawBitmap(source,transform,Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
         }
         ScanTime.end("perspective",started)
+        ScanTime.bitmap("geometry",result)
         return result
     }
 }

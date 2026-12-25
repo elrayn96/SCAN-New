@@ -54,3 +54,15 @@ internal fun megapixels(width: Int, height: Int): Double {
 
 internal fun resolutionPriority(width: Int, height: Int, request: String): Int =
     if ("${width}x${height}"==request) 0 else 1
+
+// One principal output per hardware stream class. Never synthesise sensor modes.
+internal fun principalSizes(available: List<Pair<Int,Int>>, groups: List<List<Pair<Int,Int>>>,
+                            current: Pair<Int,Int>): List<Pair<Int,Int>> {
+    val valid = available.filter { it.first > 0 && it.second > 0 }.toSet()
+    val peaks = groups.mapNotNull { group ->
+        group.filter { it in valid }.maxByOrNull { it.first.toLong()*it.second }
+    }
+    return (listOf(current)+peaks).filter { it.first>0 && it.second>0 }
+        .distinctBy { (megapixels(it.first,it.second)*10).roundToInt() }
+        .sortedByDescending { it.first.toLong()*it.second }
+}
