@@ -339,7 +339,16 @@ class ScanActivity : AppCompatActivity() {
 
     @androidx.annotation.OptIn(markerClass = [androidx.camera.camera2.interop.ExperimentalCamera2Interop::class])
     private fun configureSize(actual: Size, candidates: List<Size>, request: String, token: Int, info: CameraInfo) {
-        fun description(size: Size) = getString(R.string.resolution_mp,megapixels(size.width,size.height))
+        fun description(size: Size): String {
+            val mp = megapixels(size.width, size.height)
+            val nominal = when {
+                mp >= 11.5 && mp < 12.5 -> 12
+                mp >= 49.5 && mp < 50.5 -> 50
+                else -> null
+            }
+            return if (nominal == null) getString(R.string.resolution_mp, mp)
+            else getString(R.string.resolution_nominal_mp, nominal)
+        }
         if (request.isNotEmpty() && request != actual.toString()) rejectedSizes.add(request)
         val groups = runCatching {
             val map = androidx.camera.camera2.interop.Camera2CameraInfo.from(info)

@@ -1,7 +1,6 @@
 package com.intellectus.scwn
 
 import android.content.Context
-import android.widget.ProgressBar
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
 
@@ -84,13 +83,31 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
                 selector(R.string.scan_mode, R.array.capture_modes)
             }
             4 -> {
-                line(str(R.string.storage_location), str(R.string.storage_note), R.drawable.files_folder)
-                section(str(R.string.used_demo))
-                body.put(ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
-                    progress = 22
-                }, gap = 12)
-                note(R.string.space_mock)
-                line(str(R.string.storage_manage), symbol = R.drawable.panel_disk) { notice() }
+                section(str(R.string.storage_internal_actual))
+                val details = label(str(R.string.storage_calculating))
+                body.put(details, gap = 12)
+                val app = context.applicationContext
+                java.util.concurrent.ForkJoinPool.commonPool().execute {
+                    val summary = runCatching {
+                        val volume = android.os.StatFs(app.noBackupFilesDir.path)
+                        val total = volume.totalBytes
+                        val available = volume.availableBytes
+                        val occupied = total - volume.freeBytes
+                        fun format(bytes: Long) = android.text.format.Formatter.formatFileSize(app, bytes)
+                        val local = listOf("works5", "manual-camera").sumOf { directory ->
+                            java.io.File(app.noBackupFilesDir, directory).walkTopDown()
+                                .filter { it.isFile }.sumOf { it.length() }
+                        }
+                        listOf(
+                            str(R.string.storage_total_actual, format(total)),
+                            str(R.string.storage_used_actual, format(occupied)),
+                            str(R.string.storage_available_actual, format(available)),
+                            str(R.string.storage_local_actual, format(local))
+                        ).joinToString("\n")
+                    }.getOrElse { str(R.string.storage_unknown_actual) }
+                    details.post { if (details.isAttachedToWindow) details.text = summary }
+                }
+                note(R.string.storage_saf_unknown)
             }
             5 -> {
                 note(R.string.security_note)

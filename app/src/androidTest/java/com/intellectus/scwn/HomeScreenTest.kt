@@ -98,30 +98,8 @@ class HomeScreenTest {
             onView(allOf(withContentDescription(R.string.notifications),
                 isDescendantOfA(withId(R.id.home_scroll)))).perform(click())
             onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
-            onView(withText(R.string.toggle_alert)).perform(click())
-            val notification = onView(withText(R.string.sample_alert))
-            fun assertReadState(expected: Int) {
-                notification.check { view, _ ->
-                    val row = view.parent as android.view.View
-                    if (expected == R.string.alert_new) {
-                        val surface = row.background as android.graphics.drawable.GradientDrawable
-                        val fill = requireNotNull(surface.color).defaultColor
-                        val normal = view.context.getColor(R.color.create_glass)
-                        org.junit.Assert.assertTrue(android.graphics.Color.luminance(fill) <
-                            android.graphics.Color.luminance(normal))
-                        org.junit.Assert.assertTrue(row.isClickable)
-                    } else {
-                        org.junit.Assert.assertFalse(row.isClickable)
-                    }
-                    org.junit.Assert.assertEquals(view.context.getString(expected),
-                        androidx.core.view.ViewCompat.getStateDescription(row)?.toString())
-                }
-            }
-            assertReadState(R.string.alert_new)
-            notification.perform(click())
-            assertReadState(R.string.alert_read)
-            onView(withText(R.string.toggle_alert)).perform(click())
-            onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
+            onView(withText(R.string.toggle_alert)).check(androidx.test.espresso.assertion.ViewAssertions.doesNotExist())
+            onView(withText(R.string.sample_alert)).check(androidx.test.espresso.assertion.ViewAssertions.doesNotExist())
             pressBack()
             onView(withId(R.id.title_text)).check(matches(isDisplayed()))
         }

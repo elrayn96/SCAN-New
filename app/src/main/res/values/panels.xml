@@ -168,4 +168,12 @@
   <string name="space_mock">28,4 GB de 128 GB · 22%%</string>
   <string name="feed_percent">%d%%</string>
   <string name="draft_open">Ver rascunho</string>
+  <string name="storage_internal_actual">Armazenamento interno</string>
+  <string name="storage_calculating">A calcular armazenamento…</string>
+  <string name="storage_total_actual">Total · %1$s</string>
+  <string name="storage_used_actual">Ocupado · %1$s</string>
+  <string name="storage_available_actual">Disponível · %1$s</string>
+  <string name="storage_local_actual">Fontes e rascunhos internos do SCAN · %1$s</string>
+  <string name="storage_unknown_actual">Capacidade indisponível</string>
+  <string name="storage_saf_unknown">Capacidade da localização de exportação indisponível</string>
 </resources>

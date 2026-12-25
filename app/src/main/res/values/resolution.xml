@@ -1,5 +1,6 @@
 <resources>
     <string name="resolution_auto">Auto</string>
+    <string name="resolution_nominal_mp">%1$d MP</string>
     <string name="resolution_mp">%1$.1f MP</string>
     <string name="resolution_size">%1$d × %2$d · %3$.1f MP</string>
     <string name="resolution_label">Resolução de captura · %1$s</string>
