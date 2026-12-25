@@ -173,7 +173,11 @@ internal class CreateContent(
                     put(label(str(R.string.pdf_suffix)))
                     put(tool(R.drawable.ic_close, str(R.string.clear_home)) { field.text.clear() })
                 }, gap = 8)
-                host.window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE or android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                val flags = android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+                if (android.os.Build.VERSION.SDK_INT < 30) {
+                    @Suppress("DEPRECATION") // API 26–29 needs legacy IME resize.
+                    host.window.setSoftInputMode(flags or android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                } else host.window.setSoftInputMode(flags)
                 field.requestFocus()
                 field.keyboard(true)
                 if (flow.name == str(R.string.blank_default)) field.post { field.selectAll() }

@@ -90,8 +90,9 @@ internal class ToneDialog(
         host.toneDialog=this
         val root = column().apply {
             setBackgroundColor(Color.BLACK)
-            setOnApplyWindowInsetsListener { v,insets ->
-                v.setPadding(insets.systemWindowInsetLeft,insets.systemWindowInsetTop,insets.systemWindowInsetRight,insets.systemWindowInsetBottom)
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(this) { v,insets ->
+                val safe = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout())
+                v.setPadding(safe.left,safe.top,safe.right,safe.bottom)
                 insets
             }
         }

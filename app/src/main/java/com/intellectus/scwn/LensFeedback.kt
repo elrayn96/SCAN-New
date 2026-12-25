@@ -44,7 +44,7 @@ internal class LensFeedback(
         @Deprecated("Android drawable API")
         override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
     }
-    private val meter = SeekBar(host).apply {
+    private val meter: SeekBar = SeekBar(host).apply {
         visibility = View.GONE
         max = 200
         progress = 100
@@ -88,7 +88,7 @@ internal class LensFeedback(
             override fun onStopTrackingTouch(bar: SeekBar) { stage.postDelayed(hideControls,3000) }
         })
     }
-    private val hideControls = Runnable {
+    private val hideControls: Runnable = Runnable {
         val token = generation
         meter.animate().alpha(0f).setDuration(120).start()
         ring.animate().alpha(0f).setDuration(120).withEndAction {
