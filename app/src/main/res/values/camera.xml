@@ -8,8 +8,8 @@
     <string name="cam_session_error">Não foi possível iniciar ou recuperar a sessão. Verifica o espaço livre e tenta novamente.</string>
     <string name="cam_save_error">Não foi possível guardar a fotografia. Verifica o espaço livre e tenta novamente.</string>
     <string name="cam_review_error">Não foi possível mostrar esta fotografia.</string>
-    <string name="cam_close">Sair da digitalização?</string>
-    <string name="cam_discard">Descartar</string>
+    <string name="cam_close">Guardar antes de sair?</string>
+    <string name="cam_discard">Sair sem guardar</string>
     <string name="cam_keep">Cancelar</string>
     <string name="cam_capture">Fotografar</string>
     <string name="cam_add">Adicionar página</string>

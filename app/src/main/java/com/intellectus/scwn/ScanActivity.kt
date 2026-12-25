@@ -22,6 +22,7 @@ import androidx.camera.core.resolutionselector.ResolutionSelector
 import android.util.Size
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.core.graphics.ColorUtils
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.doOnPreDraw
@@ -464,33 +465,25 @@ class ScanActivity : AppCompatActivity() {
         if (state.busy || exitDialog != null || isFinishing) return
         if (!ready || state.session.pages.isEmpty()) { finish(); return }
         with(ui) {
-            val pages = state.session.pages
-            val count = resources.getQuantityString(R.plurals.session_pages,pages.size,pages.size)
+            val accentBase = ColorUtils.setAlphaComponent(scanAccent, 255)
+            val surface = ColorUtils.blendARGB(getColor(R.color.surface), accentBase, .065f)
+            val ink = getColor(R.color.ink)
+            var accent = accentBase
+            // Keep the configured hue where possible, including pale custom accents.
+            for (step in 1..10) {
+                if (ColorUtils.calculateContrast(accent, surface) >= 4.5) break
+                accent = ColorUtils.blendARGB(accentBase, ink, step / 10f)
+            }
             val panel = column().apply {
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    val tint = androidx.core.graphics.ColorUtils.blendARGB(getColor(R.color.surface),scanAccent,.055f)
-                    setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(tint,246))
-                    setStroke(dp(1),androidx.core.graphics.ColorUtils.setAlphaComponent(scanAccent,45))
-                    cornerRadius = dp(22).toFloat()
+                    setColor(surface)
+                    cornerRadius = dp(24).toFloat()
                 }
-                setPadding(dp(20), dp(20), dp(20), dp(12))
-                gravity = Gravity.CENTER_HORIZONTAL
-                val warning = ImageView(this@ScanActivity).apply {
-                    setImageResource(R.drawable.scan_warning)
-                    setPadding(dp(12),dp(12),dp(12),dp(12))
-                    if (androidx.core.graphics.ColorUtils.calculateLuminance(getColor(R.color.surface))>.5)
-                        setColorFilter(0xff925400.toInt())
-                    background = android.graphics.drawable.GradientDrawable().apply {
-                        shape = android.graphics.drawable.GradientDrawable.OVAL
-                        setColor(0x24ffb638)
-                    }
-                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                }
-                addView(warning,dp(50),dp(50))
-                put(label(str(R.string.cam_close),19,true).apply { gravity = Gravity.CENTER },gap=12)
-                put(label(str(R.string.draft_resume,count),14,false,R.color.muted).apply {
-                    gravity = Gravity.CENTER
-                },gap=6)
+                setPadding(dp(24), dp(16), dp(24), dp(6))
+                put(label(str(R.string.cam_close), 20).apply {
+                    gravity = Gravity.START
+                    setPadding(0, 0, 0, dp(6))
+                })
             }
             val dialog = AlertDialog.Builder(this@ScanActivity)
                 .setView(ScrollView(this@ScanActivity).apply { addView(panel) }).create()
@@ -498,33 +491,28 @@ class ScanActivity : AppCompatActivity() {
             dialog.setOnDismissListener { exitDialog = null }
             dialog.setCanceledOnTouchOutside(true)
             fun choice(title: Int, tint: Int, action: () -> Unit): TextView {
-                return label(str(title),16,true,tint).apply {
-                    gravity = Gravity.CENTER
-                    setPadding(dp(10),dp(9),dp(10),dp(9))
+                return label(str(title), 15, color = tint).apply {
+                    gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(6), 0, dp(6))
                     tap { if (dialog.isShowing && !isFinishing) action() }
                 }
             }
-            val save = choice(R.string.save_draft,R.color.surface) {
+            val save = choice(R.string.save_draft, R.color.ink) {
                 val page = if (reviewing >= 0) reviewing else state.session.pages.lastIndex
                 if (state.session.saveDraft() && prefs.edit().putInt("draftPage",page).putInt("draftMode",mode).commit()) {
                     dialog.dismiss()
                     finish()
                 } else Toast.makeText(this@ScanActivity, R.string.draft_error, Toast.LENGTH_LONG).show()
             }
-            save.setTextColor(if (androidx.core.graphics.ColorUtils.calculateContrast(android.graphics.Color.WHITE, scanAccent) >= 4.5) android.graphics.Color.WHITE else android.graphics.Color.BLACK)
-            save.background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(scanAccent)
-                cornerRadius = dp(15).toFloat()
-            }
-            fun decorate(view: TextView, icon: Int) {
+            fun decorate(view: TextView, icon: Int, tint: Int) {
                 val mark = getDrawable(icon)?.mutate() ?: return
-                mark.setTint(view.currentTextColor)
-                mark.setBounds(0,0,dp(20),dp(20))
-                view.compoundDrawablePadding = dp(6)
-                view.setCompoundDrawablesRelative(mark,null,null,null)
+                mark.setTint(tint)
+                mark.setBounds(0, 0, dp(24), dp(24))
+                view.compoundDrawablePadding = dp(16)
+                view.setCompoundDrawablesRelative(mark, null, null, null)
             }
-            decorate(save,R.drawable.edit_draft)
-            panel.put(save,gap=14)
+            decorate(save, R.drawable.scan_exit_draft, accent)
+            panel.put(save)
             val discard = choice(R.string.cam_discard,R.color.destructive_text) {
                 if (state.session.discard()) {
                     prefs.edit().remove("draftPage").remove("draftMode").apply()
@@ -532,22 +520,19 @@ class ScanActivity : AppCompatActivity() {
                     finish()
                 } else Toast.makeText(this@ScanActivity, R.string.discard_error, Toast.LENGTH_LONG).show()
             }
-            decorate(discard,R.drawable.edit_delete)
-            val cancel = choice(R.string.cam_keep,R.color.ink) { dialog.cancel() }
-            decorate(cancel,R.drawable.edit_close)
-            discard.background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(12).toFloat()
-                setStroke(dp(1),androidx.core.graphics.ColorUtils.setAlphaComponent(discard.currentTextColor,85))
+            decorate(discard, R.drawable.scan_exit_leave, discard.currentTextColor)
+            panel.put(discard)
+            panel.addView(View(this@ScanActivity).apply {
+                setBackgroundColor(ColorUtils.setAlphaComponent(ink, 40))
+            }, ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
+            val cancel = choice(R.string.cam_keep, R.color.ink) { dialog.cancel() }.apply {
+                gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                setTextColor(accent)
             }
-            cancel.background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(12).toFloat()
-                setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(cancel.currentTextColor,20))
-            }
-            panel.put(discard,gap=8)
-            panel.put(cancel,gap=8)
+            panel.put(cancel)
             dialog.show()
             panel.scanReveal()
-            dialog.window?.setLayout(minOf(dp(344),resources.displayMetrics.widthPixels-dp(40)),ViewGroup.LayoutParams.WRAP_CONTENT)
+            dialog.window?.setLayout(minOf(dp(344), (resources.displayMetrics.widthPixels * .835f).toInt()),ViewGroup.LayoutParams.WRAP_CONTENT)
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
             dialog.window?.setDimAmount(.52f)
         }
