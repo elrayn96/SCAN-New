@@ -49,7 +49,8 @@ inline bool process(uint8_t* data,int w,int h,int stride,const int* a) {
             float l=line[x], bg=level(x,y);
             float detail=l-.25f*((y?above[x]:line[x])+line[std::max(x-1,0)]+
                 line[std::min(x+1,w-1)]+light(pixel(x,std::min(h-1,y+1))));
-            float gain=std::min(1.8f,249.f/std::max(1.f,bg));
+            const float target=mode==6 ? 228.f : (mode==1 ? 247.f : 249.f);
+            float gain=std::min(1.8f,target/std::max(1.f,bg));
             // Retain narrow strokes only when both banks are brighter and
             // the stroke continues in the perpendicular direction.
             bool stroke=false;
@@ -65,7 +66,7 @@ inline bool process(uint8_t* data,int w,int h,int stride,const int* a) {
             for(int k=0;k<3;k++){
                 float c=p[k], f=c;
                 switch(mode){
-                    case 1: f=c*(.5f+.5f*gain)+.08f*(l-128); break;
+                    case 1: f=c*(.30f+.70f*gain)+.06f*(l-bg); break;
                     case 2: f=l; break;
                     case 3: f=stroke || l<std::max(48.f,bg-std::max(10.f,.085f*bg))?0:255; break;
                     case 4: f=c+.28f*(c-l)+.09f*(l-128); break;
