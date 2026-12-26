@@ -44,124 +44,21 @@ class WorkActivity : AppCompatActivity() {
     @Volatile private var generation=0
     @Volatile private var cancelled=false
     private val pdfPreferences by lazy { getSharedPreferences("pdf-destination", MODE_PRIVATE) }
-    private val destinationPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
-        if (tree != null) {
-            runCatching {
-                contentResolver.takePersistableUriPermission(
-                    tree, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                )
-                pdfPreferences.edit().putString("tree", tree.toString()).apply()
-                chooseDestination(tree)
-            }.onFailure { message(R.string.work_error) }
+    private val destinationPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val data = result.data
+        val parent = data?.data
+        if (result.resultCode == RESULT_OK && parent != null && data != null) {
+            writePdf(parent,requireNotNull(data.getStringExtra("name"))+".pdf",
+                ScanPaper.entries[pdfPreferences.getInt("paper",0)],
+                pdfPreferences.getInt("orientation",0),pdfPreferences.getInt("size",2))
         }
     }
-
-    private fun chooseDestination(tree: Uri, path: List<Pair<String, String>> = emptyList()) {
-        val id = path.lastOrNull()?.first ?: DocumentsContract.getTreeDocumentId(tree)
-        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, id)
-        val contents = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id)
-        task({
-            val columns = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE)
-            requireNotNull(contentResolver.query(contents, columns, null, null, null)).use { rows ->
-                buildList {
-                    while (rows.moveToNext()) add(Triple(rows.getString(0), rows.getString(1), rows.getString(2)))
-                }
-            }
-        }) { entries ->
-            val folders = entries.filter { it.third == Document.MIME_TYPE_DIR }.sortedBy { it.second.lowercase() }
-            val actions = listOf(
-                getString(R.string.pdf_use_folder), getString(R.string.pdf_new_folder),
-                getString(R.string.pdf_other_folder)
-            )
-            val title = path.joinToString(" / ") { it.second }.ifEmpty { getString(R.string.pdf_destination) }
-            val dialog = AlertDialog.Builder(this).setTitle(title)
-                .setItems((actions + folders.map { it.second }).toTypedArray()) { _, choice ->
-                    when (choice) {
-                        0 -> pdfOptions(parent, entries.map { it.second })
-                        1 -> input(R.string.pdf_new_folder, "") { name ->
-                            if (!validPdfName(name)) false
-                            else {
-                                task({
-                                    requireNotNull(DocumentsContract.createDocument(
-                                        contentResolver, parent, Document.MIME_TYPE_DIR, name
-                                    ))
-                                }) { uri ->
-                                    chooseDestination(tree, path + (DocumentsContract.getDocumentId(uri) to name))
-                                }
-                                true
-                            }
-                        }
-                        2 -> destinationPicker.launch(tree)
-                        else -> {
-                            val folder = folders[choice - actions.size]
-                            chooseDestination(tree, path + (folder.first to folder.second))
-                        }
-                    }
-                }
-            if (path.isNotEmpty()) dialog.setNeutralButton(R.string.pdf_parent) { _, _ ->
-                chooseDestination(tree, path.dropLast(1))
-            }
-            dialog.setNegativeButton(R.string.cam_keep, null).show()
-        }
-    }
-
-    private fun validPdfName(name: String): Boolean =
-        name.isNotBlank() && name != "." && name != ".." &&
-            name.none { it in "/\\:*?\"<>|" || it.isISOControl() }
 
     private fun finalizePdf() {
-        if (busy || pages.isEmpty()) return
-        if (doc.id in exporting) { message(R.string.pdf_saving); return }
-        if (pages.any { it.kind == Origin.PDF }) {
-            AlertDialog.Builder(this).setMessage(R.string.pdf_native_required)
-                .setPositiveButton(android.R.string.ok, null).show()
-            return
-        }
-        val tree = pdfPreferences.getString("tree", null)?.let(Uri::parse)
-        if (tree != null && contentResolver.persistedUriPermissions.any { it.uri == tree && it.isWritePermission }) {
-            chooseDestination(tree)
-        } else destinationPicker.launch(null)
-    }
-
-    private fun pdfOptions(parent: Uri, existing: List<String>) {
-        val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), 0, ui.dp(20), 0) }
-        val filename = EditText(this).apply {
-            setSingleLine()
-            hint = getString(R.string.pdf_name)
-            setText(doc.name)
-            selectAll()
-        }
-        panel.addView(filename)
-        fun select(label: Int, options: List<String>, initial: Int): Spinner {
-            panel.addView(TextView(this).apply { setText(label) })
-            return Spinner(this).apply {
-                adapter = ArrayAdapter(this@WorkActivity, android.R.layout.simple_spinner_dropdown_item, options)
-                setSelection(initial)
-                contentDescription = getString(label)
-                panel.addView(this)
-            }
-        }
-        val paper = select(R.string.pdf_paper, resources.getStringArray(R.array.pdf_papers).toList(), 1)
-        val direction = select(R.string.pdf_orientation, resources.getStringArray(R.array.pdf_directions).toList(), 0)
-        val size = select(R.string.pdf_size, resources.getStringArray(R.array.pdf_sizes).toList(), 2)
-        val dialog = AlertDialog.Builder(this).setTitle(R.string.pdf_finalize).setView(panel)
-            .setNegativeButton(R.string.cam_keep, null).setPositiveButton(R.string.pdf_save, null).show()
-        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-            val name = fixedName(filename.text.toString(), ".pdf")
-            if (!validPdfName(name) || name.length > 120) {
-                filename.error = getString(R.string.work_invalid)
-            } else if (existing.any { it.equals(name, true) }) {
-                val base = name.dropLast(4)
-                val available = generateSequence(2) { it + 1 }.map { "$base ($it).pdf" }
-                    .first { candidate -> existing.none { it.equals(candidate, true) } }
-                filename.setText(available)
-                filename.error = getString(R.string.work_conflict)
-            } else {
-                dialog.dismiss()
-                writePdf(parent, name, ScanPaper.entries[paper.selectedItemPosition],
-                    direction.selectedItemPosition, size.selectedItemPosition)
-            }
-        }
+        if (busy || doc.now.pages.isEmpty()) return
+        if (doc.now.pages.any { it.kind == Origin.PDF }) { message(R.string.pdf_native_required); return }
+        destinationPicker.launch(Intent(this,ScanFolder::class.java).putExtra("destination",true)
+            .putExtra("name",doc.name.removeSuffix(".pdf")))
     }
 
     private fun writePdf(parent: Uri, name: String, paper: ScanPaper, direction: Int, size: Int) {

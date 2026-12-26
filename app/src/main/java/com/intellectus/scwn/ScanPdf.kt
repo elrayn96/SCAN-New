@@ -31,31 +31,17 @@ internal enum class ScanPaper(val width: Int, val height: Int) {
 internal class ScanPdf(private val store: WorkStore, private val resolver: ContentResolver) {
     fun save(
         pages: List<Leaf>, staging: File, parent: Uri, name: String, paper: ScanPaper,
-        orientation: Int, size: Int, progress: (Int) -> Unit
-    ) {
-        require(pages.isNotEmpty() && pages.none { it.kind == Origin.PDF })
-        val limit = listOf(1200, 1600, 2200, 3000, 4096)[size]
-        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
-        val pdf = PdfDocument()
-        try {
-            pages.forEachIndexed { index, leaf ->
-                val source = store.raw(leaf, limit)
-                val image = leaf.edit?.let { PageImage.rectify(source, it) } ?: source
-                val (width, height) = paper.dimensions(image.width, image.height, orientation)
-                val margin = 12f
-                val scale = min((width - 2 * margin) / image.width, (height - 2 * margin) / image.height)
-                val left = (width - image.width * scale) / 2
-                val top = (height - image.height * scale) / 2
-                val page = pdf.startPage(PdfDocument.PageInfo.Builder(width, height, index + 1).create())
-                page.canvas.drawColor(Color.WHITE)
-                page.canvas.drawBitmap(image, null, RectF(left, top, width - left, height - top), paint)
-                pdf.finishPage(page)
-                progress(index + 1)
-            }
-            staging.outputStream().use { out -> pdf.writeTo(out); out.fd.sync() }
-        } finally {
-            pdf.close()
-        }
+        orientation: Int, size: Int, beforePublish: () -> Unit = {}, progress: (Int) -> Unit
+    ): Uri {
+        require(pages.isNotEmpty())
+        if (pages.any { it.kind == Origin.PDF }) {
+            require(paper == ScanPaper.AUTO && orientation == 0)
+            val source = store.file(pages.first().source)
+            require(pages.withIndex().all { (i,p) -> p.kind == Origin.PDF && p.ordinal == i &&
+                p.edit == PageEdit() && java.nio.file.Files.isSameFile(source.toPath(),store.file(p.source).toPath()) })
+            source.copyTo(staging, overwrite=true)
+            progress(pages.size)
+        } else render(pages, staging, paper, orientation, size, progress)
         check(staging.length() > 0)
         val fd = ParcelFileDescriptor.open(staging, ParcelFileDescriptor.MODE_READ_ONLY)
         try {
@@ -63,6 +49,7 @@ internal class ScanPdf(private val store: WorkStore, private val resolver: Conte
         } finally {
             runCatching { fd.close() }
         }
+        beforePublish()
         val destination = DocumentsContract.createDocument(resolver, parent, "application/pdf", name)
             ?: throw IOException("Cannot create PDF")
         try {
@@ -90,6 +77,41 @@ internal class ScanPdf(private val store: WorkStore, private val resolver: Conte
         } catch (failure: Exception) {
             runCatching { DocumentsContract.deleteDocument(resolver, destination) }
             throw failure
+        }
+        return destination
+    }
+
+    private fun render(pages: List<Leaf>, staging: File, paper: ScanPaper, orientation: Int,
+                       size: Int, progress: (Int) -> Unit) {
+        val limit = listOf(1200, 1600, 2200, 3000, 4096)[size]
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        val pdf = PdfDocument()
+        try {
+            pages.forEachIndexed { index, leaf ->
+                val source = store.raw(leaf, limit)
+                val image = leaf.edit?.let { PageImage.rectify(source, it) } ?: source
+                val (width, height) = when {
+                    paper != ScanPaper.AUTO -> paper.dimensions(image.width,image.height,orientation)
+                    leaf.kind == Origin.PHOTO && leaf.ordinal == 7 -> paper.dimensions(image.width,image.height,orientation)
+                    leaf.kind == Origin.PHOTO && leaf.ordinal == 5 -> {
+                        val h = maxOf(595, (396.0 * image.height / image.width).roundToInt() + 24)
+                        if (orientation == 2) h to 420 else 420 to h
+                    }
+                    else -> ScanPaper.A4.dimensions(image.width,image.height,orientation)
+                }
+                val margin = 12f
+                val scale = min((width - 2 * margin) / image.width, (height - 2 * margin) / image.height)
+                val left = (width - image.width * scale) / 2
+                val top = (height - image.height * scale) / 2
+                val page = pdf.startPage(PdfDocument.PageInfo.Builder(width, height, index + 1).create())
+                page.canvas.drawColor(Color.WHITE)
+                page.canvas.drawBitmap(image, null, RectF(left, top, width - left, height - top), paint)
+                pdf.finishPage(page)
+                progress(index + 1)
+            }
+            staging.outputStream().use { out -> pdf.writeTo(out); out.fd.sync() }
+        } finally {
+            pdf.close()
         }
     }
 }

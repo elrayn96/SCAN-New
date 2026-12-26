@@ -67,9 +67,9 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
                 }
             }
             2 -> {
-                selector(R.string.default_format, R.array.create_formats)
-                if ((state.choices[str(R.string.default_format)] ?: 0) == 0)
-                    selector(R.string.scan_size, R.array.create_sizes, 2)
+                selector(R.string.pdf_paper, R.array.pdf_papers, 0, "paper")
+                selector(R.string.pdf_orientation, R.array.pdf_directions, 0, "orientation")
+                selector(R.string.pdf_size, R.array.pdf_sizes, 2, "size")
                 toggle(str(R.string.ocr_demo))
                 note(R.string.ocr_note)
             }
@@ -182,18 +182,19 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
         body.put(control.card().apply { elevation = 0f }, gap = 8)
     }
 
-    private fun selector(title: Int, options: Int, initial: Int = 0) {
+    private fun selector(title: Int, options: Int, initial: Int = 0, preference: String? = null) {
+        val pdf = context.getSharedPreferences("pdf-destination", Context.MODE_PRIVATE)
         val key = str(title)
         val names = items(options)
-        var choice = state.choices[key] ?: initial
+        var choice = if (preference == null) state.choices[key] ?: initial else pdf.getInt(preference,initial)
         line(key, names[choice]) {
-            choice = state.choices[key] ?: initial
+            choice = if (preference == null) state.choices[key] ?: initial else pdf.getInt(preference,initial)
             AlertDialog.Builder(context).setTitle(title)
                 .setSingleChoiceItems(names, choice) { _, i -> choice = i }
                 .setNegativeButton(R.string.files_cancel, null)
                 .setPositiveButton(R.string.confirm_demo) { _, _ ->
                     val offset = page.scrollY
-                    state.choices[key] = choice
+                    if (preference == null) state.choices[key] = choice else pdf.edit().putInt(preference, choice).apply()
                     render()
                     page.post { page.scrollTo(0, offset) }
                 }.show()
