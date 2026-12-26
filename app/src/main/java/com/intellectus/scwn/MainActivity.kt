@@ -20,6 +20,10 @@ private enum class Tab(val viewId: Int, val label: Int, val icon: Int) {
 }
 
 class MainActivity : AppCompatActivity() {
+    internal companion object {
+        var filesFactory:()->DemoFiles = { DemoFiles(false) }
+        var panelsFactory:()->InterfaceState = { InterfaceState(false) }
+    }
     private lateinit var creation: CreateSheet
     private lateinit var homeScreen: HomeScreen
     private lateinit var filesModel: DemoFiles
@@ -61,7 +65,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, backToHome)
         pager = findViewById(R.id.page)
         @Suppress("DEPRECATION")
-        filesModel = savedInstanceState?.getSerializable("files") as? DemoFiles ?: DemoFiles(false)
+        filesModel = savedInstanceState?.getSerializable("files") as? DemoFiles ?: filesFactory()
         explorer = FilesScreen(this, filesModel) { selecting ->
             findViewById<View>(R.id.files_actions).isVisible = selecting
             if (current == Tab.FILES || selecting) {
@@ -76,7 +80,7 @@ class MainActivity : AppCompatActivity() {
         if (filesModel.selected.isNotEmpty()) findViewById<View>(R.id.dock_holder).isVisible = false
         pager.addView(explorer.page)
         @Suppress("DEPRECATION")
-        panels = savedInstanceState?.getSerializable("panels") as? InterfaceState ?: InterfaceState(false)
+        panels = savedInstanceState?.getSerializable("panels") as? InterfaceState ?: panelsFactory()
         feed = ActivityPanel(this, panels)
         settingsPanel = SettingsPanel(this, panels)
         feed.render()

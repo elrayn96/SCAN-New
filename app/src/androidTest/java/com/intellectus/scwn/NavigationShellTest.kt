@@ -83,7 +83,7 @@ class NavigationShellTest {
         }
         val body = when (selected) {
             R.id.tab_home -> R.string.documents_demo
-            R.id.tab_activity -> R.string.feed_deferred
+            R.id.tab_activity -> R.string.activity_label
             else -> R.string.temporary
         }
         onView(allOf(withText(body), isDisplayed())).check(matches(isDisplayed()))

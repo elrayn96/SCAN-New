@@ -26,6 +26,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class HomeScreenTest {
+    @get:org.junit.Rule val fixture:org.junit.rules.TestRule = ExampleFixture()
     private fun launchHome() = ActivityScenario.launch(MainActivity::class.java)
         .moveToState(Lifecycle.State.RESUMED)
 

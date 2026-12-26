@@ -15,6 +15,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class RefinementTest {
+    @get:org.junit.Rule val fixture:org.junit.rules.TestRule = ExampleFixture()
     private fun files(text: String) =
         onView(allOf(isDescendantOfA(withId(R.id.files_page)), withText(text)))
 
@@ -34,16 +35,17 @@ class RefinementTest {
         }
     }
 
-    @Test fun typeIndicatorAndStorageExamplesSurviveRecreation() {
+    @Test fun typeIndicatorAndRealStorageSurviveRecreation() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             onView(withId(R.id.tab_files)).perform(click())
             files("Imagem").perform(click()).check(matches(isSelected()))
             files("Fotografia.jpg").check(matches(isDisplayed()))
             files("Todos").perform(click())
-            onView(withText(R.string.storage_simulate)).perform(scrollTo(), click())
+            onView(withText(R.string.storage_simulate)).check(doesNotExist())
             scenario.recreate()
-            onView(withText(R.string.storage_warning)).perform(scrollTo()).check(matches(isDisplayed()))
-            onView(withText(R.string.storage_restore)).perform(scrollTo(), click())
+            files(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+                .targetContext.getString(R.string.scan_real_storage)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText(R.string.storage_restore)).check(doesNotExist())
             onView(withText(R.string.storage_warning)).check(doesNotExist())
         }
     }

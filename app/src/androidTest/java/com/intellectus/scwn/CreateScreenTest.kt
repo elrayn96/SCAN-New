@@ -38,6 +38,21 @@ class CreateScreenTest {
             val context = ApplicationProvider.getApplicationContext<android.content.Context>()
             val prefs = context.getSharedPreferences("camera", android.content.Context.MODE_PRIVATE)
             val asked = prefs.getBoolean("asked", false)
+            val instrumentation=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+            val picker=object:android.app.Instrumentation.ActivityMonitor() {
+                var seen=false
+                override fun onStartActivity(intent:android.content.Intent):android.app.Instrumentation.ActivityResult? {
+                    if(intent.action?.contains("PICK_IMAGES")==true || intent.action==android.content.Intent.ACTION_OPEN_DOCUMENT ||
+                        intent.action?.contains("PICK_VISUAL_MEDIA")==true) {
+                        org.junit.Assert.assertTrue(intent.getBooleanExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE,false) ||
+                            intent.action!=android.content.Intent.ACTION_OPEN_DOCUMENT)
+                        seen=true
+                        return android.app.Instrumentation.ActivityResult(android.app.Activity.RESULT_CANCELED,null)
+                    }
+                    return null
+                }
+            }
+            instrumentation.addMonitor(picker)
             // Exercise the denial screen without opening a system permission prompt.
             prefs.edit().putBoolean("asked", true).apply()
             try {
@@ -57,6 +72,13 @@ class CreateScreenTest {
                         android.content.pm.PackageManager.PERMISSION_GRANTED) {
                         onView(withText(R.string.cam_permission)).check(matches(isDisplayed()))
                     }
+                } else if (kind==Creation.PDF) {
+                    onView(withText(R.string.scan_other)).check(matches(isDisplayed()))
+                } else if (kind==Creation.IMAGES) {
+                    instrumentation.waitForIdleSync()
+                    org.junit.Assert.assertTrue(picker.seen)
+                    onView(withId(R.id.tab_files)).check(matches(isSelected()))
+                    continue
                 } else onView(withId(R.id.creation_heading)).check(matches(withText(kind.title)))
                 if (kind == Creation.BLANK) androidx.test.espresso.Espresso.closeSoftKeyboard()
                 pressBack()
@@ -68,6 +90,7 @@ class CreateScreenTest {
                 onView(withId(R.id.tab_files)).check(matches(isSelected()))
             }
             } finally {
+                instrumentation.removeMonitor(picker)
                 prefs.edit().putBoolean("asked", asked).apply()
             }
         }
