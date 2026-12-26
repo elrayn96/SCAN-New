@@ -1,5 +1,9 @@
 # SCAN - New — Development Roadmap
 
+## 26 de Dezembro de 2026 · candidato correctivo
+
+Fases 05 e 06 abertas. Correcção parcial, sujeita aos critérios de aceitação e à decisão sobre composição PDF. [Matriz](docs/testing/CORRECCAO.md) · [Guia](docs/testing/VALIDAR-SCAN.md)
+
 ## 1. Objectivo
 
 O presente documento estabelece o plano geral de desenvolvimento da SCAN - New, identificando as fases do projecto, os respectivos objectivos, as principais actividades, as dependências e os critérios de conclusão.

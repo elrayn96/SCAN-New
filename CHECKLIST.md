@@ -1,5 +1,9 @@
 # SCAN - New — Development Checklist
 
+## 26 de Dezembro de 2026 · candidato correctivo
+
+- [ ] Bloqueadores N12, G02/G04/G06 e PDF misto. T01–T36 pendentes. [Matriz](docs/testing/CORRECCAO.md) · [Guia](docs/testing/VALIDAR-SCAN.md)
+
 ## Fase 05 em ensaio · 25 de Dezembro de 2026
 
 - [ ] F09 e F10 com implementação parcial. Testes Android e validação física pendentes. Não encerrar 04 ou 05. [Matriz e roteiro](docs/testing/PHASE-05.md).

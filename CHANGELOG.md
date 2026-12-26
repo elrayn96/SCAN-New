@@ -1,5 +1,9 @@
 # SCAN - New — Changelog
 
+## 26 de Dezembro de 2026 · candidato correctivo
+
+Importação directa na sessão de recorte, grelha, gestor SAF, job de PDF, índice e controlos de ensaio. Sem build Android. [Matriz](docs/testing/CORRECCAO.md) · [Guia](docs/testing/VALIDAR-SCAN.md)
+
 ## Fase 05 em ensaio · 25 de Dezembro de 2026
 
 Adicionados documentos locais, importação, partilha e operações de páginas. Ajustados detector, filtros, câmara, diálogo de pasta e revisão. Sem APK validado. [Matriz e roteiro](docs/testing/PHASE-05.md).
