@@ -26,7 +26,7 @@ class PdfJob : JobService() {
             if(ticket(c).exists() && c.getSystemService(JobScheduler::class.java)?.getPendingJob(ID)==null)
                 runCatching { schedule(c) }
         }
-        @Synchronized fun submit(c:Context,session:CaptureSession,parent:Uri,name:String):Int {
+        @Synchronized internal fun submit(c:Context,session:CaptureSession,parent:Uri,name:String):Int {
             if(ticket(c).exists()) { recover(c); return R.string.pdf_saving }
             val prefs=options(c)
             val paper=prefs.getInt("paper",0)

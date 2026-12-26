@@ -146,6 +146,7 @@ internal class CaptureSession(private val dir: File) {
     // One link per PDF page shares the original bytes. Deleting a page only unlinks that entry.
     fun appendSource(source:File, orientation:Int, pdfCount:Int) {
         require(pdfCount>=0 && source.length()>0)
+        if (!dir.isDirectory && !dir.mkdirs()) throw IOException("mkdir")
         val added=mutableListOf<Shot>()
         try {
             val start=nextOrder()

@@ -10,7 +10,7 @@ class SessionTest {
     @Test fun importedOrderAndPageHistorySurviveReopening() {
         val root=java.nio.file.Files.createTempDirectory("import").toFile()
         try {
-            val session=CaptureSession(root)
+            val session=CaptureSession(root.resolve("new"))
             val source=root.resolve("source").apply { writeText("fixture") }
             session.appendSource(source,1,3)
             val chosen=session.pages[1]
@@ -20,7 +20,7 @@ class SessionTest {
             assertTrue(session.reorder(session.pages.reversed()))
             assertTrue(session.saveDraft())
             source.delete()
-            val restored=CaptureSession(root).apply { restore() }
+            val restored=CaptureSession(root.resolve("new")).apply { restore() }
             assertEquals(listOf(2,1,0),restored.pages.map { it.pdfPage })
             assertEquals("fixture",restored.pages.first().file.readText())
             assertFalse(restored.reorder(listOf(chosen,chosen,chosen)))

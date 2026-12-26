@@ -112,11 +112,13 @@ internal class ScanControls(private val host: ScanActivity) : HomeViews(host) {
         val token = revision
         decoder.execute {
             if (token != revision) return@execute
-            val result = cache.read(page, if (small) 96 else 144)?.let { image ->
+            val size=if (small) 96 else 144
+            val result = runCatching {
+                val image=requireNotNull(cache.read(page,size))
                 val saved = EditHistory(java.io.File(page.file.path + ".edit"))
-                if (saved.initialized) runCatching { PageImage.rectify(image,saved.edit) }.getOrDefault(image)
+                if (saved.initialized) cache.rendered(page,saved.edit,size) { image }
                 else image
-            }
+            }.getOrNull()
             root.post {
                 if (token == revision && target.tag === request) {
                     if (result != null) target.setImageBitmap(result)
