@@ -33,8 +33,8 @@ internal class SampleTask(val sample: Int, initial: Stage, percent: Int) : Seria
     }
 }
 
-internal class InterfaceState : Serializable {
-    val tasks = listOf(
+internal class InterfaceState(withExamples:Boolean=true) : Serializable {
+    val tasks = if(!withExamples) emptyList<SampleTask>() else listOf(
         SampleTask(0, Stage.RUNNING, 60), SampleTask(1, Stage.RUNNING, 72),
         SampleTask(2, Stage.WAITING, 0), SampleTask(3, Stage.FAILED, 35),
         SampleTask(4, Stage.DRAFT, 0), SampleTask(5, Stage.DRAFT, 0),

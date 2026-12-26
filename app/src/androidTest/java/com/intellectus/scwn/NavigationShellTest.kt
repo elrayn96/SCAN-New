@@ -73,10 +73,17 @@ class NavigationShellTest {
                 onView(withId(id)).check(matches(not(isSelected())))
             }
         }
+        if (selected == R.id.tab_files) {
+            onView(withId(R.id.files_page)).check(matches(isDisplayed()))
+            onView(withId(R.id.files_mode)).check(matches(isDisplayed()))
+            onView(allOf(withText("Documentos"),
+                androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(R.id.files_page))))
+                .check(matches(isDisplayed()))
+            return
+        }
         val body = when (selected) {
             R.id.tab_home -> R.string.documents_demo
-            R.id.tab_files -> R.string.demo
-            R.id.tab_activity -> R.string.feed_deferred
+            R.id.tab_activity -> R.string.activity_label
             else -> R.string.temporary
         }
         onView(allOf(withText(body), isDisplayed())).check(matches(isDisplayed()))
@@ -101,6 +108,7 @@ class NavigationShellTest {
             for ((id, _) in tabs) {
                 onView(withId(id)).perform(click())
                 onView(withId(R.id.create)).perform(click())
+                awaitCreationSheet()
                 onView(withText(R.string.create_hint)).check(matches(isDisplayed()))
                 onView(withId(R.id.create)).perform(click())
                 onView(withId(R.id.create)).check(matches(androidx.test.espresso.matcher.ViewMatchers.withContentDescription(R.string.create)))
@@ -114,8 +122,10 @@ class NavigationShellTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             onView(withId(R.id.tab_activity)).perform(click())
             onView(withId(R.id.create)).perform(click())
+            awaitCreationSheet()
             onView(withId(R.id.create_handle)).check(matches(isDisplayed()))
             scenario.recreate()
+            awaitCreationSheet()
             onView(withId(R.id.create_handle)).check(matches(isDisplayed()))
             onView(withId(R.id.create))
                 .perform(pressKey(KeyEvent.KEYCODE_BACK))

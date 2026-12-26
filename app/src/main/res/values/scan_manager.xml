@@ -1,0 +1,17 @@
+<resources>
+    <string name="scan_protected">Não foi possível abrir o PDF protegido nesta sessão. O original foi preservado.</string>
+    <string name="scan_reorder">Reordenar páginas</string>
+    <string name="scan_other">Outro</string>
+    <string name="scan_root">Raiz</string>
+    <string name="scan_access">Autorizar Documents/SCAN - New</string>
+    <string name="scan_wrong_root">Selecciona a pasta SCAN - New dentro de Documents no armazenamento interno.</string>
+    <string name="scan_save_document">Guardar documento</string>
+    <string name="scan_no_files">Sem resultados</string>
+    <string name="scan_saved_location">PDF guardado em %1$s</string>
+    <string name="scan_card_unknown">Faltam as dimensões físicas deste cartão. O rascunho foi mantido.</string>
+    <string name="scan_real_storage">Armazenamento interno</string>
+    <string name="scan_space">%1$s usados · %2$s livres de %3$s</string>
+    <item type="id" name="scan_manager_search"/>
+    <string name="scan_unread">Uma notificação por ler</string>
+    <string name="scan_cancelled">Geração cancelada</string>
+</resources>

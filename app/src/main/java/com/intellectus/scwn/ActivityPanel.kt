@@ -34,8 +34,16 @@ internal class ActivityPanel(context: Context, state: InterfaceState) :
             state.collapsed.clear()
             render()
         }
+        body.put(link(R.string.work_library) { context.work() })
+        val progress=context.getSharedPreferences("pdf-destination",0).getString("progress",null)
+        if(progress!=null && state.filter in 0..1) body.put(row().apply {
+            put(label(str(R.string.pdf_saving)+" "+progress),1f)
+            if(progress!="…") put(link(R.string.files_cancel) { PdfJob.cancel(context) })
+        })
+        val exports=if(state.filter==0 || state.filter==3) context.publishedPdfs() else emptyList()
+        exports.forEach { pdf -> body.put(label(pdf.name).tap { context.viewPublished(pdf.uri) }) }
         val groups = state.groups()
-        if (groups.isEmpty()) body.put(centered(str(R.string.empty_feed)), gap = 28)
+        if (groups.isEmpty() && exports.isEmpty() && progress==null) body.put(centered(str(R.string.empty_feed)), gap = 28)
         groups.forEach { stage ->
             val tasks = state.tasks.filter { it.stage == stage }
             val hidden = stage in state.collapsed

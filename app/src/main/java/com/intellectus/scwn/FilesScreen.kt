@@ -153,6 +153,7 @@ internal class FilesScreen(
             put(sort.tap { orderPopup(sort, order) { model.sort = it; render(true) } }, 1f)
             put(modeButton(model.mode, R.id.files_mode, ::viewMode))
         })
+        body.put(link(R.string.work_library) { host.work() })
         body.put(results)
         update()
         selectionBar()
@@ -173,10 +174,13 @@ internal class FilesScreen(
             }, gap = if (model.mode == 1) 8 else 3)
         }
         if (folder == 0 && !selecting && !model.recent && !model.searching) {
-            body.put(storageCard(model.lowSpace) {
-                model.lowSpace = !model.lowSpace
-                render()
-            }, gap = 18)
+            val text=runCatching {
+                val volume=android.os.StatFs(host.noBackupFilesDir.path)
+                fun fmt(n:Long)=android.text.format.Formatter.formatFileSize(host,n)
+                str(R.string.scan_space,fmt(volume.totalBytes-volume.freeBytes),fmt(volume.availableBytes),fmt(volume.totalBytes))
+            }.getOrElse { str(R.string.storage_unknown_actual) }
+            body.put(label(str(R.string.scan_real_storage),15,true),gap=18)
+            body.put(label(text,13),gap=6)
         }
     }
 
@@ -278,7 +282,9 @@ internal class FilesScreen(
         }
     }
 
+    fun refreshPublished() = render()
     private fun open(entry: DemoEntry) {
+        model.published[entry.id]?.let { host.viewPublished(it); return }
         if (entry.folder) openFolder(entry.id) else properties(entry)
     }
 
@@ -386,9 +392,12 @@ internal class FilesScreen(
             .setView(row().apply { setPadding(dp(16)); put(field, 1f); if (suffix.isNotEmpty()) put(label(suffix)) })
             .setNegativeButton(R.string.files_cancel, null).setPositiveButton(positive, null).show()
         field.requestFocus()
-        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
-        field.keyboard(true)
-        field.post { field.selectAll() }
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        field.post { if (dialog.isShowing) field.selectAll() }
+        dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).setOnClickListener {
+            field.keyboard(false)
+            dialog.cancel()
+        }
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             if (accept(fixedName(field.text.toString(), suffix))) dialog.dismiss()
             else field.error = str(R.string.files_invalid)

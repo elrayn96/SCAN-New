@@ -26,6 +26,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class HomeScreenTest {
+    @get:org.junit.Rule val fixture:org.junit.rules.TestRule = ExampleFixture()
     private fun launchHome() = ActivityScenario.launch(MainActivity::class.java)
         .moveToState(Lifecycle.State.RESUMED)
 
@@ -53,7 +54,7 @@ class HomeScreenTest {
             onView(withText("Resultados (2)")).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withContentDescription(R.string.filters)).perform(scrollTo(), click())
             onView(withText(R.string.today)).inRoot(isDialog()).perform(scrollTo(), click())
-            pressBack()
+            dismissAndAwaitDialog { pressBack() }
             onView(withId(R.id.search_input)).check(matches(withText("recibo")))
             onView(withText("Resultados (2)")).perform(scrollTo())
             onView(withContentDescription(R.string.filters)).perform(scrollTo(), click())
@@ -98,12 +99,8 @@ class HomeScreenTest {
             onView(allOf(withContentDescription(R.string.notifications),
                 isDescendantOfA(withId(R.id.home_scroll)))).perform(click())
             onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
-            onView(withText(R.string.toggle_alert)).perform(click())
-            onView(withText(R.string.alert_new)).check(matches(isDisplayed()))
-            onView(withText(R.string.sample_alert)).check(matches(isDisplayed())).perform(click())
-            onView(withText(R.string.alert_new)).check(androidx.test.espresso.assertion.ViewAssertions.doesNotExist())
-            onView(withText(R.string.toggle_alert)).perform(click())
-            onView(withText(R.string.home_alerts)).check(matches(isDisplayed()))
+            onView(withText(R.string.toggle_alert)).check(androidx.test.espresso.assertion.ViewAssertions.doesNotExist())
+            onView(withText(R.string.sample_alert)).check(androidx.test.espresso.assertion.ViewAssertions.doesNotExist())
             pressBack()
             onView(withId(R.id.title_text)).check(matches(isDisplayed()))
         }
@@ -119,7 +116,8 @@ class HomeScreenTest {
             onView(withText(R.string.pdf_suffix)).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(isAssignableFrom(EditText::class.java)).inRoot(isDialog())
                 .perform(replaceText("Aula.pdf"), closeSoftKeyboard())
-            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
+            onView(isAssignableFrom(EditText::class.java)).inRoot(isDialog()).check(matches(withText("Aula.pdf")))
+            dismissAndAwaitDialog { clickNameDialogButton(android.R.id.button1) }
             menu("Aula.pdf")
             onView(withText(R.string.files_like)).inRoot(isDialog()).perform(scrollTo(), click())
             scenario.recreate()

@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.SCANNew.Start" parent="Theme.SCANNew">
+        <item name="android:windowSplashScreenBackground">@color/canvas_base</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenBehavior">icon_preferred</item>
+    </style>
+</resources>

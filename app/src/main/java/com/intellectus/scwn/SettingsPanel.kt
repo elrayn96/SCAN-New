@@ -1,7 +1,6 @@
 package com.intellectus.scwn
 
 import android.content.Context
-import android.widget.ProgressBar
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
 
@@ -68,9 +67,9 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
                 }
             }
             2 -> {
-                selector(R.string.default_format, R.array.create_formats)
-                if ((state.choices[str(R.string.default_format)] ?: 0) == 0)
-                    selector(R.string.scan_size, R.array.create_sizes, 2)
+                selector(R.string.pdf_paper, R.array.pdf_papers, 0, "paper")
+                selector(R.string.pdf_orientation, R.array.pdf_directions, 0, "orientation")
+                selector(R.string.pdf_size, R.array.pdf_sizes, 2, "size")
                 toggle(str(R.string.ocr_demo))
                 note(R.string.ocr_note)
             }
@@ -84,13 +83,35 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
                 selector(R.string.scan_mode, R.array.capture_modes)
             }
             4 -> {
-                line(str(R.string.storage_location), str(R.string.storage_note), R.drawable.files_folder)
-                section(str(R.string.used_demo))
-                body.put(ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
-                    progress = 22
-                }, gap = 12)
-                note(R.string.space_mock)
-                line(str(R.string.storage_manage), symbol = R.drawable.panel_disk) { notice() }
+                section(str(R.string.storage_internal_actual))
+                val details = label(str(R.string.storage_calculating))
+                body.put(details, gap = 12)
+                val app = context.applicationContext
+                java.util.concurrent.ForkJoinPool.commonPool().execute {
+                    val summary = runCatching {
+                        val volume = android.os.StatFs(app.noBackupFilesDir.path)
+                        val total = volume.totalBytes
+                        val available = volume.availableBytes
+                        val occupied = total - volume.freeBytes
+                        fun format(bytes: Long) = android.text.format.Formatter.formatFileSize(app, bytes)
+                        val seen=hashSetOf<Pair<Long,Long>>()
+                        val local = listOf("works5", "manual-camera").sumOf { directory ->
+                            java.io.File(app.noBackupFilesDir, directory).walkTopDown()
+                                .filter { it.isFile }.sumOf {
+                                    val stat=android.system.Os.stat(it.path)
+                                    if(seen.add(stat.st_dev to stat.st_ino)) it.length() else 0L
+                                }
+                        }
+                        listOf(
+                            str(R.string.storage_total_actual, format(total)),
+                            str(R.string.storage_used_actual, format(occupied)),
+                            str(R.string.storage_available_actual, format(available)),
+                            str(R.string.storage_local_actual, format(local))
+                        ).joinToString("\n")
+                    }.getOrElse { str(R.string.storage_unknown_actual) }
+                    details.post { if (details.isAttachedToWindow) details.text = summary }
+                }
+                note(R.string.storage_saf_unknown)
             }
             5 -> {
                 note(R.string.security_note)
@@ -165,18 +186,19 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
         body.put(control.card().apply { elevation = 0f }, gap = 8)
     }
 
-    private fun selector(title: Int, options: Int, initial: Int = 0) {
+    private fun selector(title: Int, options: Int, initial: Int = 0, preference: String? = null) {
+        val pdf = context.getSharedPreferences("pdf-destination", Context.MODE_PRIVATE)
         val key = str(title)
         val names = items(options)
-        var choice = state.choices[key] ?: initial
+        var choice = if (preference == null) state.choices[key] ?: initial else pdf.getInt(preference,initial)
         line(key, names[choice]) {
-            choice = state.choices[key] ?: initial
+            choice = if (preference == null) state.choices[key] ?: initial else pdf.getInt(preference,initial)
             AlertDialog.Builder(context).setTitle(title)
                 .setSingleChoiceItems(names, choice) { _, i -> choice = i }
                 .setNegativeButton(R.string.files_cancel, null)
                 .setPositiveButton(R.string.confirm_demo) { _, _ ->
                     val offset = page.scrollY
-                    state.choices[key] = choice
+                    if (preference == null) state.choices[key] = choice else pdf.edit().putInt(preference, choice).apply()
                     render()
                     page.post { page.scrollTo(0, offset) }
                 }.show()

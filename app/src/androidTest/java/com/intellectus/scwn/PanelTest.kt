@@ -15,6 +15,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class PanelTest {
+    @get:org.junit.Rule val fixture:org.junit.rules.TestRule = ExampleFixture()
     private fun launch(tab: Int) = ActivityScenario.launch(MainActivity::class.java).also {
         onView(withId(tab)).perform(click())
         // Mount the deferred component only in its own regression fixture.

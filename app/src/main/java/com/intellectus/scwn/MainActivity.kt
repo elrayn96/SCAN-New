@@ -20,11 +20,17 @@ private enum class Tab(val viewId: Int, val label: Int, val icon: Int) {
 }
 
 class MainActivity : AppCompatActivity() {
+    internal companion object {
+        var filesFactory:()->DemoFiles = { DemoFiles(false) }
+        var panelsFactory:()->InterfaceState = { InterfaceState(false) }
+    }
     private lateinit var creation: CreateSheet
     private lateinit var homeScreen: HomeScreen
     private lateinit var filesModel: DemoFiles
     private lateinit var explorer: FilesScreen
     private lateinit var panels: InterfaceState
+    internal fun alertAccent() = if (panels.colour == 0) getColor(R.color.accent)
+        else Appearance.accent(panels.colour)
     internal lateinit var feed: ActivityPanel
         private set
     private lateinit var settingsPanel: SettingsPanel
@@ -42,9 +48,12 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_SCANNew)
         super.onCreate(savedInstanceState)
+        PdfJob.recover(applicationContext)
+        ScanTime.enabled = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && android.util.Log.isLoggable("ScanTiming",android.util.Log.DEBUG)
+        val opening = ScanTime.start()
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
-        if (savedInstanceState == null) brandLaunch()
+        findViewById<View>(android.R.id.content).postOnAnimation { ScanTime.end("homeFrameCallback",opening) }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
             val safe = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
@@ -56,7 +65,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, backToHome)
         pager = findViewById(R.id.page)
         @Suppress("DEPRECATION")
-        filesModel = savedInstanceState?.getSerializable("files") as? DemoFiles ?: DemoFiles()
+        filesModel = savedInstanceState?.getSerializable("files") as? DemoFiles ?: filesFactory()
         explorer = FilesScreen(this, filesModel) { selecting ->
             findViewById<View>(R.id.files_actions).isVisible = selecting
             if (current == Tab.FILES || selecting) {
@@ -71,16 +80,13 @@ class MainActivity : AppCompatActivity() {
         if (filesModel.selected.isNotEmpty()) findViewById<View>(R.id.dock_holder).isVisible = false
         pager.addView(explorer.page)
         @Suppress("DEPRECATION")
-        panels = savedInstanceState?.getSerializable("panels") as? InterfaceState ?: InterfaceState()
+        panels = savedInstanceState?.getSerializable("panels") as? InterfaceState ?: panelsFactory()
         feed = ActivityPanel(this, panels)
         settingsPanel = SettingsPanel(this, panels)
-        with(feed) {
-            body.put(centered(str(R.string.feed_deferred), true).apply {
-                id = R.id.feed_title
-            }, gap = 64)
-        }
+        feed.render()
         pager.addView(feed.page)
-        settingsPanel.render()
+        if (savedInstanceState != null) settingsPanel.render()
+        else pager.postOnAnimation { pager.post { if (!isDestroyed) settingsPanel.render() } }
         pager.addView(settingsPanel.page)
         pager.enabledForTabs = { findViewById<View>(R.id.dock_holder).isVisible }
         pager.onSelected = { markSelected(Tab.entries[it]) }
@@ -89,12 +95,13 @@ class MainActivity : AppCompatActivity() {
             val button = layoutInflater.inflate(R.layout.nav_tab, dock, false)
             button.id = tab.viewId
             button.contentDescription = getString(tab.label)
+            button.tooltipText = button.contentDescription
             button.findViewById<ImageView>(R.id.tab_icon).setImageResource(tab.icon)
             button.setOnClickListener { select(tab) }
             // Leave the centre slot for the raised creation button.
             dock.addView(button, if (tab.ordinal < 2) tab.ordinal else tab.ordinal + 1)
         }
-        findViewById<View>(R.id.create).apply { clipToOutline = true }.setOnClickListener {
+        findViewById<View>(R.id.create).apply { clipToOutline = true; tooltipText = contentDescription }.setOnClickListener {
             showCreateMenu()
         }
         savedInstanceState?.getIntArray("pageOffsets")?.forEachIndexed { i, y ->
@@ -102,6 +109,7 @@ class MainActivity : AppCompatActivity() {
             if (page != null) page.post { page.scrollTo(0, y) }
         }
         creation = CreateSheet(this)
+        findViewById<CreationDock>(R.id.dock_holder).open = { if (!creation.open) showCreateMenu() }
         if (savedInstanceState?.getBoolean("createOpen") == true) creation.show(true)
         val restored = savedInstanceState?.getString("tab")
         select(Tab.entries.firstOrNull { it.name == restored } ?: Tab.HOME, initial = true)
@@ -112,8 +120,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     internal fun openCreation(action: Creation) {
+        if(action==Creation.IMAGES || action==Creation.PDF) {
+            startActivity(android.content.Intent(this,ScanActivity::class.java)
+                .putExtra("import",action==Creation.PDF).putExtra("scanAccent",alertAccent()))
+            return
+        }
         if (action == Creation.SCAN) {
-            startActivity(android.content.Intent(this, ScanActivity::class.java))
+            startActivity(android.content.Intent(this, ScanActivity::class.java).putExtra("scanAccent", alertAccent()))
             return
         }
         val examples = if (action == Creation.JOIN) filesModel.pdfExamples() else emptyList()
@@ -146,6 +159,32 @@ class MainActivity : AppCompatActivity() {
                 icon.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
             }
         }
+    }
+
+    private val progressListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _,key ->
+        if(key=="progress") feed.render()
+        if(key=="unread") homeScreen.refreshBadge()
+    }
+    private val publicationListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _,_ -> refreshExports() }
+    private fun refreshExports() {
+        if (filesModel.sync(publishedPdfs())) {
+            explorer.refreshPublished()
+            homeScreen.refreshLibrary()
+            feed.render()
+        }
+    }
+    override fun onStart() {
+        super.onStart()
+        getSharedPreferences("pdf-destination",MODE_PRIVATE).registerOnSharedPreferenceChangeListener(progressListener)
+        feed.render()
+        homeScreen.refreshBadge()
+        getSharedPreferences("pdf-index",MODE_PRIVATE).registerOnSharedPreferenceChangeListener(publicationListener)
+        refreshExports()
+    }
+    override fun onStop() {
+        getSharedPreferences("pdf-destination",MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(progressListener)
+        getSharedPreferences("pdf-index",MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(publicationListener)
+        super.onStop()
     }
 
     override fun onDestroy() {

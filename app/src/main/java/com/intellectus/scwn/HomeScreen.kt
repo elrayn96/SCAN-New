@@ -35,6 +35,11 @@ internal class HomeScreen(
     private var previewEmpty = state?.getBoolean("empty") == true
     private var recent = library.homeItems()
 
+    private val events=host.getSharedPreferences("pdf-destination",0)
+    private var badge:View?=null
+    fun refreshBadge() {
+        badge?.visibility=if(events.getBoolean("unread",false)) View.VISIBLE else View.GONE
+    }
     fun refreshLibrary() {
         val updated = library.homeItems()
         if (updated != recent || screen == Screen.SEARCH) {
@@ -75,7 +80,7 @@ internal class HomeScreen(
                 search.clearDraft()
                 content.removeAllViews()
                 search.filters(content) { dialog.dismiss(); navigate(Screen.SEARCH) }
-            }.card(R.drawable.bg_badge))
+            })
         })
         panel.put(content, gap = 8)
         search.filters(content) { dialog.dismiss(); navigate(Screen.SEARCH) }
@@ -150,43 +155,42 @@ internal class HomeScreen(
                     put(label(str(R.string.documents_demo), 12, color = R.color.muted))
                 }, 1f, 10)
                 val bell = tool(R.drawable.home_bell, str(R.string.notifications)) {}
-                var sample = false
-                var unread = true
                 bell.setOnClickListener {
                     val message = column().apply {
                         setPadding(dp(16))
                         put(label(str(R.string.notifications), 17, true))
-                        val content = column()
-                        put(content)
-                        fun update() {
-                            content.removeAllViews()
-                            if (!sample) {
-                                content.put(label(str(R.string.home_alerts), 14), gap = 10)
-                                return
-                            }
-                            listOf(R.string.sample_alert, R.string.alert_previous).forEachIndexed { index, title ->
-                                val fresh = index == 0 && unread
-                                content.put(column().apply {
-                                    put(label(str(if (fresh) R.string.alert_new else R.string.alert_read),
-                                        12, true, if (fresh) R.color.accent else R.color.muted))
-                                    put(label(str(title), 14, fresh))
-                                    if (fresh) tap { unread = false; update() }
-                                }, gap = 12)
-                            }
+                        put(icon(R.drawable.home_bell, R.color.muted, 36), gap = 18)
+                        val title=when {
+                            !events.getBoolean("unread",false) -> R.string.home_alerts
+                            events.getBoolean("lastSuccess",false) -> R.string.pdf_saved
+                            else -> R.string.work_error
                         }
-                        update()
-                        if (host.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
-                            put(link(R.string.toggle_alert) { sample = !sample; update() })
+                        put(label(str(title), 14).apply { gravity = Gravity.CENTER }, gap = 10)
                     }
                     android.widget.PopupWindow(message, minOf(dp(280), page.width - dp(32)), -2, true).apply {
                         setBackgroundDrawable(host.getDrawable(R.drawable.alert_panel))
                         elevation = dp(4).toFloat()
+                        if (android.animation.ValueAnimator.areAnimatorsEnabled()) animationStyle = R.style.ScanPopup
                         isOutsideTouchable = true
 
                         showAsDropDown(bell, 0, 0, Gravity.END)
+                        events.edit().putBoolean("unread",false).apply()
                     }
                 }
-                put(bell)
+                val frame=android.widget.FrameLayout(host)
+                frame.addView(bell)
+                val count=label("1",11,true,android.R.color.white).apply {
+                    gravity=Gravity.CENTER
+                    background=android.graphics.drawable.GradientDrawable().apply {
+                        shape=android.graphics.drawable.GradientDrawable.OVAL
+                        setColor(host.getColor(R.color.accent))
+                    }
+                    contentDescription=str(R.string.scan_unread)
+                }
+                frame.addView(count,android.widget.FrameLayout.LayoutParams(dp(17),dp(17),Gravity.TOP or Gravity.END))
+                badge=count
+                refreshBadge()
+                put(frame)
             })
         }
         if (screen == Screen.SEARCH) {
@@ -291,6 +295,7 @@ internal class HomeScreen(
         { details(item) }, { menu(item) }, { menu(item) })
 
     private fun details(item: Sample) {
+        library.published[item.id]?.let { host.viewPublished(it); return }
         previewId = item.id
         fromSearch = screen == Screen.SEARCH
         navigate(Screen.PREVIEW)

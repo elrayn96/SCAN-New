@@ -23,6 +23,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class FilesScreenTest {
+    @get:org.junit.Rule val fixture:org.junit.rules.TestRule = ExampleFixture()
     private fun launchFiles() = ActivityScenario.launch(MainActivity::class.java).also {
         onView(withId(R.id.tab_files)).perform(click())
         onView(withId(R.id.files_title)).check(matches(withText("")))
