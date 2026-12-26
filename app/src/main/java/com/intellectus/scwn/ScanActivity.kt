@@ -106,6 +106,7 @@ class ScanActivity : AppCompatActivity() {
         val store=WorkStore(applicationContext)
         model.importing=true
         model.abort=false
+        model.progress=null
         showImport()
         java.util.concurrent.ForkJoinPool.commonPool().execute {
             val failed=mutableListOf<Uri>()
@@ -118,7 +119,17 @@ class ScanActivity : AppCompatActivity() {
                     try {
                         val leaves=store.inspect(key)
                         require((leaves.first().kind==Origin.PDF)==pdf)
-                        if(!model.abort) session.appendSource(src,leaves.first().exif,if(pdf) leaves.size else 0)
+                        if(!model.abort) {
+                            session.appendSource(src,leaves.first().exif,if(pdf) leaves.size else 0)
+                            if(!pdf) leaves.first().edit?.let { edit ->
+                                session.history(session.pages.last()).apply {
+                                    apply(edit.copy(tone=Tone(getSharedPreferences("filters",0).let {
+                                        it.getInt("0",it.getInt("global",0)).coerceIn(0,7)
+                                    })))
+                                    save()
+                                }
+                            }
+                        }
                     } finally { src.delete() }
                 } catch(e:Exception) {
                     if(e is SecurityException) locked=true

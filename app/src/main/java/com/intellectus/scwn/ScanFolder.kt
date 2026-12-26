@@ -137,7 +137,7 @@ class ScanFolder:AppCompatActivity() {
         val name=EditText(this).apply { setSingleLine() }
         val dialog=AlertDialog.Builder(this).setTitle(R.string.pdf_new_folder).setView(name)
             .setPositiveButton(android.R.string.ok,null).setNegativeButton(R.string.cam_keep,null).show()
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             val value=name.text.toString().trim()
             if(!validScanName(value) || entries.any { it.name.equals(value,true) }) {
                 name.error=getString(R.string.work_invalid)

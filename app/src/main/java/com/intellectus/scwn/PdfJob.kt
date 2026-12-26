@@ -22,6 +22,9 @@ class PdfJob : JobService() {
             val job = JobInfo.Builder(ID, ComponentName(c,PdfJob::class.java)).setMinimumLatency(0).build()
             check(scheduler.schedule(job)==JobScheduler.RESULT_SUCCESS)
         }
+        fun cancel(c:Context) {
+            if(ticket(c).exists()) options(c).edit().putBoolean("cancel",true).apply()
+        }
         fun recover(c:Context) {
             if(ticket(c).exists() && c.getSystemService(JobScheduler::class.java)?.getPendingJob(ID)==null)
                 runCatching { schedule(c) }
@@ -56,9 +59,11 @@ class PdfJob : JobService() {
                         doc.write(out)
                     }
                 }
+                check(prefs.edit().putBoolean("cancel",false).putString("progress","0/${pages.size}").commit())
                 schedule(c)
                 R.string.pdf_saving
             } catch(_:Exception) {
+                prefs.edit().remove("progress").apply()
                 ticket(c).delete()
                 links.forEach { it.delete() }
                 R.string.work_error
@@ -93,9 +98,10 @@ class PdfJob : JobService() {
                     pages=doc.now.pages
                     check(!marker.exists())
                     val uri=ScanPdf(store,contentResolver).save(pages,staging,parent,doc.name,paper,direction,size,{
-                        check(stopped!==params && marker.createNewFile())
+                        check(stopped!==params && !prefs.getBoolean("cancel",false) && marker.createNewFile())
+                        prefs.edit().putString("progress","…").apply()
                     }) { n ->
-                        check(stopped!==params)
+                        check(stopped!==params && !prefs.getBoolean("cancel",false))
                         prefs.edit().putString("progress","$n/${pages.size}").apply()
                     }
                     val entry=org.json.JSONObject().put("name",doc.name).put("bytes",staging.length())
@@ -109,12 +115,13 @@ class PdfJob : JobService() {
                     pages.forEach { store.file(it.source).delete() }
                     marker.delete()
                 }
-                prefs.edit().remove("progress").putBoolean("lastSuccess",result.isSuccess).apply()
+                prefs.edit().remove("progress").putBoolean("lastSuccess",result.isSuccess)
+                    .putBoolean("unread",!prefs.getBoolean("cancel",false) || result.isSuccess).apply()
             }
             Handler(Looper.getMainLooper()).post {
                 if(running===params) {
                     running=null
-                    Toast.makeText(applicationContext,if(result.isSuccess) R.string.pdf_saved else R.string.work_error,Toast.LENGTH_LONG).show()
+                    Toast.makeText(applicationContext,if(result.isSuccess) R.string.pdf_saved else if(prefs.getBoolean("cancel",false)) R.string.scan_cancelled else R.string.work_error,Toast.LENGTH_LONG).show()
                     jobFinished(params,false)
                 }
             }

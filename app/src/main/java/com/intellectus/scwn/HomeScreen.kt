@@ -35,6 +35,11 @@ internal class HomeScreen(
     private var previewEmpty = state?.getBoolean("empty") == true
     private var recent = library.homeItems()
 
+    private val events=host.getSharedPreferences("pdf-destination",0)
+    private var badge:View?=null
+    fun refreshBadge() {
+        badge?.visibility=if(events.getBoolean("unread",false)) View.VISIBLE else View.GONE
+    }
     fun refreshLibrary() {
         val updated = library.homeItems()
         if (updated != recent || screen == Screen.SEARCH) {
@@ -155,7 +160,12 @@ internal class HomeScreen(
                         setPadding(dp(16))
                         put(label(str(R.string.notifications), 17, true))
                         put(icon(R.drawable.home_bell, R.color.muted, 36), gap = 18)
-                        put(label(str(R.string.home_alerts), 14).apply { gravity = Gravity.CENTER }, gap = 10)
+                        val title=when {
+                            !events.getBoolean("unread",false) -> R.string.home_alerts
+                            events.getBoolean("lastSuccess",false) -> R.string.pdf_saved
+                            else -> R.string.work_error
+                        }
+                        put(label(str(title), 14).apply { gravity = Gravity.CENTER }, gap = 10)
                     }
                     android.widget.PopupWindow(message, minOf(dp(280), page.width - dp(32)), -2, true).apply {
                         setBackgroundDrawable(host.getDrawable(R.drawable.alert_panel))
@@ -164,9 +174,23 @@ internal class HomeScreen(
                         isOutsideTouchable = true
 
                         showAsDropDown(bell, 0, 0, Gravity.END)
+                        events.edit().putBoolean("unread",false).apply()
                     }
                 }
-                put(bell)
+                val frame=android.widget.FrameLayout(host)
+                frame.addView(bell)
+                val count=label("1",11,true,android.R.color.white).apply {
+                    gravity=Gravity.CENTER
+                    background=android.graphics.drawable.GradientDrawable().apply {
+                        shape=android.graphics.drawable.GradientDrawable.OVAL
+                        setColor(host.getColor(R.color.accent))
+                    }
+                    contentDescription=str(R.string.scan_unread)
+                }
+                frame.addView(count,android.widget.FrameLayout.LayoutParams(dp(17),dp(17),Gravity.TOP or Gravity.END))
+                badge=count
+                refreshBadge()
+                put(frame)
             })
         }
         if (screen == Screen.SEARCH) {

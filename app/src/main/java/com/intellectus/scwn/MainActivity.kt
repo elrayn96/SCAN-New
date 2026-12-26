@@ -161,6 +161,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val progressListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _,key ->
+        if(key=="progress") feed.render()
+        if(key=="unread") homeScreen.refreshBadge()
+    }
     private val publicationListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _,_ -> refreshExports() }
     private fun refreshExports() {
         if (filesModel.sync(publishedPdfs())) {
@@ -171,10 +175,14 @@ class MainActivity : AppCompatActivity() {
     }
     override fun onStart() {
         super.onStart()
+        getSharedPreferences("pdf-destination",MODE_PRIVATE).registerOnSharedPreferenceChangeListener(progressListener)
+        feed.render()
+        homeScreen.refreshBadge()
         getSharedPreferences("pdf-index",MODE_PRIVATE).registerOnSharedPreferenceChangeListener(publicationListener)
         refreshExports()
     }
     override fun onStop() {
+        getSharedPreferences("pdf-destination",MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(progressListener)
         getSharedPreferences("pdf-index",MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(publicationListener)
         super.onStop()
     }
