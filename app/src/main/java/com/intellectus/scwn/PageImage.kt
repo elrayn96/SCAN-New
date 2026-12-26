@@ -26,7 +26,12 @@ internal object PageImage {
         opts.inSampleSize = 1
         while (max(opts.outWidth,opts.outHeight)/opts.inSampleSize > limit) opts.inSampleSize *= 2
         opts.inJustDecodeBounds = false
-        val raw = ScanTime.measure("decode") { BitmapFactory.decodeFile(path, opts) } ?: return null
+        val decoded = ScanTime.measure("decode") { BitmapFactory.decodeFile(path, opts) } ?: return null
+        val raw=if(!decoded.hasAlpha()) decoded else Bitmap.createBitmap(decoded.width,decoded.height,Bitmap.Config.ARGB_8888).also {
+            it.eraseColor(Color.WHITE)
+            Canvas(it).drawBitmap(decoded,0f,0f,null)
+            it.setHasAlpha(false)
+        }
         ScanTime.bitmap("decoded",raw)
         val angle = when (page.orientation) { 5, 6 -> 90f; 3 -> 180f; 7, 8 -> 270f; else -> 0f }
         if (page.orientation !in 2..8) return raw

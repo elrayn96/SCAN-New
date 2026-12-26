@@ -89,6 +89,12 @@ internal fun HomeViews.searchBar(
     bar.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
         private var scroll: android.widget.ScrollView? = null
         override fun onViewAttachedToWindow(v: View) {
+            if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                bar.pivotX=0f
+                bar.alpha=.65f
+                bar.scaleX=.94f
+                bar.animate().scaleX(1f).alpha(1f).setDuration(165).start()
+            }
             val page = scrollPage ?: return
             scroll = page
             fun pin(y: Int) {

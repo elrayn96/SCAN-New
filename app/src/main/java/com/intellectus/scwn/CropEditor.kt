@@ -495,7 +495,19 @@ internal class CropEditor(
             val corners = if (needsProposal) source?.let { cache.detect(selected,it) } else null
             host.runOnUiThread {
                 if (token != revision || stage.parent !== ui.root) return@runOnUiThread
-                if (source == null) { notice(R.string.cam_review_error); return@runOnUiThread }
+                if (source == null) {
+                    action.isEnabled=true
+                    action.setText(R.string.cam_retry)
+                    action.setOnClickListener {
+                        action.isEnabled=false
+                        loadPage()
+                    }
+                    notice(R.string.cam_review_error)
+                    return@runOnUiThread
+                }
+                action.setOnClickListener {
+                    if(preview) host.acceptPage() else { preview=true; refresh() }
+                }
                 original = source
                 if (!history.initialized) {
                     history.apply(PageEdit(corners ?: wholePage,tone=initialTone(selected)))
