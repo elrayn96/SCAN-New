@@ -94,9 +94,13 @@ internal class SettingsPanel(context: Context, state: InterfaceState) :
                         val available = volume.availableBytes
                         val occupied = total - volume.freeBytes
                         fun format(bytes: Long) = android.text.format.Formatter.formatFileSize(app, bytes)
+                        val seen=hashSetOf<Pair<Long,Long>>()
                         val local = listOf("works5", "manual-camera").sumOf { directory ->
                             java.io.File(app.noBackupFilesDir, directory).walkTopDown()
-                                .filter { it.isFile }.sumOf { it.length() }
+                                .filter { it.isFile }.sumOf {
+                                    val stat=android.system.Os.stat(it.path)
+                                    if(seen.add(stat.st_dev to stat.st_ino)) it.length() else 0L
+                                }
                         }
                         listOf(
                             str(R.string.storage_total_actual, format(total)),

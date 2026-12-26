@@ -75,7 +75,7 @@ internal class HomeScreen(
                 search.clearDraft()
                 content.removeAllViews()
                 search.filters(content) { dialog.dismiss(); navigate(Screen.SEARCH) }
-            }.card(R.drawable.bg_badge))
+            })
         })
         panel.put(content, gap = 8)
         search.filters(content) { dialog.dismiss(); navigate(Screen.SEARCH) }
@@ -271,6 +271,7 @@ internal class HomeScreen(
         { details(item) }, { menu(item) }, { menu(item) })
 
     private fun details(item: Sample) {
+        library.published[item.id]?.let { host.viewPublished(it); return }
         previewId = item.id
         fromSearch = screen == Screen.SEARCH
         navigate(Screen.PREVIEW)

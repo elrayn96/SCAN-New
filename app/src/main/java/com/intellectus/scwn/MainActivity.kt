@@ -61,7 +61,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, backToHome)
         pager = findViewById(R.id.page)
         @Suppress("DEPRECATION")
-        filesModel = savedInstanceState?.getSerializable("files") as? DemoFiles ?: DemoFiles()
+        filesModel = savedInstanceState?.getSerializable("files") as? DemoFiles ?: DemoFiles(false)
         explorer = FilesScreen(this, filesModel) { selecting ->
             findViewById<View>(R.id.files_actions).isVisible = selecting
             if (current == Tab.FILES || selecting) {
@@ -76,14 +76,10 @@ class MainActivity : AppCompatActivity() {
         if (filesModel.selected.isNotEmpty()) findViewById<View>(R.id.dock_holder).isVisible = false
         pager.addView(explorer.page)
         @Suppress("DEPRECATION")
-        panels = savedInstanceState?.getSerializable("panels") as? InterfaceState ?: InterfaceState()
+        panels = savedInstanceState?.getSerializable("panels") as? InterfaceState ?: InterfaceState(false)
         feed = ActivityPanel(this, panels)
         settingsPanel = SettingsPanel(this, panels)
-        with(feed) {
-            body.put(centered(str(R.string.feed_deferred), true).apply {
-                id = R.id.feed_title
-            }, gap = 64)
-        }
+        feed.render()
         pager.addView(feed.page)
         if (savedInstanceState != null) settingsPanel.render()
         else pager.postOnAnimation { pager.post { if (!isDestroyed) settingsPanel.render() } }
@@ -159,6 +155,24 @@ class MainActivity : AppCompatActivity() {
                 icon.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
             }
         }
+    }
+
+    private val publicationListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _,_ -> refreshExports() }
+    private fun refreshExports() {
+        if (filesModel.sync(publishedPdfs())) {
+            explorer.refreshPublished()
+            homeScreen.refreshLibrary()
+            feed.render()
+        }
+    }
+    override fun onStart() {
+        super.onStart()
+        getSharedPreferences("pdf-index",MODE_PRIVATE).registerOnSharedPreferenceChangeListener(publicationListener)
+        refreshExports()
+    }
+    override fun onStop() {
+        getSharedPreferences("pdf-index",MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(publicationListener)
+        super.onStop()
     }
 
     override fun onDestroy() {

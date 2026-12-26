@@ -174,10 +174,13 @@ internal class FilesScreen(
             }, gap = if (model.mode == 1) 8 else 3)
         }
         if (folder == 0 && !selecting && !model.recent && !model.searching) {
-            body.put(storageCard(model.lowSpace) {
-                model.lowSpace = !model.lowSpace
-                render()
-            }, gap = 18)
+            val text=runCatching {
+                val volume=android.os.StatFs(host.noBackupFilesDir.path)
+                fun fmt(n:Long)=android.text.format.Formatter.formatFileSize(host,n)
+                str(R.string.scan_space,fmt(volume.totalBytes-volume.freeBytes),fmt(volume.availableBytes),fmt(volume.totalBytes))
+            }.getOrElse { str(R.string.storage_unknown_actual) }
+            body.put(label(str(R.string.scan_real_storage),15,true),gap=18)
+            body.put(label(text,13),gap=6)
         }
     }
 
@@ -279,7 +282,9 @@ internal class FilesScreen(
         }
     }
 
+    fun refreshPublished() = render()
     private fun open(entry: DemoEntry) {
+        model.published[entry.id]?.let { host.viewPublished(it); return }
         if (entry.folder) openFolder(entry.id) else properties(entry)
     }
 

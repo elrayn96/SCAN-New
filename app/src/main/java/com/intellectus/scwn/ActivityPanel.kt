@@ -35,8 +35,10 @@ internal class ActivityPanel(context: Context, state: InterfaceState) :
             render()
         }
         body.put(link(R.string.work_library) { context.work() })
+        val exports=if(state.filter==0 || state.filter==3) context.publishedPdfs() else emptyList()
+        exports.forEach { pdf -> body.put(label(pdf.name).tap { context.viewPublished(pdf.uri) }) }
         val groups = state.groups()
-        if (groups.isEmpty()) body.put(centered(str(R.string.empty_feed)), gap = 28)
+        if (groups.isEmpty() && exports.isEmpty()) body.put(centered(str(R.string.empty_feed)), gap = 28)
         groups.forEach { stage ->
             val tasks = state.tasks.filter { it.stage == stage }
             val hidden = stage in state.collapsed

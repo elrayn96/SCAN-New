@@ -12,7 +12,7 @@ internal data class DemoEntry(
 }
 
 /** Synthetic, bounded tree. No path in this model is a storage location. */
-internal class DemoFiles : Serializable {
+internal class DemoFiles(withExamples:Boolean=true) : Serializable {
     private val nodes = linkedMapOf<Int, DemoEntry>()
     private var next = 1
     var folder = 0
@@ -47,6 +47,7 @@ internal class DemoFiles : Serializable {
         val personal = add(0, "Pessoais")
         val work = add(0, "Trabalho")
         val study = add(0, "Estudo")
+        if(withExamples) {
         val contracts = add(docs, "Contratos")
         val forms = add(docs, "Formulários")
         val receipts = add(docs, "Recibos")
@@ -57,6 +58,21 @@ internal class DemoFiles : Serializable {
         }
         add(docs, "Relatório.pdf", FileKind.PDF, 6700, 15, 10)
         add(work, "Projecto.pdf", FileKind.PDF, 940, 4, 21)
+        }
+    }
+
+    val published=mutableMapOf<Int,String>()
+    fun sync(pdf:List<PublishedPdf>):Boolean {
+        var changed=false
+        for(item in pdf) {
+            if(item.uri in published.values) continue
+            val age=LocalDate.now().toEpochDay()-java.time.Instant.ofEpochMilli(item.time)
+                .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
+            val id=add(docs,item.name,FileKind.PDF,(item.bytes+1023)/1024,item.pages,age)
+            published[id]=item.uri
+            changed=true
+        }
+        return changed
     }
 
     private fun add(parent: Int, name: String, kind: FileKind? = null, kb: Long = 0,
