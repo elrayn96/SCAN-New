@@ -44,6 +44,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_SCANNew)
         super.onCreate(savedInstanceState)
+        PdfJob.recover(applicationContext)
         ScanTime.enabled = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && android.util.Log.isLoggable("ScanTiming",android.util.Log.DEBUG)
         val opening = ScanTime.start()
         enableEdgeToEdge()
@@ -119,6 +120,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     internal fun openCreation(action: Creation) {
+        if(action==Creation.IMAGES || action==Creation.PDF) {
+            startActivity(android.content.Intent(this,ScanActivity::class.java)
+                .putExtra("import",action==Creation.PDF).putExtra("scanAccent",alertAccent()))
+            return
+        }
         if (action == Creation.SCAN) {
             startActivity(android.content.Intent(this, ScanActivity::class.java).putExtra("scanAccent", alertAccent()))
             return

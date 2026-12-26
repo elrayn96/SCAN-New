@@ -15,7 +15,7 @@ internal class CropEditor(
 ) : HomeViews(host) {
     private val cache = ui.cache
     private val preferences = host.getSharedPreferences("filters",0)
-    private fun initialTone(shot: Shot) = Tone(preferences.getInt(shot.mode.toString(),preferences.getInt("global",0)).coerceIn(0,7))
+    private fun initialTone(shot: Shot) = if(shot.pdfPage!=null) Tone() else Tone(preferences.getInt(shot.mode.toString(),preferences.getInt("global",0)).coerceIn(0,7))
     private val reviewSize = maxOf(resources.displayMetrics.widthPixels,resources.displayMetrics.heightPixels)
         .coerceIn(1200,1600)
     private var page = session.pages[index]
@@ -49,6 +49,7 @@ internal class CropEditor(
             }
         }
     }
+    private var invitation:View?=null
     private var preview = host.inReview
     private val counter = ui.caption(str(R.string.cam_count,index+1,session.pages.size))
     private val carousel = ReviewStrip(host, ::zoomDetail) { step -> switchTo(index+step) }
@@ -184,6 +185,7 @@ internal class CropEditor(
         reviewControls.forEach { it.visibility = if (preview) View.VISIBLE else View.GONE }
         reviewBack.visibility = if (preview) View.VISIBLE else View.INVISIBLE
         bookVisibility()
+        invitation?.visibility=if(preview) View.GONE else View.VISIBLE
         host.inReview = preview
         if (!preview || carousel.visibility != View.VISIBLE) {
             carousel.visibility = View.GONE
@@ -292,7 +294,14 @@ internal class CropEditor(
         cropControls = listOf(auto, whole)
         val rotation = button(R.drawable.edit_rotate,R.string.crop_rotate) { rotate() }
         val filters = button(R.drawable.edit_filters,R.string.tone_title) { openTone(null) }
-        reviewControls = listOf(rotation, filters)
+        val arrange=button(R.drawable.scan_reorder,R.string.scan_reorder) {
+            SessionGrid(host,session,ui.cache,executor,page).show()
+        }
+        lateinit var importButton:View
+        importButton=button(R.drawable.action_import,R.string.import_action) {
+            importChoices(importButton) { host.importSource(it==Creation.PDF) }
+        }
+        reviewControls = if(host.embedded) listOf(rotation,filters) else listOf(rotation,filters,arrange,importButton)
         reviewControls.forEach { controls.put(it); it.visibility = if (preview) View.VISIBLE else View.GONE }
         val split = button(R.drawable.edit_book,R.string.book_split) {
             AlertDialog.Builder(host).setMessage(R.string.book_confirm)
@@ -323,9 +332,9 @@ internal class CropEditor(
                 override fun onDraw(canvas: android.graphics.Canvas) {
                     super.onDraw(canvas)
                     val unit = resources.displayMetrics.density
-                    val right = 15*unit+pen.measureText(numberText)
+                    val right = width-5*unit
                     pen.color = if (isSelected) 0xff005fb8.toInt() else 0xdc111922.toInt()
-                    canvas.drawRoundRect(5*unit,height-22*unit,right,height-5*unit,5*unit,5*unit,pen)
+                    canvas.drawRoundRect(5*unit,height-21*unit,right,height-5*unit,5*unit,5*unit,pen)
                     pen.color = Color.WHITE
                     canvas.drawText(numberText,(right+5*unit)/2,height-10*unit,pen)
                 }
@@ -338,10 +347,10 @@ internal class CropEditor(
                     setColor(0xff171b22.toInt())
                     if (number == index) setStroke(dp(2),Color.rgb(35,148,255))
                 }
-                setPadding(dp(3),dp(3),dp(3),dp(3))
+                setPadding(dp(4),dp(4),dp(4),dp(23))
                 tap { if (number != index) switchTo(number) }
             }
-            thumbs.addView(thumb,LinearLayout.LayoutParams(dp(56),dp(64)).apply { marginEnd = dp(5) })
+            thumbs.addView(thumb,LinearLayout.LayoutParams(dp(72),dp(94)).apply { marginEnd = dp(5) })
 
         }
         if (!host.embedded) thumbs.put(button(R.drawable.add_page,R.string.cam_add) { host.review(-1) }.apply {
@@ -350,17 +359,19 @@ internal class CropEditor(
                 cornerRadius = dp(8).toFloat()
             }
         })
-        strip.post { strip.scrollTo(index*dp(61)-strip.width/2+dp(28),0) }
+        strip.post { strip.scrollTo(index*dp(77)-strip.width/2+dp(36),0) }
         strip.setPadding(dp(6),dp(4),dp(6),dp(4))
         val short = resources.configuration.screenHeightDp < 460
         val footer = if (short) row().also { tools.put(it) } else tools
         footer.put(strip, if (short) 1f else 0f)
         if (session.offerBatch || session.batch) {
             val invite = row()
+            invitation=invite
+            invite.visibility=if(preview) View.GONE else View.VISIBLE
             fun decide(enable: Boolean) {
                 if (!session.chooseBatch(enable)) notice(R.string.draft_error)
                 else if (enable) host.review(-1)
-                else invite.visibility = View.GONE
+                else { invite.visibility = View.GONE; invitation=null }
             }
             invite.apply {
                 gravity = Gravity.CENTER
@@ -395,7 +406,7 @@ internal class CropEditor(
 
     private fun visibleThumbs() {
         if (stage.parent !== ui.root || executor.isShutdown || strip.width<=0) return
-        val pitch = dp(56)+dp(5)
+        val pitch = dp(72)+dp(5)
         val next = (strip.scrollX/pitch-1).coerceAtLeast(0)..
             ((strip.scrollX+strip.width)/pitch+1).coerceAtMost(session.pages.lastIndex)
         if (next == window) return
@@ -433,7 +444,7 @@ internal class CropEditor(
             executor.execute {
                 if (token != revision) return@execute
                 val reduced = runCatching {
-                    val edit = saved ?: PageEdit(cache.detect(shot,cache.read(shot,1600) ?: return@execute) ?: wholePage,tone=initialTone(shot))
+                    val edit = saved ?: if(shot.pdfPage!=null) PageEdit() else PageEdit(cache.detect(shot,cache.read(shot,1600) ?: return@execute) ?: wholePage,tone=initialTone(shot))
                     val size = if (kotlin.math.abs(offset)==2) 480 else reviewSize
                     cache.rendered(shot,edit,size) { requireNotNull(cache.read(shot,size)) }
                 }.getOrNull()
@@ -465,7 +476,7 @@ internal class CropEditor(
             if (i==number) item.scanReveal()
             (item.background as GradientDrawable).setStroke(if (i==number) dp(2) else 0,Color.rgb(35,148,255))
         }
-        strip.smoothScrollTo(index*dp(61)-strip.width/2+dp(28),0)
+        strip.smoothScrollTo(index*dp(77)-strip.width/2+dp(36),0)
         action.isEnabled = false
         undo.isEnabled = false
         redo.isEnabled = false
@@ -475,7 +486,7 @@ internal class CropEditor(
 
     private fun loadPage() {
         detecting.visibility = View.GONE
-        val needsProposal = !history.initialized
+        val needsProposal = !history.initialized && page.pdfPage==null
         val token = ++revision
         val selected = page
         executor.execute {
@@ -488,7 +499,7 @@ internal class CropEditor(
                 original = source
                 if (!history.initialized) {
                     history.apply(PageEdit(corners ?: wholePage,tone=initialTone(selected)))
-                    if (corners == null) notice(R.string.adjust_crop)
+                    if (corners == null && selected.pdfPage==null) notice(R.string.adjust_crop)
                 }
                 action.isEnabled = true
                 refresh()

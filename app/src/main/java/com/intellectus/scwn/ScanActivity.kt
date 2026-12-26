@@ -32,6 +32,15 @@ import androidx.lifecycle.ViewModelProvider
 import java.io.File
 
 internal class ScanState : ViewModel() {
+    @Volatile var abort=false
+    var importing=false
+    var finishedImport=false
+    var failures:List<Uri> = emptyList()
+    var wasPdf=false
+    var locked=false
+    var addedAt=-1
+    var progress:((Int,Int)->Unit)?=null
+    var onImport:(()->Unit)?=null
     val gate = Stability()
     var busy = false
     var result: Boolean? = null
@@ -47,11 +56,126 @@ internal class ScanState : ViewModel() {
 }
 
 class ScanActivity : AppCompatActivity() {
+    private var waiting=false
+    private var initialPicker=false
+    private var proposedName=""
+    private val photos=registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia()) {
+        receiveSources(it,false)
+    }
+    private val folder=registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
+        val data=result.data
+        proposedName=data?.getStringExtra("name") ?: proposedName
+        if(data?.getBooleanExtra("destination",false)==true) {
+            waiting=false
+            if(result.resultCode==RESULT_OK) data.data?.let { exportTo(it,proposedName) }
+        } else {
+            val clip=data?.clipData
+            receiveSources(if(result.resultCode==RESULT_OK && clip!=null)
+                (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri } else emptyList(),true)
+        }
+    }
+
+    internal fun importSource(pdf:Boolean) {
+        if(waiting || state.busy) return
+        waiting=true
+        if(pdf) folder.launch(Intent(this,ScanFolder::class.java))
+        else photos.launch(androidx.activity.result.PickVisualMediaRequest(
+            androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+
+    private fun exportTo(parent:Uri,name:String) {
+        val status=runCatching {
+            state.load(File(noBackupFilesDir,"manual-camera"))
+            PdfJob.submit(applicationContext,state.session,parent,"$name.pdf")
+        }.getOrDefault(R.string.work_error)
+        Toast.makeText(this,status,Toast.LENGTH_LONG).show()
+    }
+
+    private fun receiveSources(uris:List<Uri>,pdf:Boolean) {
+        waiting=false
+        if(uris.isEmpty()) {
+            if(initialPicker) finish()
+            return
+        }
+        initialPicker=false
+        val model=state
+        try { model.load(File(noBackupFilesDir,"manual-camera")) }
+        catch(_:java.io.IOException) { Toast.makeText(this,R.string.work_error,Toast.LENGTH_LONG).show(); finish(); return }
+        val session=model.session
+        val from=session.pages.size
+        val store=WorkStore(applicationContext)
+        model.importing=true
+        model.abort=false
+        showImport()
+        java.util.concurrent.ForkJoinPool.commonPool().execute {
+            val failed=mutableListOf<Uri>()
+            var locked=false
+            for((i,uri) in uris.withIndex()) {
+                if(model.abort) break
+                try {
+                    val key=store.copy(uri) { model.abort }
+                    val src=store.file(key)
+                    try {
+                        val leaves=store.inspect(key)
+                        require((leaves.first().kind==Origin.PDF)==pdf)
+                        if(!model.abort) session.appendSource(src,leaves.first().exif,if(pdf) leaves.size else 0)
+                    } finally { src.delete() }
+                } catch(e:Exception) {
+                    if(e is SecurityException) locked=true
+                    if(!model.abort) failed.add(uri)
+                }
+                main.execute { model.progress?.invoke(i+1,uris.size) }
+            }
+            main.execute {
+                model.importing=false
+                model.failures=failed
+                model.locked=locked
+                model.wasPdf=pdf
+                model.addedAt=if(session.pages.size>from) from else -1
+                model.finishedImport=true
+                model.onImport?.invoke()
+            }
+        }
+    }
+
+    private fun showImport() {
+        ui.reset()
+        ui.root.addView(ui.caption(getString(R.string.work_import)))
+        val bar=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal)
+        ui.root.addView(bar,LinearLayout.LayoutParams(-1,-2))
+        ui.root.addView(ui.link(R.string.cam_keep) { state.abort=true })
+        state.progress={ n,total -> bar.max=total; bar.progress=n }
+    }
+
+    private fun imported() {
+        state.finishedImport=false
+        state.progress=null
+        val session=state.session
+        val failed=state.failures
+        if(state.addedAt>=0) {
+            inReview=false
+            reviewing=state.addedAt
+            prefs.edit().putInt("draftPage",reviewing).apply()
+        }
+        fun resumeSession() {
+            if(session.pages.isEmpty()) finish() else render()
+        }
+        if(failed.isEmpty()) resumeSession()
+        else AlertDialog.Builder(this).setMessage(if(state.locked) getString(R.string.scan_protected)
+                else getString(R.string.work_failed,failed.size))
+            .setPositiveButton(R.string.cam_retry) { _,_->receiveSources(failed,state.wasPdf) }
+            .setNegativeButton(R.string.work_continue) { _,_->resumeSession() }
+            .setOnCancelListener { resumeSession() }.show()
+    }
+
     private val bridgeId by lazy { intent.getStringExtra("bridge")?.takeIf { it.matches(Regex("[a-f0-9-]{36}")) } }
     internal val embedded get() = bridgeId != null
     internal fun acceptPage() {
         if (!state.busy && state.session.saveDraft()) {
-            if (embedded) { setResult(RESULT_OK); finish() } else work("scan")
+            if (embedded) { setResult(RESULT_OK); finish() } else {
+                waiting=true
+                folder.launch(Intent(this,ScanFolder::class.java).putExtra("destination",true).putExtra("name",proposedName))
+            }
         } else Toast.makeText(this,R.string.draft_error,Toast.LENGTH_LONG).show()
     }
     internal val capturing get() = state.busy
@@ -103,9 +227,20 @@ class ScanActivity : AppCompatActivity() {
         mode = savedInstanceState?.getInt("mode") ?: if (embedded) 0 else prefs.getInt("draftMode",0).coerceIn(resources.getStringArray(R.array.cam_modes).indices)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (!ui.cancelRotation()) closeSession()
+                if(state.importing) state.abort=true
+                else if(!ui.cancelRotation()) {
+                    if(inReview && reviewing>=0) { inReview=false; render() } else closeSession()
+                }
             }
         })
+        waiting=savedInstanceState?.getBoolean("waiting") ?: false
+        initialPicker=savedInstanceState?.getBoolean("initialPicker") ?: false
+        proposedName=savedInstanceState?.getString("name").orEmpty()
+        if(savedInstanceState==null && intent.hasExtra("import")) {
+            initialPicker=true
+            importSource(intent.getBooleanExtra("import",false))
+            return
+        }
         if (reviewing < 0 && savedInstanceState == null && !permitted() && !getSharedPreferences("camera", MODE_PRIVATE).getBoolean("asked", false)) {
             prefs.edit().putBoolean("asked", true).apply()
             asking = true
@@ -116,6 +251,9 @@ class ScanActivity : AppCompatActivity() {
     private fun permitted() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("name",proposedName)
+        outState.putBoolean("waiting",waiting)
+        outState.putBoolean("initialPicker",initialPicker)
         outState.putInt("rotationPanel",ui.rotationAngle() ?: restoredAngle ?: -1)
         outState.putIntArray("tonePanel",toneDialog?.snapshot() ?: restoredTone)
         outState.putBoolean("reviewMode",inReview)
@@ -126,6 +264,10 @@ class ScanActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        state.onImport=::imported
+        if(waiting || isFinishing) return
+        if(state.importing) { showImport(); return }
+        if(state.finishedImport) { imported(); return }
         state.notifyResult = ::receive
         if (!asking && toneDialog?.snapshot()==null) {
             ui.rotationAngle()?.let { restoredAngle = it }
@@ -146,6 +288,8 @@ class ScanActivity : AppCompatActivity() {
 
     override fun onPause() {
         ui.stopFlight()
+        state.onImport=null
+        state.progress=null
         state.notifyResult = null
         releaseCamera()
         super.onPause()
