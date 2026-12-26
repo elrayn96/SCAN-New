@@ -7,6 +7,32 @@ import org.junit.rules.TemporaryFolder
 import java.io.IOException
 
 class SessionTest {
+    @Test fun importedOrderAndPageHistorySurviveReopening() {
+        val root=java.nio.file.Files.createTempDirectory("import").toFile()
+        try {
+            val session=CaptureSession(root)
+            val source=root.resolve("source").apply { writeText("fixture") }
+            session.appendSource(source,1,3)
+            val chosen=session.pages[1]
+            val history=session.history(chosen)
+            history.apply(PageEdit())
+            history.apply(PageEdit(angle=90))
+            assertTrue(session.reorder(session.pages.reversed()))
+            assertTrue(session.saveDraft())
+            source.delete()
+            val restored=CaptureSession(root).apply { restore() }
+            assertEquals(listOf(2,1,0),restored.pages.map { it.pdfPage })
+            assertEquals("fixture",restored.pages.first().file.readText())
+            assertFalse(restored.reorder(listOf(chosen,chosen,chosen)))
+            val edit=restored.history(chosen)
+            assertEquals(90,edit.edit.angle)
+            edit.undo()
+            assertEquals(0,edit.edit.angle)
+            edit.redo()
+            assertEquals(90,edit.edit.angle)
+        } finally { root.deleteRecursively() }
+    }
+
     @Test fun invitationCountsSuccessfulCapturesAndSurvivesRestore() {
         val dir = temporary.newFolder()
         val s = CaptureSession(dir)

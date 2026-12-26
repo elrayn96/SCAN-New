@@ -6,6 +6,20 @@ import kotlin.math.*
 
 internal object PageImage {
     fun read(page: Shot, limit: Int): Bitmap? {
+        page.pdfPage?.let { index ->
+            val fd=android.os.ParcelFileDescriptor.open(page.file,android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+            return fd.use {
+                android.graphics.pdf.PdfRenderer(fd).use { pdf ->
+                    pdf.openPage(index).use { sheet ->
+                        val scale=limit.toDouble()/max(sheet.width,sheet.height)
+                        Bitmap.createBitmap(max(1,(sheet.width*scale).roundToInt()),max(1,(sheet.height*scale).roundToInt()),Bitmap.Config.ARGB_8888).also {
+                            it.eraseColor(Color.WHITE)
+                            sheet.render(it,null,null,android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        }
+                    }
+                }
+            }
+        }
         val path = page.file.absolutePath
         val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(path, opts)

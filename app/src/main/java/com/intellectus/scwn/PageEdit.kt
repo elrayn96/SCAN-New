@@ -65,12 +65,20 @@ internal class EditHistory(private val file: File) {
         private set
     init {
         if (file.isFile) runCatching {
-            val fields = file.readText().split(',')
+            val lines=file.readLines()
+            val fields = lines.first().split(',')
             val q = fields.take(8).map(String::toFloat)
             if (validQuad(q)) {
                 edit = PageEdit(q, fields[8].toInt(), fields[9].toBoolean(),
                     Tone.read(fields.drop(10).take(6)),fields.getOrNull(16)?.toIntOrNull()?.coerceIn(-100,100) ?: 0)
                 initialized = true
+                for(line in lines.drop(1)) {
+                    val f=line.split(',')
+                    val corners=f.subList(1,9).map(String::toFloat)
+                    if(!validQuad(corners)) continue
+                    val value=PageEdit(corners,f[9].toInt(),f[10].toBoolean(),Tone.read(f.drop(11)),f[17].toInt())
+                    if(f.first()=="u") past.add(value) else future.add(value)
+                }
             }
         }
     }
@@ -91,8 +99,13 @@ internal class EditHistory(private val file: File) {
         if (!initialized) return true
         return try {
             file.replaceMetadata { tmp ->
-                tmp.writeText(edit.quad.joinToString(",") + ",${edit.angle},${edit.flip}," +
-                    edit.tone.args().joinToString(",") + ",${edit.curve}")
+                fun encode(e:PageEdit)=e.quad.joinToString(",") + ",${e.angle},${e.flip}," +
+                    e.tone.args().joinToString(",") + ",${e.curve}"
+                tmp.bufferedWriter().use { out ->
+                    out.append(encode(edit))
+                    past.forEach { out.append("\nu,").append(encode(it)) }
+                    future.forEach { out.append("\nr,").append(encode(it)) }
+                }
             }
             true
         } catch (_: java.io.IOException) {

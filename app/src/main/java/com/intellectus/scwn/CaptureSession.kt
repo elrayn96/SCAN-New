@@ -4,7 +4,9 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
-internal data class Shot(val file: File, val mode: Int, val orientation: Int)
+internal data class Shot(val file: File, val mode: Int, val orientation: Int) {
+    val pdfPage get() = file.nameWithoutExtension.substringAfterLast(".pdf-", "").toIntOrNull()
+}
 
 /** A committed JPEG is the journal entry. Rebuild the compact index after interrupted writes. */
 internal class CaptureSession(private val dir: File) {
@@ -118,11 +120,52 @@ internal class CaptureSession(private val dir: File) {
             if (parts.size != 4) continue
             pages.add(Shot(file, parts[1].toIntOrNull() ?: continue, parts[2].toIntOrNull() ?: continue))
         }
+        // Old drafts used file order. A valid index now takes precedence after a move.
+        if (index.isFile) {
+            val positions=index.readLines().map { it.substringBefore('\t') }.withIndex().associate { it.value to it.index }
+            pages.sortBy { positions[it.file.name] ?: Int.MAX_VALUE }
+        }
         captures = flags.getOrNull(1)?.toIntOrNull() ?: pages.size
         invitation = flags.getOrNull(2)?.toIntOrNull() ?: if (flags.isEmpty() && pages.size in 2..4) 2 else 0
         reachedTen = pages.size >= 10 || flags.getOrNull(3).toBoolean()
         writeIndex()
     }
+
+    fun reorder(next:List<Shot>):Boolean {
+        if(next.size!=pages.size || next.toSet()!=pages.toSet()) return false
+        val old=pages.toList()
+        pages.clear()
+        pages.addAll(next)
+        return try { writeIndex(); true } catch (_:IOException) {
+            pages.clear()
+            pages.addAll(old)
+            false
+        }
+    }
+
+    // One link per PDF page shares the original bytes. Deleting a page only unlinks that entry.
+    fun appendSource(source:File, orientation:Int, pdfCount:Int) {
+        require(pdfCount>=0 && source.length()>0)
+        val added=mutableListOf<Shot>()
+        try {
+            val start=nextOrder()
+            val id=UUID.randomUUID()
+            repeat(maxOf(1,pdfCount)) { i ->
+                val suffix=if(pdfCount==0) "" else ".pdf-$i"
+                val target=File(dir,"${(start+i).toString().padStart(12,'0')}_0_${orientation}_$id$suffix.jpg")
+                java.nio.file.Files.createLink(target.toPath(),source.toPath())
+                added.add(Shot(target,0,orientation))
+            }
+            pages.addAll(added)
+            writeIndex()
+        } catch(e:Exception) {
+            pages.removeAll(added.toSet())
+            added.forEach { it.file.delete() }
+            throw e
+        }
+    }
+
+    private fun nextOrder()=(pages.maxOfOrNull { it.file.name.substringBefore('_').toLongOrNull() ?: 0L } ?: 0L)+1
 
     fun reserve(): File {
         if (!dir.isDirectory && !dir.mkdirs()) throw IOException("mkdir")
@@ -131,7 +174,7 @@ internal class CaptureSession(private val dir: File) {
     }
 
     fun commit(temp: File, mode: Int, orientation: Int) {
-        val order = (pages.lastOrNull()?.file?.name?.substringBefore('_')?.toLongOrNull() ?: 0L) + 1
+        val order = nextOrder()
         val target = File(dir, "${order.toString().padStart(12, '0')}_${mode}_${orientation}_${temp.nameWithoutExtension}.jpg")
         if (temp.length() == 0L || !temp.renameTo(target)) throw IOException("capture")
         pages.add(Shot(target, mode, orientation))
